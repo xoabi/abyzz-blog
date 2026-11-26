@@ -4,8 +4,6 @@
   "description": "A modern, accessible landing page template built with Next.js, Tailwind CSS, and TypeScript.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0066FF",
   "icons": [
     {
       "src": "/icon-192.png",

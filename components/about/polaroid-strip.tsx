@@ -72,7 +72,7 @@ function PolaroidCard({
         y: ty,
         rotate: photo.rotate,
       }}
-      className="relative aspect-[3/4] w-[clamp(6rem,11vw,9rem)] shrink-0 overflow-hidden rounded-2xl border-6 border-neutral-300/40 bg-white p-1.5 dark:border-white/15 dark:bg-neutral-900"
+      className="relative aspect-[3/4] w-[clamp(6rem,11vw,9rem)] shrink-0 overflow-hidden rounded-2xl border-6 border-line/40 bg-surface-raised p-1.5 dark:border-line/15 dark:bg-surface-raised"
     >
       <DottedPattern className="relative h-full w-full overflow-hidden rounded-xl" />
     </motion.div>

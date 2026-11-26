@@ -46,10 +46,10 @@ export function Education(): ReactNode {
                 <span className="text-foreground text-[17px] font-semibold tracking-tight sm:text-[18px]">
                   {entry.school}
                 </span>
-                <span className="text-foreground/65 mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
+                <span className="text-ink-dim mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
                   {entry.degree}
-                  <span className="text-foreground/30 mx-2">•</span>
-                  <span className="text-foreground/55">{entry.period}</span>
+                  <span className="text-ink-dim mx-2">•</span>
+                  <span className="text-ink-dim">{entry.period}</span>
                 </span>
               </div>
             </li>
@@ -78,7 +78,7 @@ function SchoolLogo({ entry }: { entry: Entry }): ReactNode {
           draggable={false}
         />
       ) : (
-        <span className="text-foreground/60 text-[18px] font-semibold tracking-tight">
+        <span className="text-ink-dim text-[18px] font-semibold tracking-tight">
           {initials}
         </span>
       )}

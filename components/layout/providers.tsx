@@ -15,8 +15,8 @@ export function Providers({ children }: { children: ReactNode }): ReactNode {
           hideDefaultCursor
           hoverDuration={0.18}
           parallaxOn
-          cursorColor="#aaa49a"
-          cursorColorOnTarget="#9276b5"
+          cursorColor="var(--nixie)"
+          cursorColorOnTarget="var(--nixie)"
         />
 
         {children}

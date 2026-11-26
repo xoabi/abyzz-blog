@@ -7,13 +7,13 @@ export function Hero(): ReactNode {
     <section className="relative flex min-h-screen w-full items-center">
       <div className="mx-auto w-full max-w-275 px-6 py-32 sm:px-10">
         <FadeIn className="flex flex-col">
-          <div className="mb-12 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.24em] text-foreground/45">
+          <div className="mb-12 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.24em] text-ink-dim">
             <span>Notebook</span>
             <span className="h-px w-8 bg-foreground/15" />
             <span>00</span>
           </div>
 
-          <p className="mb-3 font-mono text-sm text-foreground/55">
+          <p className="mb-3 font-mono text-sm text-ink-dim">
             Author
           </p>
 
@@ -21,7 +21,7 @@ export function Hero(): ReactNode {
             .abyzz
           </h1>
 
-          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-foreground/55 sm:text-xl">
+          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-dim sm:text-xl">
             Cybersecurity, digital forensics, CTFs, experiments, tools,
             research and things I learn along the way.
           </p>
@@ -40,7 +40,7 @@ export function Hero(): ReactNode {
                   01 / Execution
                 </span>
 
-                <span className="text-foreground/25 transition-transform duration-300 group-hover:translate-x-1">
+                <span className="text-ink-dim transition-transform duration-300 group-hover:translate-x-1">
                   →
                 </span>
               </div>
@@ -49,7 +49,7 @@ export function Hero(): ReactNode {
                 Experiments
               </h2>
 
-              <p className="mt-2 max-w-sm text-sm leading-relaxed text-foreground/50">
+              <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-dim">
                 Operations, CTFs, projects, tools and experiments.
               </p>
             </Link>
@@ -67,7 +67,7 @@ export function Hero(): ReactNode {
                   02 / Investigation
                 </span>
 
-                <span className="text-foreground/25 transition-transform duration-300 group-hover:translate-x-1">
+                <span className="text-ink-dim transition-transform duration-300 group-hover:translate-x-1">
                   →
                 </span>
               </div>
@@ -76,7 +76,7 @@ export function Hero(): ReactNode {
                 Lab Notes
               </h2>
 
-              <p className="mt-2 max-w-sm text-sm leading-relaxed text-foreground/50">
+              <p className="mt-2 max-w-sm text-sm leading-relaxed text-ink-dim">
                 Case files, knowledge, research, credentials and evidence.
               </p>
             </Link>
@@ -86,7 +86,7 @@ export function Hero(): ReactNode {
             <Link
               href="/license"
 
-              className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-foreground/45 transition-colors hover:text-foreground"
+              className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-ink-dim transition-colors hover:text-foreground"
             >
               Profile →
             </Link>

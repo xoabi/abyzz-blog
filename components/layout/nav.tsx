@@ -1,6 +1,5 @@
 "use client";
 
-import { Moon, Sun } from "lucide-react";
 import { motion } from "motion/react";
 import { useTheme } from "@/components/layout/theme-provider";
 import Link from "next/link";
@@ -10,7 +9,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -27,95 +25,20 @@ const NAV_ITEMS: readonly NavItem[] = [
   { label: "Profile", href: "/license" },
 ];
 
-function useIsMounted(): boolean {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false
-  );
-}
-
+const themeChoices = {
+  system: { next: "dark", title: "System" },
+  dark: { next: "light", title: "Dark (Alpha)" },
+  light: { next: "system", title: "Light (Beta)" },
+} as const;
 
 function NavThemeToggle(): ReactNode {
-  const mounted = useIsMounted();
-  const { setTheme, resolvedTheme } = useTheme();
-  const isDark = mounted && resolvedTheme === "dark";
-
-  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const next = isDark ? "light" : "dark";
-
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const supportsViewTransitions =
-      typeof document !== "undefined" &&
-      typeof document.startViewTransition === "function";
-
-    if (!supportsViewTransitions || prefersReducedMotion) {
-      setTheme(next);
-      return;
-    }
-
-    const rect = event.currentTarget.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-
-    const radius =
-      Math.hypot(
-        Math.max(cx, window.innerWidth - cx),
-        Math.max(cy, window.innerHeight - cy)
-      ) *
-        1.08 +
-      24;
-
-    const root = document.documentElement;
-
-    root.style.setProperty("--theme-cx", `${cx}px`);
-    root.style.setProperty("--theme-cy", `${cy}px`);
-    root.style.setProperty("--theme-r", `${radius}px`);
-    root.dataset.themeAnim = "1";
-
-    const transition = document.startViewTransition(() => {
-      setTheme(next);
-    });
-
-    transition.finished.finally(() => {
-      delete root.dataset.themeAnim;
-    });
-  };
-
+  const { theme, setTheme } = useTheme();
+  const { next, title } = themeChoices[theme];
+  const label = `Theme: ${title}. Switch to ${themeChoices[next].title}.`;
   return (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      aria-label={
-        mounted
-          ? isDark
-            ? "Switch to light theme"
-            : "Switch to dark theme"
-          : "Toggle theme"
-      }
-
-      className="cursor-target focus-ring border-foreground/8 bg-background/60 hover:bg-foreground/5 relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-colors"
-    >
-      <span aria-hidden="true" className="relative h-4 w-4">
-        <Sun
-          className={`text-foreground absolute inset-0 h-4 w-4 transition-all duration-300 ${
-            mounted && isDark
-              ? "scale-100 rotate-0 opacity-100"
-              : "scale-0 -rotate-90 opacity-0"
-          }`}
-        />
-
-        <Moon
-          className={`text-foreground absolute inset-0 h-4 w-4 transition-all duration-300 ${
-            mounted && !isDark
-              ? "scale-100 rotate-0 opacity-100"
-              : "scale-0 rotate-90 opacity-0"
-          }`}
-        />
-      </span>
+    <button type="button" onClick={() => setTheme(next)} aria-label={label} title={label}
+      className="cursor-target focus-ring min-h-11 border border-line rounded-control px-3 font-mono text-caption capitalize">
+      {theme}
     </button>
   );
 }
@@ -192,7 +115,7 @@ export function Nav(): ReactNode {
             style={{ backgroundColor: routeAccent }}
           />
 
-          <span className="text-foreground group-hover:text-foreground/70 transition-colors">
+          <span className="text-foreground group-hover:text-ink-dim transition-colors">
             .abyzz
           </span>
         </Link>
@@ -249,7 +172,7 @@ export function Nav(): ReactNode {
                       className={
                         isActive
                           ? "text-foreground relative z-10"
-                          : "text-foreground/50 hover:text-foreground/80 relative z-10"
+                          : "text-ink-dim hover:text-ink-dim relative z-10"
                       }
                     >
                       {item.label}
@@ -269,7 +192,7 @@ export function Nav(): ReactNode {
             <Link
               href={item.href}
               aria-current={index === activeIndex ? "page" : undefined}
-              className={`focus-ring inline-flex min-h-10 items-center rounded-full px-2.5 text-xs font-medium ${index === activeIndex ? "bg-foreground/5 text-foreground" : "text-foreground/60"}`}
+              className={`focus-ring inline-flex min-h-10 items-center rounded-full px-2.5 text-xs font-medium ${index === activeIndex ? "bg-foreground/5 text-foreground" : "text-ink-dim"}`}
             >
               {item.label}
             </Link>

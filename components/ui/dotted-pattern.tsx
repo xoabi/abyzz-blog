@@ -14,7 +14,7 @@ export function DottedPattern({
   return (
     <div
       aria-hidden="true"
-      className={`text-foreground/15 shadow-xl/5 ${className ?? ""}`}
+      className={`text-ink-dim shadow-xl/5 ${className ?? ""}`}
       style={{
         backgroundImage:
           "radial-gradient(circle, currentColor 1px, transparent 1px)",

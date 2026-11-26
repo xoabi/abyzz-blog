@@ -23,7 +23,7 @@ export function Skills(): ReactNode {
           {SKILLS.map((skill) => (
             <span
               key={skill}
-              className="rounded-full border border-foreground/8 bg-background px-4 py-2 text-[14px] tracking-tight text-foreground/85 sm:text-[15px]"
+              className="rounded-full border border-foreground/8 bg-background px-4 py-2 text-[14px] tracking-tight text-ink-dim sm:text-[15px]"
             >
               {skill}
             </span>

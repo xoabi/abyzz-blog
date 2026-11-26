@@ -9,7 +9,6 @@ type Entry = {
   role: string;
   period: string;
   slug?: string;
-  brand?: string;
 };
 
 const ENTRIES: Entry[] = [
@@ -18,48 +17,41 @@ const ENTRIES: Entry[] = [
     role: "Senior Design Engineer",
     period: "Mar 2024 – Present",
     slug: "linear",
-    brand: "#5E6AD2",
   },
   {
     company: "Vercel",
     role: "Product Designer",
     period: "Aug 2022 – Feb 2024",
     slug: "vercel",
-    brand: "#0a0a0a",
   },
   {
     company: "Stripe",
     role: "Design Engineer",
     period: "Jun 2021 – Jul 2022",
     slug: "stripe",
-    brand: "#635BFF",
   },
   {
     company: "Figma",
     role: "UI Engineer",
     period: "Sep 2019 – May 2021",
     slug: "figma",
-    brand: "#A259FF",
   },
   {
     company: "Notion",
     role: "Product Designer",
     period: "Jan 2018 – Aug 2019",
     slug: "notion",
-    brand: "#111111",
   },
   {
     company: "Airbnb",
     role: "Design Intern",
     period: "May 2017 – Dec 2017",
     slug: "airbnb",
-    brand: "#FF5A5F",
   },
   {
     company: "Freelance",
     role: "Designer & Developer",
     period: "2015 – 2017",
-    brand: "#0AE448",
   },
 ];
 
@@ -106,10 +98,10 @@ export function Experience(): ReactNode {
                   <span className="text-foreground text-[17px] font-semibold tracking-tight sm:text-[18px]">
                     {entry.company}
                   </span>
-                  <span className="text-foreground/65 mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
+                  <span className="text-ink-dim mt-0.5 text-[14px] tracking-tight sm:text-[15px]">
                     {entry.role}
-                    <span className="text-foreground/30 mx-2">•</span>
-                    <span className="text-foreground/55">{entry.period}</span>
+                    <span className="text-ink-dim mx-2">•</span>
+                    <span className="text-ink-dim">{entry.period}</span>
                   </span>
                 </div>
               </li>
@@ -170,11 +162,10 @@ function CompanyLogo({ entry }: { entry: Entry }): ReactNode {
   const initials = entry.company.charAt(0);
   return (
     <span
-      className="ring-foreground/8 inline-flex h-12 w-12 shrink-0 items-center justify-center bg-white ring-1 dark:ring-white/10"
+      className="ring-foreground/8 inline-flex h-12 w-12 shrink-0 items-center justify-center bg-surface-raised ring-1 dark:ring-foreground/10"
       aria-hidden="true"
       style={{
         borderRadius: 14,
-        ...(entry.slug ? {} : { backgroundColor: entry.brand }),
       }}
     >
       {entry.slug ? (
@@ -187,7 +178,7 @@ function CompanyLogo({ entry }: { entry: Entry }): ReactNode {
           draggable={false}
         />
       ) : (
-        <span className="text-[18px] font-semibold tracking-tight text-white">
+        <span className="text-[18px] font-semibold tracking-tight text-ink">
           {initials}
         </span>
       )}

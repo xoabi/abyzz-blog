@@ -60,7 +60,7 @@ const TargetCursor: React.FC<TargetCursorProps> = ({
   hideDefaultCursor = true,
   hoverDuration = 0.2,
   parallaxOn = true,
-  cursorColor = "#ffffff",
+  cursorColor = "var(--nixie)",
   cursorColorOnTarget,
 }) => {
   const mounted = useSyncExternalStore(

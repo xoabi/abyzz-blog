@@ -108,7 +108,7 @@ export function Projects({
             <h2 className="font-serif text-[2.5rem] font-medium leading-[1.05] tracking-tight text-foreground md:text-[3rem] lg:text-[3.5rem]">
               My projects
             </h2>
-            <p className="max-w-[33ch] text-[18px] leading-[1.45] tracking-tight text-foreground/65 sm:text-[20px]">
+            <p className="max-w-[33ch] text-[18px] leading-[1.45] tracking-tight text-ink-dim sm:text-[20px]">
               From playful experiments to thoughtful systems, a look at the
               work I&rsquo;m proud to have shipped.
             </p>
@@ -176,12 +176,12 @@ function ProjectCard({
           <h3 className="text-[20px] font-medium leading-[1.2] tracking-tight text-foreground sm:text-[22px]">
             {project.title}
           </h3>
-          <p className="text-[14px] leading-normal tracking-tight text-foreground/65 sm:text-[15px]">
+          <p className="text-[14px] leading-normal tracking-tight text-ink-dim sm:text-[15px]">
             {project.description}
           </p>
         </div>
 
-        <p className="px-1 pb-2 text-[12px] tracking-tight text-foreground/50">
+        <p className="px-1 pb-2 text-[12px] tracking-tight text-ink-dim">
           {project.meta}
         </p>
       </article>

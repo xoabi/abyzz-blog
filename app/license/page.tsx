@@ -43,7 +43,7 @@ export default function LicensePage(): ReactNode {
       className="mx-auto min-h-screen w-full max-w-275 px-6 pb-28 pt-36 sm:px-10 sm:pt-40"
     >
       <header className="max-w-4xl">
-        <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/40">
+        <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-ink-dim">
           <span>Notebook</span>
           <span className="h-px w-8 bg-foreground/15" />
           <span>License</span>
@@ -62,9 +62,9 @@ export default function LicensePage(): ReactNode {
           </h1>
 
           <div className="mt-6">
-            <p className="text-xl text-foreground/80">Abijith Anna</p>
+            <p className="text-xl text-ink-dim">Abijith Anna</p>
 
-            <p className="mt-2 font-mono text-xs uppercase tracking-[0.18em] text-foreground/40">
+            <p className="mt-2 font-mono text-xs uppercase tracking-[0.18em] text-ink-dim">
               Cybersecurity · DFIR · CTF
             </p>
           </div>
@@ -80,7 +80,7 @@ export default function LicensePage(): ReactNode {
                 style={{ backgroundColor: "var(--foreground)" }}
               />
 
-              <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/45">
+              <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-dim">
                 Current Affiliation
               </h2>
             </div>
@@ -90,17 +90,17 @@ export default function LicensePage(): ReactNode {
                 <div>
                   <p className="text-xl font-medium">Cybersecurity Intern</p>
 
-                  <p className="mt-1 text-sm text-foreground/50">
+                  <p className="mt-1 text-sm text-ink-dim">
                     Cyber Secured India
                   </p>
                 </div>
 
-                <span className="w-fit rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/45">
+                <span className="w-fit rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-dim">
                   Active
                 </span>
               </div>
 
-              <p className="mt-8 max-w-xl text-[15px] leading-7 text-foreground/60">
+              <p className="mt-8 max-w-xl text-[15px] leading-7 text-ink-dim">
                 Working across offensive and defensive security research while
                 building practical experience with OSINT, Linux, digital
                 forensics and cybersecurity methodology.
@@ -109,7 +109,7 @@ export default function LicensePage(): ReactNode {
           </section>
 
           <section>
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/45">
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-dim">
               Focus
             </h2>
 
@@ -117,7 +117,7 @@ export default function LicensePage(): ReactNode {
               {focusAreas.map((area) => (
                 <span
                   key={area}
-                  className="rounded-full border border-foreground/10 bg-foreground/[0.025] px-3.5 py-2 text-sm text-foreground/60"
+                  className="rounded-full border border-foreground/10 bg-foreground/[0.025] px-3.5 py-2 text-sm text-ink-dim"
                 >
                   {area}
                 </span>
@@ -128,11 +128,11 @@ export default function LicensePage(): ReactNode {
 
         <section>
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/45">
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-dim">
               Notable Hunts
             </h2>
 
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/25">
+            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-dim">
               Selected
             </span>
           </div>
@@ -143,16 +143,16 @@ export default function LicensePage(): ReactNode {
                 key={hunt.name}
                 className="group grid grid-cols-[32px_1fr_auto] gap-4 py-5"
               >
-                <span className="pt-0.5 font-mono text-[10px] text-foreground/25">
+                <span className="pt-0.5 font-mono text-[10px] text-ink-dim">
                   {String(index + 1).padStart(2, "0")}
                 </span>
 
                 <div>
-                  <p className="text-sm font-medium text-foreground/80 transition-colors group-hover:text-foreground">
+                  <p className="text-sm font-medium text-ink-dim transition-colors group-hover:text-foreground">
                     {hunt.name}
                   </p>
 
-                  <p className="mt-1 text-xs text-foreground/35">
+                  <p className="mt-1 text-xs text-ink-dim">
                     {hunt.organizer}
                   </p>
                 </div>
@@ -176,7 +176,7 @@ export default function LicensePage(): ReactNode {
           <Link
             href="/operations"
 
-            className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-foreground/45 transition-colors hover:text-foreground"
+            className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-ink-dim transition-colors hover:text-foreground"
           >
             View Operations →
           </Link>
@@ -184,7 +184,7 @@ export default function LicensePage(): ReactNode {
           <Link
             href="/projects"
 
-            className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-foreground/45 transition-colors hover:text-foreground"
+            className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-ink-dim transition-colors hover:text-foreground"
           >
             View Projects →
           </Link>
