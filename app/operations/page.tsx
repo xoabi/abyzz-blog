@@ -21,7 +21,7 @@ export default async function OperationsPage(): Promise<ReactNode> {
     >
       <header className="max-w-3xl">
         <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/40">
-          <span>The Spider</span>
+          <span>Experiments</span>
 
           <span className="h-px w-8 bg-foreground/15" />
 
@@ -42,7 +42,7 @@ export default async function OperationsPage(): Promise<ReactNode> {
         <div className="mb-6 flex items-center justify-between">
           <h2
             className="font-mono text-[11px] uppercase tracking-[0.22em]"
-            style={{ color: "var(--spider-accent)" }}
+            style={{ color: "var(--foreground)" }}
           >
             Recent Operations
           </h2>
@@ -64,7 +64,7 @@ export default async function OperationsPage(): Promise<ReactNode> {
               <Link
                 key={operation.slug}
                 href={`/operations/${operation.slug}`}
-                data-cursor-tone="spider"
+
                 className="cursor-target group grid gap-5 py-7 sm:grid-cols-[40px_1fr_auto]"
               >
                 <span className="pt-1 font-mono text-[10px] text-foreground/25">
@@ -81,9 +81,9 @@ export default async function OperationsPage(): Promise<ReactNode> {
                       <span
                         className="rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.15em]"
                         style={{
-                          color: "var(--spider-accent)",
+                          color: "var(--foreground)",
                           borderColor:
-                            "color-mix(in srgb, var(--spider-accent) 35%, transparent)",
+                            "color-mix(in srgb, var(--foreground) 35%, transparent)",
                         }}
                       >
                         Draft

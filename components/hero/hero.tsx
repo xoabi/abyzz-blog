@@ -8,13 +8,13 @@ export function Hero(): ReactNode {
       <div className="mx-auto w-full max-w-275 px-6 py-32 sm:px-10">
         <FadeIn className="flex flex-col">
           <div className="mb-12 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.24em] text-foreground/45">
-            <span>Hunter Database</span>
+            <span>Notebook</span>
             <span className="h-px w-8 bg-foreground/15" />
             <span>00</span>
           </div>
 
           <p className="mb-3 font-mono text-sm text-foreground/55">
-            registered hunter
+            Author
           </p>
 
           <h1 className="font-serif text-[4.5rem] leading-none tracking-[-0.06em] text-foreground sm:text-[6rem] md:text-[8rem] lg:text-[10rem]">
@@ -29,13 +29,13 @@ export function Hero(): ReactNode {
           <div className="mt-16 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
             <Link
               href="/operations"
-              data-cursor-tone="spider"
-              className="cursor-target side-card side-card--spider group rounded-2xl border border-foreground/10 bg-background/30 p-6"
+
+              className="cursor-target side-card group rounded-2xl border border-foreground/10 bg-background/30 p-6"
             >
               <div className="mb-8 flex items-center justify-between">
                 <span
                   className="font-mono text-[11px] uppercase tracking-[0.2em]"
-                  style={{ color: "var(--spider-accent)" }}
+                  style={{ color: "var(--foreground)" }}
                 >
                   01 / Execution
                 </span>
@@ -46,7 +46,7 @@ export function Hero(): ReactNode {
               </div>
 
               <h2 className="font-serif text-3xl tracking-tight">
-                The Spider
+                Experiments
               </h2>
 
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-foreground/50">
@@ -56,13 +56,13 @@ export function Hero(): ReactNode {
 
             <Link
               href="/archive"
-              data-cursor-tone="chain"
-              className="cursor-target side-card side-card--chain group rounded-2xl border border-foreground/10 bg-background/30 p-6"
+
+              className="cursor-target side-card group rounded-2xl border border-foreground/10 bg-background/30 p-6"
             >
               <div className="mb-8 flex items-center justify-between">
                <span
                   className="font-mono text-[11px] uppercase tracking-[0.2em]"
-                  style={{ color: "var(--chain-accent)" }}
+                  style={{ color: "var(--foreground)" }}
                 >
                   02 / Investigation
                 </span>
@@ -73,7 +73,7 @@ export function Hero(): ReactNode {
               </div>
 
               <h2 className="font-serif text-3xl tracking-tight">
-                The Chain
+                Lab Notes
               </h2>
 
               <p className="mt-2 max-w-sm text-sm leading-relaxed text-foreground/50">
@@ -85,10 +85,10 @@ export function Hero(): ReactNode {
           <div className="mt-12 flex items-center gap-5">
             <Link
               href="/license"
-              data-cursor-tone="hunter"
+
               className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-foreground/45 transition-colors hover:text-foreground"
             >
-              Hunter License →
+              Profile →
             </Link>
           </div>
         </FadeIn>

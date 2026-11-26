@@ -8,16 +8,10 @@ import {
   Wand2,
 } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 
 import { FadeIn } from "@/components/ui/motion-primitives";
 
-/**
- * Project imagery below is mockup-only. All visuals are sourced from
- * Dribbble and credit belongs to the original creators on dribbble.com.
- * Replace these with your own work before shipping.
- */
 
 type Project = {
   id: string;
@@ -27,8 +21,6 @@ type Project = {
   description: string;
   meta: string;
   imageRatio: number;
-  image: string;
-  imageAlt: string;
 };
 
 const PROJECTS: Project[] = [
@@ -42,9 +34,6 @@ const PROJECTS: Project[] = [
       "I designed Loom, a focused writing surface where ideas, edits, and drafts coexist without the chat clutter.",
     meta: "Design Engineer, 2024",
     imageRatio: 752 / 497,
-    image:
-      "https://cdn.dribbble.com/userupload/46128964/file/b92b9d268dd928642ca94bd49e32923a.jpg?resize=752x497&vertical=center",
-    imageAlt: "Loom AI writing companion mockup",
   },
   {
     id: "atlas",
@@ -55,9 +44,6 @@ const PROJECTS: Project[] = [
       "End to end identity, marketing site, and a small product surface designed to feel quietly confident across every touchpoint.",
     meta: "Product & Brand Designer, 2025",
     imageRatio: 1024 / 768,
-    image:
-      "https://cdn.dribbble.com/userupload/24599416/file/original-1ae5075dcd129aebb16bdbca24b41ac7.png?resize=1024x768&vertical=center",
-    imageAlt: "Atlas Studio brand and product sprint mockup",
   },
   {
     id: "rhythm",
@@ -68,9 +54,6 @@ const PROJECTS: Project[] = [
       "A weekly digest that turns raw product data into a simple narrative. Built so you can read it on a Sunday with coffee.",
     meta: "Founder & Designer, 2024",
     imageRatio: 1024 / 768,
-    image:
-      "https://cdn.dribbble.com/userupload/47357856/file/75841fa59f32f05ca6c5ddf02d08dfe6.png?resize=1024x768&vertical=center",
-    imageAlt: "Rhythm calm analytics mockup",
   },
   {
     id: "groove",
@@ -82,9 +65,6 @@ const PROJECTS: Project[] = [
       "I led a redesign of the lesson booking experience, cutting drop off in half and making the schedule feel like a calendar people actually want to open.",
     meta: "Lead Designer, 2023",
     imageRatio: 1024 / 768,
-    image:
-      "https://cdn.dribbble.com/userupload/43955214/file/original-d4cde1de803e84b97d8892e3444c04b0.png?resize=1024x768&vertical=center",
-    imageAlt: "Groove music school booking flow mockup",
   },
   {
     id: "fieldnote",
@@ -96,9 +76,6 @@ const PROJECTS: Project[] = [
       "Capture quotes, tag patterns, and synthesize themes in one place. The interface stays out of the way so the thinking can happen.",
     meta: "Design Engineer, 2024",
     imageRatio: 1024 / 768,
-    image:
-      "https://cdn.dribbble.com/userupload/30310902/file/original-621e7fe47be9d11ee14544456c693bec.png?resize=1024x768&vertical=center",
-    imageAlt: "Fieldnote pocket sized research tool mockup",
   },
   {
     id: "talkback",
@@ -109,9 +86,6 @@ const PROJECTS: Project[] = [
       "An exploration of how AI chat could feel less like a terminal and more like a conversation with a curious friend.",
     meta: "Independent Project, 2025",
     imageRatio: 1024 / 768,
-    image:
-      "https://cdn.dribbble.com/userupload/16560717/file/original-c6f745d50302d66609bfe080f99f5396.png?resize=1024x768&vertical=center",
-    imageAlt: "Talkback friendlier AI chat interface mockup",
   },
 ];
 
@@ -194,14 +168,7 @@ function ProjectCard({
           style={{ aspectRatio: project.imageRatio }}
         >
           <div className="project-card__image-inner">
-            <Image
-              src={project.image}
-              alt={project.imageAlt}
-              fill
-              sizes="(min-width: 1024px) 540px, (min-width: 768px) 45vw, 100vw"
-              className="object-cover"
-              priority={index < 2}
-            />
+            <span className="absolute inset-5 grid place-items-center border border-foreground/20 font-mono text-sm" aria-hidden="true">{project.iconLabel}</span>
           </div>
         </div>
 

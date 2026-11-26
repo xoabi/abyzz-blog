@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
-  title: "Hunter License",
+  title: "Profile",
   description:
     "Identity, current work, focus areas, and selected CTF records of .abyzz.",
   path: "/license",
@@ -44,7 +44,7 @@ export default function LicensePage(): ReactNode {
     >
       <header className="max-w-4xl">
         <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/40">
-          <span>Hunter Database</span>
+          <span>Notebook</span>
           <span className="h-px w-8 bg-foreground/15" />
           <span>License</span>
         </div>
@@ -52,7 +52,7 @@ export default function LicensePage(): ReactNode {
         <div className="mt-10">
           <p
             className="font-mono text-xs uppercase tracking-[0.2em]"
-            style={{ color: "var(--hunter-accent)" }}
+            style={{ color: "var(--foreground)" }}
           >
             Identity Record
           </p>
@@ -77,7 +77,7 @@ export default function LicensePage(): ReactNode {
             <div className="mb-6 flex items-center gap-3">
               <span
                 className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: "var(--hunter-accent)" }}
+                style={{ backgroundColor: "var(--foreground)" }}
               />
 
               <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/45">
@@ -159,7 +159,7 @@ export default function LicensePage(): ReactNode {
 
                 <p
                   className="font-mono text-sm"
-                  style={{ color: "var(--hunter-accent)" }}
+                  style={{ color: "var(--foreground)" }}
                 >
                   {hunt.placement}
                 </p>
@@ -175,7 +175,7 @@ export default function LicensePage(): ReactNode {
         <div className="flex flex-wrap gap-x-8 gap-y-4">
           <Link
             href="/operations"
-            data-cursor-tone="spider"
+
             className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-foreground/45 transition-colors hover:text-foreground"
           >
             View Operations →
@@ -183,7 +183,7 @@ export default function LicensePage(): ReactNode {
 
           <Link
             href="/projects"
-            data-cursor-tone="spider"
+
             className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-foreground/45 transition-colors hover:text-foreground"
           >
             View Projects →

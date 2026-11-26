@@ -17,15 +17,14 @@ import {
 type NavItem = {
   label: string;
   href: string;
-  tone: "hunter" | "spider" | "chain";
 };
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Home", href: "/", tone: "hunter" },
-  { label: "Operations", href: "/operations", tone: "spider" },
-  { label: "Archive", href: "/archive", tone: "chain" },
-  { label: "Projects", href: "/projects", tone: "spider" },
-  { label: "License", href: "/license", tone: "hunter" },
+  { label: "Home", href: "/" },
+  { label: "Operations", href: "/operations" },
+  { label: "Archive", href: "/archive" },
+  { label: "Projects", href: "/projects" },
+  { label: "Profile", href: "/license" },
 ];
 
 function useIsMounted(): boolean {
@@ -36,20 +35,6 @@ function useIsMounted(): boolean {
   );
 }
 
-function getRouteAccent(pathname: string): string {
-  if (
-    pathname.startsWith("/operations") ||
-    pathname.startsWith("/projects")
-  ) {
-    return "var(--spider-accent)";
-  }
-
-  if (pathname.startsWith("/archive")) {
-    return "var(--chain-accent)";
-  }
-
-  return "var(--hunter-accent)";
-}
 
 function NavThemeToggle(): ReactNode {
   const mounted = useIsMounted();
@@ -80,7 +65,9 @@ function NavThemeToggle(): ReactNode {
       Math.hypot(
         Math.max(cx, window.innerWidth - cx),
         Math.max(cy, window.innerHeight - cy)
-      ) * 1.08 + 24;
+      ) *
+        1.08 +
+      24;
 
     const root = document.documentElement;
 
@@ -109,23 +96,23 @@ function NavThemeToggle(): ReactNode {
             : "Switch to dark theme"
           : "Toggle theme"
       }
-      data-cursor-tone="hunter"
-      className="cursor-target focus-ring relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-foreground/8 bg-background/60 transition-colors hover:bg-foreground/5"
+
+      className="cursor-target focus-ring border-foreground/8 bg-background/60 hover:bg-foreground/5 relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-colors"
     >
       <span aria-hidden="true" className="relative h-4 w-4">
         <Sun
-          className={`absolute inset-0 h-4 w-4 text-foreground transition-all duration-300 ${
+          className={`text-foreground absolute inset-0 h-4 w-4 transition-all duration-300 ${
             mounted && isDark
-              ? "rotate-0 scale-100 opacity-100"
-              : "-rotate-90 scale-0 opacity-0"
+              ? "scale-100 rotate-0 opacity-100"
+              : "scale-0 -rotate-90 opacity-0"
           }`}
         />
 
         <Moon
-          className={`absolute inset-0 h-4 w-4 text-foreground transition-all duration-300 ${
+          className={`text-foreground absolute inset-0 h-4 w-4 transition-all duration-300 ${
             mounted && !isDark
-              ? "rotate-0 scale-100 opacity-100"
-              : "rotate-90 scale-0 opacity-0"
+              ? "scale-100 rotate-0 opacity-100"
+              : "scale-0 rotate-90 opacity-0"
           }`}
         />
       </span>
@@ -152,26 +139,33 @@ export function Nav(): ReactNode {
       : pathname === item.href || pathname.startsWith(`${item.href}/`)
   );
 
-  const routeAccent = getRouteAccent(pathname);
+  const routeAccent = "var(--foreground)";
 
   useLayoutEffect(() => {
     const list = listRef.current;
 
-    const activeEl =
-      activeIndex >= 0 ? itemRefs.current[activeIndex] : null;
+    const activeEl = activeIndex >= 0 ? itemRefs.current[activeIndex] : null;
 
     if (!list || !activeEl) {
-      setPillRect(null);
       return;
     }
 
-    const listRect = list.getBoundingClientRect();
-    const itemRect = activeEl.getBoundingClientRect();
-
-    setPillRect({
-      x: itemRect.left - listRect.left,
-      width: itemRect.width,
-    });
+    const measure = () => {
+      const listRect = list.getBoundingClientRect();
+      const itemRect = activeEl.getBoundingClientRect();
+      setPillRect({
+        x: itemRect.left - listRect.left,
+        width: itemRect.width,
+      });
+    };
+    const frameId = requestAnimationFrame(measure);
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    observer.observe(activeEl);
+    return () => {
+      cancelAnimationFrame(frameId);
+      observer.disconnect();
+    };
   }, [activeIndex, pathname]);
 
   useEffect(() => {
@@ -190,7 +184,7 @@ export function Nav(): ReactNode {
       <div className="mx-auto flex w-full max-w-275 items-center justify-between">
         <Link
           href="/"
-          data-cursor-tone="hunter"
+
           className="cursor-target group flex items-center gap-2 font-mono text-sm tracking-[-0.02em]"
         >
           <span
@@ -198,17 +192,17 @@ export function Nav(): ReactNode {
             style={{ backgroundColor: routeAccent }}
           />
 
-          <span className="text-foreground transition-colors group-hover:text-foreground/70">
+          <span className="text-foreground group-hover:text-foreground/70 transition-colors">
             .abyzz
           </span>
         </Link>
 
-        <div className="flex items-center gap-1 rounded-full border border-foreground/8 bg-background/70 p-1.5 shadow-sm backdrop-blur-xl">
+        <div className="border-foreground/8 bg-background/70 flex items-center gap-1 rounded-full border p-1.5 shadow-sm backdrop-blur-xl">
           <ul
             ref={listRef}
             className="relative hidden items-center gap-1 md:flex"
           >
-            {pillRect && (
+            {activeIndex >= 0 && pillRect && (
               <motion.span
                 aria-hidden="true"
                 initial={false}
@@ -230,7 +224,7 @@ export function Nav(): ReactNode {
                   top: 0,
                   bottom: 0,
                 }}
-                className="absolute rounded-full bg-foreground/5 ring-1 ring-foreground/8"
+                className="bg-foreground/5 ring-foreground/8 absolute rounded-full ring-1"
               />
             )}
 
@@ -247,15 +241,15 @@ export function Nav(): ReactNode {
                 >
                   <Link
                     href={item.href}
-                    data-cursor-tone={item.tone}
+
                     aria-current={isActive ? "page" : undefined}
                     className="cursor-target focus-ring relative inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors"
                   >
                     <span
                       className={
                         isActive
-                          ? "relative z-10 text-foreground"
-                          : "relative z-10 text-foreground/50 hover:text-foreground/80"
+                          ? "text-foreground relative z-10"
+                          : "text-foreground/50 hover:text-foreground/80 relative z-10"
                       }
                     >
                       {item.label}
@@ -269,6 +263,19 @@ export function Nav(): ReactNode {
           <NavThemeToggle />
         </div>
       </div>
+      <ul className="border-foreground/8 bg-background/95 mx-auto mt-3 flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-2xl border p-1.5 md:hidden">
+        {NAV_ITEMS.map((item, index) => (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              aria-current={index === activeIndex ? "page" : undefined}
+              className={`focus-ring inline-flex min-h-10 items-center rounded-full px-2.5 text-xs font-medium ${index === activeIndex ? "bg-foreground/5 text-foreground" : "text-foreground/60"}`}
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

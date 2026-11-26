@@ -21,7 +21,7 @@ export default async function ArchivePage(): Promise<ReactNode> {
     >
       <header className="max-w-3xl">
         <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-foreground/40">
-          <span>The Chain</span>
+          <span>Lab Notes</span>
           <span className="h-px w-8 bg-foreground/15" />
           <span>Archive</span>
         </div>
@@ -40,7 +40,7 @@ export default async function ArchivePage(): Promise<ReactNode> {
         <div className="mb-6 flex items-center justify-between">
           <h2
             className="font-mono text-[11px] uppercase tracking-[0.22em]"
-            style={{ color: "var(--chain-accent)" }}
+            style={{ color: "var(--foreground)" }}
           >
             Recent Records
           </h2>
@@ -62,7 +62,7 @@ export default async function ArchivePage(): Promise<ReactNode> {
               <Link
                 key={entry.slug}
                 href={`/archive/${entry.slug}`}
-                data-cursor-tone="chain"
+
                 className="cursor-target group grid gap-5 py-7 sm:grid-cols-[40px_1fr_auto]"
               >
                 <span className="pt-1 font-mono text-[10px] text-foreground/25">
@@ -79,9 +79,9 @@ export default async function ArchivePage(): Promise<ReactNode> {
                       <span
                         className="rounded-full border px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.15em]"
                         style={{
-                          color: "var(--chain-accent)",
+                          color: "var(--foreground)",
                           borderColor:
-                            "color-mix(in srgb, var(--chain-accent) 35%, transparent)",
+                            "color-mix(in srgb, var(--foreground) 35%, transparent)",
                         }}
                       >
                         Draft
