@@ -1,5 +1,6 @@
 "use client";
 
+import { createFrameQueue } from "@/lib/gsap-frame";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -48,75 +49,99 @@ export function WorldlineSpine() {
     const content = document.getElementById("page-content");
     if (!rail || !content) return;
 
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const header = document.querySelector<HTMLElement>(".site-header");
     let stops: Stop[] = [];
+    let displayedStops: Stop[] = [];
+    let offsets: number[] = [];
     let index = 0;
-    let frame = 0;
+    let active = "";
     let readingLine = 0;
     let pageEnd = 0;
+    let contentEnd = 0;
+    let lastRatio = -1;
+    let needsMeasure = true;
 
-    const update = () => {
-      frame = 0;
-      if (!stops.length) return;
+    const { schedule, cancel } = createFrameQueue(() => {
+      if (!stops.length || !desktop.matches) return;
+      const scrollY = window.scrollY;
+      if (needsMeasure) {
+        readingLine = (header?.getBoundingClientRect().height ?? 0) + 40;
+        pageEnd = document.documentElement.scrollHeight - window.innerHeight;
+        contentEnd = content.getBoundingClientRect().bottom + scrollY;
+        offsets = stops.map(
+          ({ element }) => element.getBoundingClientRect().top + scrollY
+        );
+        needsMeasure = false;
+      }
       const line =
-        window.scrollY >= pageEnd - 1 && pageEnd > 0
+        scrollY +
+        (scrollY >= pageEnd - 1 && pageEnd > 0
           ? window.innerHeight
-          : readingLine;
-      const top = (stop: Stop) => stop.element.getBoundingClientRect().top;
-      while (index + 1 < stops.length && top(stops[index + 1]!) <= line)
-        index++;
-      while (index > 0 && top(stops[index]!) > line) index--;
+          : readingLine);
+      while (index + 1 < offsets.length && offsets[index + 1]! <= line) index++;
+      while (index > 0 && offsets[index]! > line) index--;
       const current = stops[index]!;
-      const start = top(current);
-      const next = stops[index + 1];
-      const end = next ? top(next) : content.getBoundingClientRect().bottom;
+      const start = offsets[index]!;
+      const end = offsets[index + 1] ?? contentEnd;
       const ratio = Math.min(
         1,
         Math.max(0, (line - start) / Math.max(1, end - start))
       );
-      rail.style.setProperty("--segment", String(ratio));
-      setState((previous) =>
-        previous.stops === stops && previous.active === current.id
-          ? previous
-          : { stops, active: current.id }
-      );
-    };
-
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    const resize = () => {
-      const headerHeight =
-        document.querySelector(".site-header")?.getBoundingClientRect()
-          .height ?? 0;
-      readingLine = headerHeight + 40;
-      pageEnd = document.documentElement.scrollHeight - window.innerHeight;
+      if (ratio !== lastRatio) {
+        lastRatio = ratio;
+        rail.style.setProperty("--segment", String(ratio));
+      }
+      if (displayedStops !== stops || active !== current.id) {
+        displayedStops = stops;
+        active = current.id;
+        setState({ stops, active });
+      }
+    });
+    const invalidate = () => {
+      needsMeasure = true;
       schedule();
     };
-    const intersection = new IntersectionObserver(schedule);
-    const measure = new ResizeObserver(resize);
+    const intersection = new IntersectionObserver(invalidate);
+    const measure = new ResizeObserver(invalidate);
     const refresh = () => {
+      const main =
+        content.querySelector<HTMLElement>(
+          ".worldline-page[data-phase='enter'] main"
+        ) ?? content.querySelector("main");
+      const next = main ? readStops(main) : [];
+      if (
+        next.length === stops.length &&
+        next.every(
+          (stop, i) =>
+            stop.element === stops[i]?.element && stop.label === stops[i]?.label
+        )
+      )
+        return;
+
       intersection.disconnect();
-      const main = content.querySelector("main");
-      stops = main ? readStops(main) : [];
+      stops = next;
       index = 0;
       if (!stops.length) setState({ stops, active: "" });
       for (const stop of stops) intersection.observe(stop.element);
-      resize();
+      invalidate();
     };
     const mutations = new MutationObserver(refresh);
     mutations.observe(content, { childList: true, subtree: true });
     measure.observe(document.body);
+    measure.observe(content);
+    if (header) measure.observe(header);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", invalidate);
     refresh();
 
     return () => {
-      cancelAnimationFrame(frame);
+      cancel();
       measure.disconnect();
       mutations.disconnect();
       intersection.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", invalidate);
     };
   }, [pathname]);
 

@@ -1,0 +1,57 @@
+.reticle {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  contain: layout paint;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+}
+
+.corner,
+.coordinates {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
+.corner {
+  width: 6px;
+  height: 6px;
+  border-color: var(--nixie);
+  border-style: solid;
+  border-width: 0;
+}
+
+.corner[data-reticle-corner="top-left"] {
+  border-width: 1px 0 0 1px;
+}
+
+.corner[data-reticle-corner="top-right"] {
+  border-width: 1px 1px 0 0;
+}
+
+.corner[data-reticle-corner="bottom-right"] {
+  border-width: 0 1px 1px 0;
+}
+
+.corner[data-reticle-corner="bottom-left"] {
+  border-width: 0 0 1px 1px;
+}
+
+.coordinates {
+  inline-size: 84px;
+  block-size: 11px;
+  contain: layout size;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  font:
+    11px/1 var(--font-geist-mono),
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .reticle {
+    display: none;
+  }
+}

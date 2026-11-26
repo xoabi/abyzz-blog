@@ -1,4 +1,3 @@
-import { ScrollProgress } from "@/components/layout/scroll-progress";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -40,8 +39,7 @@ export function ReadingArticle({
 }: ReadingArticleProps) {
   return (
     <main id="main-content" tabIndex={-1} className="page-shell">
-      <ScrollProgress />
-      <article className={styles.article}>
+      <article className={styles.article} data-post="">
         <header id="overview" data-spine="Overview">
           <Link
             href={list.href}

@@ -1,9 +1,6 @@
-import { Footer } from "@/components/layout/footer";
-import { ScrollProgress } from "@/components/layout/scroll-progress";
-import { WorldlineSpine } from "@/components/layout/worldline-spine";
-import { Nav } from "@/components/layout/nav";
 import { PageBackdrop } from "@/components/layout/page-backdrop";
 import { Providers } from "@/components/layout/providers";
+import { SiteShell } from "@/components/layout/site-shell";
 import { SkipToContent } from "@/components/layout/skip-to-content";
 import { baseMetadata } from "@/lib/metadata";
 import type { Metadata, Viewport } from "next";
@@ -27,6 +24,7 @@ const initializeTheme = `(() => {
     matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   const root = document.documentElement;
   root.dataset.theme = theme;
+  if (navigator.connection?.saveData) root.dataset.saveData = "true";
   root.style.colorScheme = theme;
   const color = getComputedStyle(root).getPropertyValue("--bg").trim();
   if (color) document.querySelector('meta[name="theme-color"]').content = color;
@@ -69,11 +67,7 @@ export default function RootLayout({
         <Providers>
           <SkipToContent />
           <PageBackdrop />
-          <Nav />
-          <WorldlineSpine />
-          <ScrollProgress mobileOnly />
-          <div id="page-content">{children}</div>
-          <Footer />
+          <SiteShell>{children}</SiteShell>
         </Providers>
       </body>
     </html>

@@ -164,16 +164,6 @@ body {
   outline-offset: 2px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  html[data-custom-cursor="true"],
-  html[data-custom-cursor="true"] body,
-  html[data-custom-cursor="true"] a,
-  html[data-custom-cursor="true"] button,
-  html[data-custom-cursor="true"] .cursor-target {
-    cursor: none !important;
-  }
-}
-
 /* Shared layout */
 :root {
   --content-edge: max(var(--page-gutter), calc((100% - 1120px) / 2));
@@ -194,6 +184,7 @@ body {
 
 #page-content {
   flex: 1;
+  overflow-x: clip;
 }
 
 #main-content,
@@ -502,6 +493,7 @@ button.divergence-meter {
 }
 .meter-cell {
   display: inline-grid;
+  contain: layout size;
   place-items: center;
   inline-size: 1.05em;
   block-size: 1.65em;
@@ -627,11 +619,8 @@ button.divergence-meter {
   transform: scaleX(var(--scroll-progress, 0));
   transform-origin: left;
 }
-body:has(.scroll-progress--post) .scroll-progress--mobile {
-  display: none;
-}
 @media (min-width: 768px) {
-  .scroll-progress--mobile {
+  body:not(:has([data-post])) .scroll-progress {
     display: none;
   }
 }
@@ -642,19 +631,267 @@ body:has(.scroll-progress--post) .scroll-progress--mobile {
   }
 }
 
-.page-texture {
+.page-texture,
+.page-texture::before,
+.page-texture::after {
   position: fixed;
-  z-index: -1;
   inset: 0;
   pointer-events: none;
+}
+.page-texture {
+  z-index: -1;
+}
+.page-texture::before {
+  content: "";
   background: url("/grain.png") repeat;
   opacity: 0.04;
 }
-[data-theme="light"] .page-texture {
+.page-texture::after {
+  content: "";
+  background-image: repeating-linear-gradient(
+    0deg,
+    var(--ink) 0 1px,
+    transparent 1px 4px
+  );
+  opacity: 0.015;
+}
+[data-theme="light"] .page-texture::before {
   opacity: 0.025;
+}
+[data-theme="light"] .page-texture::after,
+[data-save-data="true"] .page-texture {
+  display: none;
 }
 @media (prefers-reduced-motion: reduce), (prefers-reduced-data: reduce) {
   .page-texture {
     display: none;
+  }
+}
+
+/* Motion */
+@keyframes boot-rise {
+  from {
+    opacity: 0.78;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes boot-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes nixie-lock {
+  0%,
+  62%,
+  100% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes nixie-idle {
+  0%,
+  35%,
+  100% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes heading-split {
+  0%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+  20%,
+  63% {
+    opacity: 0.75;
+    transform: translateX(var(--glitch-shift));
+  }
+  42% {
+    opacity: 0.35;
+    transform: translateX(calc(-1 * var(--glitch-shift)));
+  }
+  78% {
+    opacity: 0.25;
+    transform: translateX(var(--glitch-shift));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #page-content[data-booting="true"] {
+    animation: boot-rise var(--dur-hero) var(--ease-out-hard);
+  }
+
+  body:has(#page-content[data-booting="true"]) .site-header::after {
+    position: absolute;
+    inset: auto var(--content-edge) -1px;
+    height: 1px;
+    background: var(--line);
+    content: "";
+    transform-origin: left;
+    animation: boot-line var(--dur-hero) var(--ease-snap);
+  }
+
+  .worldline-spine a[aria-current]::before {
+    animation: nixie-lock 110ms steps(1, end);
+  }
+
+  .site-header .meter-cell {
+    animation: nixie-idle 4800ms ease-in-out infinite;
+  }
+
+  .site-header [data-scrambling="true"] .meter-cell {
+    animation: nixie-lock 135ms steps(1, end);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.header-nav a, .text-link) {
+    position: relative;
+  }
+
+  :is(.header-nav a, .text-link)::after {
+    position: absolute;
+    inset: auto 0 15% 0;
+    height: 1px;
+    background-color: var(--nixie);
+    content: "";
+    opacity: 0;
+    pointer-events: none;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition:
+      transform 160ms var(--ease-snap),
+      opacity 160ms var(--ease-snap);
+  }
+
+  :is(.header-nav a, .text-link):is(:hover, :focus-visible)::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wordmark,
+  .archive-title {
+    position: relative;
+  }
+
+  :is(.wordmark, .archive-title)::before,
+  :is(.wordmark, .archive-title)::after {
+    position: absolute;
+    inset: 0;
+    display: inherit;
+    align-items: inherit;
+    pointer-events: none;
+    content: attr(data-label) / "";
+    opacity: 0;
+  }
+
+  .wordmark::before,
+  .wordmark::after {
+    padding-inline: inherit;
+  }
+
+  :is(.wordmark, .archive-title)::before {
+    --glitch-shift: -2px;
+    color: var(--glitch-a);
+  }
+
+  :is(.wordmark, .archive-title)::after {
+    --glitch-shift: 2px;
+    color: var(--glitch-b);
+  }
+
+  .wordmark:hover::before,
+  .wordmark:hover::after,
+  a:hover .archive-title::before,
+  a:hover .archive-title::after {
+    animation: heading-split 180ms steps(1, end);
+  }
+
+  [data-reticle-locked],
+  [data-reticle-locked] * {
+    cursor: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Leave site chrome live while the route is captured. */
+  :root {
+    view-transition-name: none;
+  }
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-group(site-header) {
+    z-index: 2;
+    animation: none;
+  }
+  ::view-transition-old(site-header) {
+    display: none;
+  }
+  ::view-transition-new(site-header) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-group(.worldline-enter),
+  ::view-transition-group(.worldline-exit) {
+    animation: none;
+  }
+
+  ::view-transition-old(.worldline-exit) {
+    animation: worldline-out var(--dur-fast) var(--ease-snap) both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(.worldline-enter) {
+    animation: worldline-in var(--dur-base) var(--ease-snap) 100ms both;
+    mix-blend-mode: normal;
+  }
+}
+
+@keyframes worldline-out {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes worldline-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

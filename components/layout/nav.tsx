@@ -38,7 +38,13 @@ function NavThemeToggle(): ReactNode {
   );
 }
 
-export function Nav(): ReactNode {
+export function Nav({
+  value,
+  bootDuration,
+}: {
+  value: string;
+  bootDuration: number;
+}): ReactNode {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
@@ -57,10 +63,15 @@ export function Nav(): ReactNode {
             href="/"
             className="cursor-target wordmark"
             aria-label="abyzz home"
+            data-label="abyzz"
           >
             abyzz
           </Link>
-          <DivergenceMeter value="1.048596" />
+          <DivergenceMeter
+            value={value}
+            from={bootDuration ? "0.000000" : undefined}
+            duration={bootDuration || undefined}
+          />
         </div>
         <nav className="header-nav" aria-label="Primary">
           <ul>

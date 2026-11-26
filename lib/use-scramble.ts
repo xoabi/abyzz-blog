@@ -2,71 +2,90 @@
 
 import { useReducedMotion } from "@/lib/motion";
 import { gsap } from "gsap";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
-export function useScramble(target: string, { duration = 360 } = {}): string {
+type ScrambleOptions = {
+  duration?: number | undefined;
+  from?: string | undefined;
+};
+
+export function useScramble(
+  target: string,
+  { duration = 400, from }: ScrambleOptions = {}
+): string {
   const reducedMotion = useReducedMotion();
-  const previous = useRef(target);
-  const [frame, setFrame] = useState({ target, value: target });
+  const immediate = reducedMotion || duration <= 0;
+  const [request, setRequest] = useState({
+    target,
+    duration,
+    from,
+    immediate,
+    start: target,
+  });
+  const [frame, setFrame] = useState({ request, value: target });
+  const value = frame.request === request ? frame.value : request.start;
+
+  if (
+    request.target !== target ||
+    request.from !== from ||
+    request.duration !== duration ||
+    request.immediate !== immediate
+  ) {
+    const skipBoot = request.from !== undefined && from === undefined;
+    const start = immediate || skipBoot ? target : (from ?? value);
+    setRequest({ target, duration, from, immediate, start });
+  }
 
   useEffect(() => {
-    const start = previous.current;
-    if (reducedMotion || duration <= 0 || start === target) {
-      previous.current = target;
-      return;
-    }
+    if (request.immediate || request.start === request.target) return;
 
-    const digits = [...target];
-    const offsets = digits.map(
-      (_, index) =>
-        digits.slice(0, index).filter((digit) => /\d/.test(digit)).length
-    );
-    const stagger = Math.min(
+    let digitCount = 0;
+    const digits = Array.from(request.target, (digit, index) => {
+      if (!/\d/.test(digit)) return { digit };
+      const roll = Array.from({ length: 4 }, () =>
+        String(Math.floor(Math.random() * 10))
+      );
+      return {
+        digit,
+        roll,
+        offset: digitCount++,
+        start: request.start[index] ?? digit,
+      };
+    });
+    const delay = Math.min(
       35,
-      duration / (Math.max(1, offsets.at(-1) ?? 0) * 2)
+      request.duration / (2 * Math.max(1, digitCount - 1))
     );
-    const rolls = digits.map((digit) =>
-      /\d/.test(digit)
-        ? Array.from({ length: 4 }, () =>
-            String(Math.floor(Math.random() * 10))
-          )
-        : []
-    );
+    const rollDuration = request.duration - delay * Math.max(0, digitCount - 1);
     const clock = { elapsed: 0 };
-    let last = start;
+    let last = request.start;
+
     const tween = gsap.to(clock, {
-      elapsed: duration,
-      duration: duration / 1000,
+      elapsed: request.duration,
+      duration: request.duration / 1000,
       ease: "none",
       onUpdate: () => {
-        const value = digits
-          .map((digit, index) => {
-            if (!rolls[index]?.length) return digit;
-            const delay = (offsets[index] ?? 0) * stagger;
-            const progress = (clock.elapsed - delay) / (duration / 2);
-            if (progress < 0) return start[index] ?? digit;
-            const roll = rolls[index];
-            return roll?.[Math.floor(progress * (roll?.length ?? 0))] ?? digit;
+        const next = digits
+          .map(({ digit, roll, offset, start }) => {
+            if (!roll || offset === undefined) return digit;
+            const age = clock.elapsed - offset * delay;
+            if (age <= 0) return start;
+            return (
+              roll[Math.floor((age / rollDuration) * roll.length)] ?? digit
+            );
           })
           .join("");
-        if (value !== last) {
-          last = value;
-          previous.current = value;
-          setFrame({ target, value });
+        if (next !== last) {
+          last = next;
+          setFrame({ request, value: next });
         }
       },
-      onComplete: () => {
-        previous.current = target;
-        setFrame({ target, value: target });
-      },
+      onComplete: () => setFrame({ request, value: request.target }),
     });
-
     return () => {
       tween.kill();
     };
-  }, [duration, reducedMotion, target]);
+  }, [request]);
 
-  return reducedMotion || duration <= 0 || frame.target !== target
-    ? target
-    : frame.value;
+  return immediate ? target : value;
 }

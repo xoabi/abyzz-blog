@@ -1,52 +1,45 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { createFrameQueue } from "@/lib/gsap-frame";
 import { useEffect, useRef } from "react";
 
-export function ScrollProgress({
-  mobileOnly = false,
-}: {
-  mobileOnly?: boolean;
-}) {
+export function ScrollProgress() {
   const bar = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
 
   useEffect(() => {
     const track = bar.current;
     if (!track) return;
-    let frame = 0;
-    const update = () => {
-      const range = document.documentElement.scrollHeight - window.innerHeight;
+    let needsMeasure = true;
+    let range = 0;
+    let lastRatio = -1;
+
+    const { schedule, cancel } = createFrameQueue(() => {
+      if (needsMeasure) {
+        range = document.documentElement.scrollHeight - window.innerHeight;
+        needsMeasure = false;
+      }
       const ratio =
         range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+      if (ratio === lastRatio) return;
+      lastRatio = ratio;
       track.style.setProperty("--scroll-progress", String(ratio));
-      frame = 0;
+    });
+    const resize = () => {
+      needsMeasure = true;
+      schedule();
     };
-    const requestUpdate = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    const observer = new ResizeObserver(requestUpdate);
+    const observer = new ResizeObserver(resize);
     observer.observe(document.body);
-    window.addEventListener("scroll", requestUpdate, { passive: true });
-    window.addEventListener("resize", requestUpdate);
-    requestUpdate();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", resize);
+    schedule();
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", requestUpdate);
-      window.removeEventListener("resize", requestUpdate);
+      cancel();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", resize);
     };
-  }, [pathname]);
+  }, []);
 
-  return (
-    <div
-      ref={bar}
-      aria-hidden="true"
-      className={
-        mobileOnly
-          ? "scroll-progress scroll-progress--mobile"
-          : "scroll-progress scroll-progress--post"
-      }
-    />
-  );
+  return <div ref={bar} aria-hidden="true" className="scroll-progress" />;
 }
