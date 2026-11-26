@@ -1,7 +1,9 @@
 "use client";
 
 import { useTheme } from "@/components/layout/theme-provider";
+import { SoundToggle } from "@/components/layout/sound-effects";
 import { DivergenceMeter } from "@/components/ui/divergence-meter";
+import { sfx } from "@/lib/sfx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -28,7 +30,11 @@ function NavThemeToggle(): ReactNode {
   return (
     <button
       type="button"
-      onClick={() => setTheme(next)}
+      data-sfx="custom"
+      onClick={() => {
+        setTheme(next);
+        sfx.play("warble");
+      }}
       aria-label={label}
       title={label}
       className="button cursor-target header-theme"
@@ -71,6 +77,7 @@ export function Nav({
             value={value}
             from={bootDuration ? "0.000000" : undefined}
             duration={bootDuration || undefined}
+            sound
           />
         </div>
         <nav className="header-nav" aria-label="Primary">
@@ -97,7 +104,10 @@ export function Nav({
             </li>
           </ul>
         </nav>
-        <NavThemeToggle />
+        <div className="header-actions">
+          <SoundToggle />
+          <NavThemeToggle />
+        </div>
       </div>
     </header>
   );

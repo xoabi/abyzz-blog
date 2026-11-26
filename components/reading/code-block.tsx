@@ -1,5 +1,6 @@
 "use client";
 
+import { sfx } from "@/lib/sfx";
 import { useRef, useState, type ComponentProps } from "react";
 import styles from "./reading.module.css";
 
@@ -14,8 +15,10 @@ export function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
     try {
       await navigator.clipboard.writeText(code);
       setStatus("copied");
+      sfx.play("confirm");
     } catch {
       setStatus("failed");
+      sfx.play("error");
     }
   }
 
@@ -28,6 +31,7 @@ export function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
         </span>
         <button
           type="button"
+          data-sfx="feedback"
           className="button cursor-target"
           onClick={copyCode}
         >

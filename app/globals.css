@@ -319,7 +319,7 @@ body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  column-gap: 1rem;
+  column-gap: clamp(0.5rem, 2vw, 1rem);
   padding-block-start: 4px;
 }
 .header-brand {
@@ -342,6 +342,27 @@ body {
     var(--text-micro) var(--font-geist-mono),
     monospace;
   text-transform: capitalize;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.header-sound {
+  width: 44px;
+  padding-inline: 0;
+  color: var(--ink-dim);
+}
+.header-sound[aria-pressed="true"] {
+  color: var(--ink);
+}
+@media (max-width: 359px) {
+  .header-brand .divergence-meter {
+    font-size: 0.75rem;
+  }
+  .header-theme {
+    min-width: 4rem;
+  }
 }
 
 .header-nav {

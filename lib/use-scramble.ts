@@ -7,11 +7,12 @@ import { useEffect, useState } from "react";
 type ScrambleOptions = {
   duration?: number | undefined;
   from?: string | undefined;
+  onDigitLock?: (() => void) | undefined;
 };
 
 export function useScramble(
   target: string,
-  { duration = 400, from }: ScrambleOptions = {}
+  { duration = 400, from, onDigitLock }: ScrambleOptions = {}
 ): string {
   const reducedMotion = useReducedMotion();
   const immediate = reducedMotion || duration <= 0;
@@ -50,6 +51,7 @@ export function useScramble(
         roll,
         offset: digitCount++,
         start: request.start[index] ?? digit,
+        locked: false,
       };
     });
     const delay = Math.min(
@@ -66,10 +68,15 @@ export function useScramble(
       ease: "none",
       onUpdate: () => {
         const next = digits
-          .map(({ digit, roll, offset, start }) => {
+          .map((cell) => {
+            const { digit, roll, offset, start } = cell;
             if (!roll || offset === undefined) return digit;
             const age = clock.elapsed - offset * delay;
             if (age <= 0) return start;
+            if (age >= rollDuration && !cell.locked) {
+              cell.locked = true;
+              onDigitLock?.();
+            }
             return (
               roll[Math.floor((age / rollDuration) * roll.length)] ?? digit
             );
@@ -85,7 +92,7 @@ export function useScramble(
     return () => {
       tween.kill();
     };
-  }, [request]);
+  }, [request, onDigitLock]);
 
   return immediate ? target : value;
 }

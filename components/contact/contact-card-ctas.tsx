@@ -1,5 +1,6 @@
 "use client";
 
+import { sfx } from "@/lib/sfx";
 import { useState, type ReactNode } from "react";
 
 import { ContactButton } from "./contact-button";
@@ -17,8 +18,10 @@ export function ContactCardCtas({
     try {
       await navigator.clipboard.writeText(email);
       setFeedback("Email address copied.");
+      sfx.play("confirm");
     } catch {
       setFeedback("Could not copy. Select the address above to copy it.");
+      sfx.play("error");
     }
   }
 
@@ -30,6 +33,7 @@ export function ContactCardCtas({
           <button
             className="button cursor-target"
             type="button"
+            data-sfx="feedback"
             onClick={copyEmail}
           >
             Copy email
