@@ -12,7 +12,7 @@ export const metadata: Metadata = createMetadata({
 
 export default function HomePage(): ReactNode {
   return (
-    <main id="main-content" className="flex min-h-screen flex-col">
+    <main id="main-content" tabIndex={-1} className="page-shell home-page">
       <Hero />
     </main>
   );

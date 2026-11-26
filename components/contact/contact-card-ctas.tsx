@@ -1,40 +1,47 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
-import { LayoutGroup, motion } from "motion/react";
-import Link from "next/link";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { ContactButton } from "./contact-button";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+export function ContactCardCtas({
+  email,
+}: {
+  email?: string | undefined;
+}): ReactNode {
+  const [feedback, setFeedback] = useState("");
 
-export function ContactCardCtas(): ReactNode {
+  async function copyEmail(): Promise<void> {
+    if (!email) return;
+
+    try {
+      await navigator.clipboard.writeText(email);
+      setFeedback("Email address copied.");
+    } catch {
+      setFeedback("Could not copy. Select the address above to copy it.");
+    }
+  }
+
   return (
-    <LayoutGroup>
-      <motion.div
-        layout
-        transition={{ layout: { duration: 0.55, ease: EASE } }}
-        className="mt-2 flex flex-wrap items-center gap-3"
-      >
-        <ContactButton />
-
-        <motion.div
-          layout
-          transition={{ layout: { duration: 0.55, ease: EASE } }}
-        >
-          <Link
-            href="/projects"
-            className="border border-foreground/5 focus-ring group inline-flex cursor-pointer items-center gap-2 rounded-xl bg-background px-5 py-2.5 text-sm font-medium text-foreground shadow-md/2 transition-colors"
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <ContactButton email={email} />
+        {email && (
+          <button
+            className="button cursor-target"
+            type="button"
+            onClick={copyEmail}
           >
-            See projects
-            <ArrowRight
-              className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </Link>
-        </motion.div>
-      </motion.div>
-    </LayoutGroup>
+            Copy email
+          </button>
+        )}
+        <a className="button cursor-target" href="https://github.com/xoabi">
+          GitHub
+        </a>
+      </div>
+      <p role="status" className="text-caption text-ink-dim mt-2 min-h-5">
+        {feedback}
+      </p>
+    </>
   );
 }

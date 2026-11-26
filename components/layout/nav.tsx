@@ -1,29 +1,17 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useTheme } from "@/components/layout/theme-provider";
+import { DivergenceMeter } from "@/components/ui/divergence-meter";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-type NavItem = {
-  label: string;
-  href: string;
-};
-
-const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "Operations", href: "/operations" },
-  { label: "Archive", href: "/archive" },
-  { label: "Projects", href: "/projects" },
-  { label: "Profile", href: "/license" },
-];
+const NAV_ITEMS = [
+  { label: "Lab Notes", href: "/archive" },
+  { label: "Experiments", href: "/operations" },
+  { label: "Gadgets", href: "/projects" },
+  { label: "About", href: "/about" },
+] as const;
 
 const themeChoices = {
   system: { next: "dark", title: "System" },
@@ -34,10 +22,17 @@ const themeChoices = {
 function NavThemeToggle(): ReactNode {
   const { theme, setTheme } = useTheme();
   const { next, title } = themeChoices[theme];
-  const label = `Theme: ${title}. Switch to ${themeChoices[next].title}.`;
+  const label =
+    "Theme: " + title + ". Switch to " + themeChoices[next].title + ".";
+
   return (
-    <button type="button" onClick={() => setTheme(next)} aria-label={label} title={label}
-      className="cursor-target focus-ring min-h-11 border border-line rounded-control px-3 font-mono text-caption capitalize">
+    <button
+      type="button"
+      onClick={() => setTheme(next)}
+      aria-label={label}
+      title={label}
+      className="button cursor-target header-theme"
+    >
       {theme}
     </button>
   );
@@ -45,160 +40,54 @@ function NavThemeToggle(): ReactNode {
 
 export function Nav(): ReactNode {
   const pathname = usePathname();
-
-  const listRef = useRef<HTMLUListElement>(null);
-  const itemRefs = useRef<Array<HTMLLIElement | null>>([]);
-
-  const [pillRect, setPillRect] = useState<{
-    x: number;
-    width: number;
-  } | null>(null);
-
-  const [hasMeasured, setHasMeasured] = useState(false);
-
-  const activeIndex = NAV_ITEMS.findIndex((item) =>
-    item.href === "/"
-      ? pathname === "/"
-      : pathname === item.href || pathname.startsWith(`${item.href}/`)
-  );
-
-  const routeAccent = "var(--foreground)";
-
-  useLayoutEffect(() => {
-    const list = listRef.current;
-
-    const activeEl = activeIndex >= 0 ? itemRefs.current[activeIndex] : null;
-
-    if (!list || !activeEl) {
-      return;
-    }
-
-    const measure = () => {
-      const listRect = list.getBoundingClientRect();
-      const itemRect = activeEl.getBoundingClientRect();
-      setPillRect({
-        x: itemRect.left - listRect.left,
-        width: itemRect.width,
-      });
-    };
-    const frameId = requestAnimationFrame(measure);
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    observer.observe(activeEl);
-    return () => {
-      cancelAnimationFrame(frameId);
-      observer.disconnect();
-    };
-  }, [activeIndex, pathname]);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    if (!pillRect) return;
-
-    const id = requestAnimationFrame(() => setHasMeasured(true));
-
-    return () => cancelAnimationFrame(id);
-  }, [pillRect]);
+    const update = () => setScrolled(window.scrollY > 0);
+    window.addEventListener("scroll", update, { passive: true });
+    update();
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
   return (
-    <nav
-      aria-label="Primary"
-      className="fixed inset-x-0 top-0 z-50 px-5 pt-5 sm:px-8"
-    >
-      <div className="mx-auto flex w-full max-w-275 items-center justify-between">
-        <Link
-          href="/"
-
-          className="cursor-target group flex items-center gap-2 font-mono text-sm tracking-[-0.02em]"
-        >
-          <span
-            className="h-1.5 w-1.5 rounded-full transition-colors duration-500"
-            style={{ backgroundColor: routeAccent }}
-          />
-
-          <span className="text-foreground group-hover:text-ink-dim transition-colors">
-            .abyzz
-          </span>
-        </Link>
-
-        <div className="border-foreground/8 bg-background/70 flex items-center gap-1 rounded-full border p-1.5 shadow-sm backdrop-blur-xl">
-          <ul
-            ref={listRef}
-            className="relative hidden items-center gap-1 md:flex"
+    <header className="site-header" data-scrolled={scrolled}>
+      <div className="header-inner">
+        <div className="header-brand">
+          <Link
+            href="/"
+            className="cursor-target wordmark"
+            aria-label="abyzz home"
           >
-            {activeIndex >= 0 && pillRect && (
-              <motion.span
-                aria-hidden="true"
-                initial={false}
-                animate={{
-                  x: pillRect.x,
-                  width: pillRect.width,
-                }}
-                transition={
-                  hasMeasured
-                    ? {
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 32,
-                      }
-                    : { duration: 0 }
-                }
-                style={{
-                  left: 0,
-                  top: 0,
-                  bottom: 0,
-                }}
-                className="bg-foreground/5 ring-foreground/8 absolute rounded-full ring-1"
-              />
-            )}
-
-            {NAV_ITEMS.map((item, index) => {
-              const isActive = index === activeIndex;
-
+            abyzz
+          </Link>
+          <DivergenceMeter value="1.048596" />
+        </div>
+        <nav className="header-nav" aria-label="Primary">
+          <ul>
+            {NAV_ITEMS.map(({ href, label }) => {
+              const active =
+                pathname === href || pathname.startsWith(href + "/");
               return (
-                <li
-                  key={item.href}
-                  ref={(element) => {
-                    itemRefs.current[index] = element;
-                  }}
-                  className="relative"
-                >
+                <li key={href}>
                   <Link
-                    href={item.href}
-
-                    aria-current={isActive ? "page" : undefined}
-                    className="cursor-target focus-ring relative inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors"
+                    href={href}
+                    className="cursor-target"
+                    aria-current={active ? "page" : undefined}
                   >
-                    <span
-                      className={
-                        isActive
-                          ? "text-foreground relative z-10"
-                          : "text-ink-dim hover:text-ink-dim relative z-10"
-                      }
-                    >
-                      {item.label}
-                    </span>
+                    {label}
                   </Link>
                 </li>
               );
             })}
+            <li>
+              <Link href="/about#d-mail" className="cursor-target">
+                D-Mail
+              </Link>
+            </li>
           </ul>
-
-          <NavThemeToggle />
-        </div>
+        </nav>
+        <NavThemeToggle />
       </div>
-      <ul className="border-foreground/8 bg-background/95 mx-auto mt-3 flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-2xl border p-1.5 md:hidden">
-        {NAV_ITEMS.map((item, index) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              aria-current={index === activeIndex ? "page" : undefined}
-              className={`focus-ring inline-flex min-h-10 items-center rounded-full px-2.5 text-xs font-medium ${index === activeIndex ? "bg-foreground/5 text-foreground" : "text-ink-dim"}`}
-            >
-              {item.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    </header>
   );
 }

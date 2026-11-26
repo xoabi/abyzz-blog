@@ -1,3 +1,7 @@
+import {
+  ReadingArticle,
+  readingComponents,
+} from "@/components/reading/reading-article";
 import { getOperationBySlug, getAllOperations } from "@/lib/operations";
 import { createMetadata } from "@/lib/metadata";
 import { evaluate } from "@mdx-js/mdx";
@@ -25,9 +29,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const operation = await getOperationBySlug(slug);
 
-  if (!operation) {
+  if (
+    !operation ||
+    (process.env.NODE_ENV === "production" && operation.frontmatter.draft)
+  ) {
     return {
-      title: "Operation not found",
+      title: "Experiment not found",
     };
   }
 
@@ -44,7 +51,10 @@ export default async function OperationPage({ params }: OperationPageProps) {
 
   const operation = await getOperationBySlug(slug);
 
-  if (!operation) {
+  if (
+    !operation ||
+    (process.env.NODE_ENV === "production" && operation.frontmatter.draft)
+  ) {
     notFound();
   }
 
@@ -53,44 +63,17 @@ export default async function OperationPage({ params }: OperationPageProps) {
     baseUrl: import.meta.url,
   });
 
-  const { frontmatter } = operation;
+  const operations = await getAllOperations();
+  const index = operations.findIndex((item) => item.slug === slug);
 
   return (
-    <main
-      id="main-content"
-      className="mx-auto min-h-screen w-full max-w-275 px-6 pt-36 pb-28 sm:px-10 sm:pt-40"
+    <ReadingArticle
+      list={{ href: "/operations", title: "Experiments" }}
+      number={index >= 0 ? operations.length - index : 0}
+      source={operation.source}
+      frontmatter={operation.frontmatter}
     >
-      <article className="mx-auto max-w-3xl">
-        <header>
-          <div
-            className="font-mono text-[11px] tracking-[0.22em] uppercase"
-            style={{ color: "var(--foreground)" }}
-          >
-            Experiment
-          </div>
-
-          <h1 className="mt-7 font-serif text-5xl leading-[0.95] tracking-[-0.045em] sm:text-6xl md:text-7xl">
-            {frontmatter.title}
-          </h1>
-
-          <p className="text-text-secondary mt-6 max-w-2xl text-base leading-7">
-            {frontmatter.summary}
-          </p>
-
-          <div className="border-foreground/8 text-text-tertiary mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y py-4 font-mono text-[11px] tracking-[0.14em] uppercase">
-            <span>{frontmatter.event}</span>
-            <span>{frontmatter.category}</span>
-
-            {frontmatter.difficulty && <span>{frontmatter.difficulty}</span>}
-
-            <time>{frontmatter.date}</time>
-          </div>
-        </header>
-
-        <div className="text-text-secondary [&_h2]:text-foreground [&_h3]:text-text-primary [&_a:hover]:text-foreground [&_pre]:border-border [&_pre]:bg-surface-raised mt-16 text-[16px] leading-8 [&_a]:underline [&_a]:underline-offset-4 [&_a]:transition-colors [&_code]:font-mono [&_h2]:mt-16 [&_h2]:mb-5 [&_h2]:font-serif [&_h2]:text-3xl [&_h2]:tracking-tight [&_h3]:mt-12 [&_h3]:mb-4 [&_h3]:text-xl [&_h3]:font-medium [&_li]:my-2 [&_ol]:my-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-5 [&_pre]:my-7 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:p-5 [&_pre]:font-mono [&_pre]:text-sm [&_ul]:my-5 [&_ul]:list-disc [&_ul]:pl-6">
-          <Content />
-        </div>
-      </article>
-    </main>
+      <Content components={readingComponents} />
+    </ReadingArticle>
   );
 }

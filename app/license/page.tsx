@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = createMetadata({
   title: "Profile",
   description:
-    "Identity, current work, focus areas, and selected CTF records of .abyzz.",
+    "Current work, focus areas, and selected CTF results for Abijith Anna.",
   path: "/license",
 });
 
@@ -18,7 +18,7 @@ const focusAreas = [
   "Security Tooling",
 ] as const;
 
-const notableHunts = [
+const results = [
   {
     name: "CICADA 3301 CTF",
     organizer: "GDG on-campus SIES GST",
@@ -38,158 +38,74 @@ const notableHunts = [
 
 export default function LicensePage(): ReactNode {
   return (
-    <main
-      id="main-content"
-      className="mx-auto min-h-screen w-full max-w-275 px-6 pb-28 pt-36 sm:px-10 sm:pt-40"
-    >
-      <header className="max-w-4xl">
-        <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-ink-dim">
-          <span>Notebook</span>
-          <span className="h-px w-8 bg-foreground/15" />
-          <span>License</span>
-        </div>
-
-        <div className="mt-10">
-          <p
-            className="font-mono text-xs uppercase tracking-[0.2em]"
-            style={{ color: "var(--foreground)" }}
-          >
-            Identity Record
-          </p>
-
-          <h1 className="mt-4 font-serif text-6xl leading-none tracking-[-0.05em] sm:text-7xl md:text-8xl">
-            .abyzz
-          </h1>
-
-          <div className="mt-6">
-            <p className="text-xl text-ink-dim">Abijith Anna</p>
-
-            <p className="mt-2 font-mono text-xs uppercase tracking-[0.18em] text-ink-dim">
-              Cybersecurity · DFIR · CTF
-            </p>
-          </div>
-        </div>
+    <main id="main-content" tabIndex={-1} className="page-shell">
+      <header id="profile" data-spine="Profile">
+        <p className="micro-label">Profile</p>
+        <h1 className="page-heading mt-3">Abijith Anna</h1>
+        <p className="text-body text-ink-dim mt-6">
+          Cybersecurity · DFIR · CTF
+        </p>
       </header>
 
-      <div className="mt-20 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-        <div className="space-y-16">
-          <section>
-            <div className="mb-6 flex items-center gap-3">
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ backgroundColor: "var(--foreground)" }}
-              />
+      <div className="mt-12 grid items-start gap-10 lg:grid-cols-[3fr_2fr]">
+        <section
+          id="current-work"
+          data-spine="Current work"
+          className="panel min-w-0 p-5 sm:p-7"
+        >
+          <h2 className="micro-label">Current work</h2>
+          <p className="text-lead mt-4 font-semibold">Cybersecurity Intern</p>
+          <p className="text-body text-ink-dim mt-1">Cyber Secured India</p>
+          <p className="text-body text-ink-dim mt-4 max-w-prose leading-relaxed">
+            Working across offensive and defensive security research, with a
+            focus on OSINT, Linux, digital forensics, and cybersecurity
+            methodology.
+          </p>
+        </section>
 
-              <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-dim">
-                Current Affiliation
-              </h2>
-            </div>
-
-            <div className="rounded-2xl border border-foreground/10 bg-background/30 p-6 sm:p-8">
-              <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
-                <div>
-                  <p className="text-xl font-medium">Cybersecurity Intern</p>
-
-                  <p className="mt-1 text-sm text-ink-dim">
-                    Cyber Secured India
-                  </p>
-                </div>
-
-                <span className="w-fit rounded-full border border-foreground/10 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-dim">
-                  Active
-                </span>
-              </div>
-
-              <p className="mt-8 max-w-xl text-[15px] leading-7 text-ink-dim">
-                Working across offensive and defensive security research while
-                building practical experience with OSINT, Linux, digital
-                forensics and cybersecurity methodology.
-              </p>
-            </div>
-          </section>
-
-          <section>
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-dim">
-              Focus
-            </h2>
-
-            <div className="mt-6 flex max-w-xl flex-wrap gap-2">
-              {focusAreas.map((area) => (
-                <span
-                  key={area}
-                  className="rounded-full border border-foreground/10 bg-foreground/[0.025] px-3.5 py-2 text-sm text-ink-dim"
-                >
-                  {area}
-                </span>
-              ))}
-            </div>
-          </section>
-        </div>
-
-        <section>
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-dim">
-              Notable Hunts
-            </h2>
-
-            <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-dim">
-              Selected
-            </span>
-          </div>
-
-          <div className="divide-y divide-foreground/8 border-y border-foreground/8">
-            {notableHunts.map((hunt, index) => (
-              <div
-                key={hunt.name}
-                className="group grid grid-cols-[32px_1fr_auto] gap-4 py-5"
+        <section id="focus" data-spine="Focus">
+          <h2 className="micro-label">Focus</h2>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {focusAreas.map((area) => (
+              <li
+                key={area}
+                className="rounded-control border-line text-caption text-ink-dim border px-3 py-2"
               >
-                <span className="pt-0.5 font-mono text-[10px] text-ink-dim">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-
-                <div>
-                  <p className="text-sm font-medium text-ink-dim transition-colors group-hover:text-foreground">
-                    {hunt.name}
-                  </p>
-
-                  <p className="mt-1 text-xs text-ink-dim">
-                    {hunt.organizer}
-                  </p>
-                </div>
-
-                <p
-                  className="font-mono text-sm"
-                  style={{ color: "var(--foreground)" }}
-                >
-                  {hunt.placement}
-                </p>
-              </div>
+                {area}
+              </li>
             ))}
-          </div>
-
-          
-        </section>  
+          </ul>
+        </section>
       </div>
 
-      <footer className="mt-24 border-t border-foreground/8 pt-8">
-        <div className="flex flex-wrap gap-x-8 gap-y-4">
-          <Link
-            href="/operations"
+      <section id="ctf-results" data-spine="CTF results" className="mt-12">
+        <h2 className="text-section font-semibold tracking-tight">
+          CTF results
+        </h2>
+        <ul className="divide-line border-line mt-4 divide-y border-y">
+          {results.map(({ name, organizer, placement }) => (
+            <li
+              key={name}
+              className="grid grid-cols-[1fr_auto] items-baseline gap-4 py-4"
+            >
+              <div>
+                <p className="font-medium">{name}</p>
+                <p className="text-caption text-ink-dim mt-1">{organizer}</p>
+              </div>
+              <p className="text-caption font-mono">{placement}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-            className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-ink-dim transition-colors hover:text-foreground"
-          >
-            View Operations →
-          </Link>
-
-          <Link
-            href="/projects"
-
-            className="cursor-target font-mono text-xs uppercase tracking-[0.18em] text-ink-dim transition-colors hover:text-foreground"
-          >
-            View Projects →
-          </Link>
-        </div>
-      </footer>
+      <nav aria-label="Related pages" className="mt-8 flex flex-wrap gap-3">
+        <Link href="/operations" className="button cursor-target">
+          Experiments
+        </Link>
+        <Link href="/projects" className="button cursor-target">
+          Gadgets
+        </Link>
+      </nav>
     </main>
   );
 }

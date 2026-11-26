@@ -1,0 +1,73 @@
+import { ScrollProgress } from "@/components/layout/scroll-progress";
+import type { MDXComponents } from "mdx/types";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { CodeBlock } from "./code-block";
+import { logLabel, observationTime } from "./reading-format";
+import styles from "./reading.module.css";
+
+export const readingComponents: MDXComponents = {
+  pre: CodeBlock,
+  table: (props) => (
+    <div className={styles.table} role="region" aria-label="Table" tabIndex={0}>
+      <table {...props} />
+    </div>
+  ),
+};
+
+type ReadingArticleProps = {
+  list: { href: string; title: string };
+  number: number;
+  source: string;
+  frontmatter: {
+    title: string;
+    summary: string;
+    date: string;
+    category: string;
+    event?: string;
+    difficulty?: string;
+    draft?: boolean;
+  };
+  children: ReactNode;
+};
+
+export function ReadingArticle({
+  list,
+  number,
+  source,
+  frontmatter,
+  children,
+}: ReadingArticleProps) {
+  return (
+    <main id="main-content" tabIndex={-1} className="page-shell">
+      <ScrollProgress />
+      <article className={styles.article}>
+        <header id="overview" data-spine="Overview">
+          <Link
+            href={list.href}
+            className="text-link micro-label cursor-target inline-flex min-h-11 items-center"
+          >
+            ← {list.title}
+          </Link>
+          <h1 className="page-heading mt-3">{frontmatter.title}</h1>
+
+          <p className="text-body text-ink-dim mt-5 leading-relaxed">
+            {frontmatter.summary}
+          </p>
+
+          <div className={`${styles.recordMeta} ${styles.articleMeta}`}>
+            {number > 0 && <span>{logLabel(number)}</span>}
+            <time dateTime={frontmatter.date}>{frontmatter.date}</time>
+            <span>{observationTime(source)}</span>
+            {frontmatter.event && <span>{frontmatter.event}</span>}
+            <span>{frontmatter.category}</span>
+            {frontmatter.difficulty && <span>{frontmatter.difficulty}</span>}
+            {frontmatter.draft && <span>Draft</span>}
+          </div>
+        </header>
+
+        <div className={`prose-content ${styles.prose}`}>{children}</div>
+      </article>
+    </main>
+  );
+}

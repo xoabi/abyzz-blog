@@ -1,61 +1,74 @@
-import { Education } from "@/components/about/education";
-import { Experience } from "@/components/about/experience";
-import { PolaroidStrip } from "@/components/about/polaroid-strip";
-import { Skills } from "@/components/about/skills";
-import { Stack } from "@/components/about/stack";
 import { ContactCard } from "@/components/contact/contact-card";
-import { FadeIn } from "@/components/ui/motion-primitives";
 import { createMetadata } from "@/lib/metadata";
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
-  title: "About",
-  description: "About me, background, and how to get in touch.",
+  title: "Lab Member 001",
+  description: "About Abijith Anna and how to get in touch.",
   path: "/about",
 });
 
 export default function AboutPage(): ReactNode {
   return (
-    <main id="main-content" className="flex flex-1 flex-col">
-      <section className="mx-auto w-full max-w-312 pt-40 sm:pt-56">
-        <PolaroidStrip />
-      </section>
-
-      <section className="mx-auto w-full max-w-160 px-6 pt-20 pb-16 sm:px-10 sm:pt-28 sm:pb-24">
-        <FadeIn delay={0.5}>
-          <div className="rounded-4xl border border-foreground/5 bg-foreground/1.5 p-8 sm:p-12 dark:bg-foreground/3">
-            <h1 className="font-serif text-[1.75rem] font-medium tracking-tight text-foreground sm:text-[2rem]">
-              Hello! I&rsquo;m <span className="border-b border-foreground/30 pb-0.5">Josh Mercer</span>.
-            </h1>
-            <div className="mt-8 space-y-6 text-[17px] leading-[1.7] tracking-tight text-ink-dim sm:text-[18px]">
-              <p>
-                A <strong className="font-semibold text-foreground">product designer and frontend engineer</strong> passionate about building intuitive, human-centered digital experiences. With a background in <strong className="font-semibold text-foreground">visual craft</strong> and <strong className="font-semibold text-foreground">interaction design</strong>, I bring a unique blend of design thinking and technical execution to every project.
-              </p>
-              <p>
-                My journey into design began when I realized how often good user experience was missing from powerful tools. That led me to embrace <strong className="font-semibold text-foreground">user-centered design</strong> as both a mindset and a craft, one that balances clarity, creativity, and functionality.
-              </p>
-              <p>
-                Currently leading design at small product teams shipping software for <strong className="font-semibold text-foreground">creative professionals</strong>, I&rsquo;m always looking for opportunities to <strong className="font-semibold text-foreground">shape thoughtful interfaces and build scalable design systems</strong>.
-              </p>
-            </div>
-          </div>
-        </FadeIn>
-      </section>
-
-      <section className="mx-auto w-full max-w-[40rem] px-6 pb-20 sm:px-10 sm:pb-28">
-        <FadeIn delay={0.1}>
-          <div className="flex flex-col gap-10">
-            <Experience />
-            <Education />
-            <Skills />
-            <Stack />
-          </div>
-        </FadeIn>
-      </section>
+    <main id="main-content" tabIndex={-1} className="page-shell">
+      <header id="member" data-spine="About">
+        <p className="micro-label">Lab Member 001</p>
+        <h1 className="page-heading mt-3">Abijith Anna</h1>
+        <p className="text-body text-ink-dim mt-6 max-w-prose leading-relaxed">
+          I work on digital forensics, incident response, and security tooling.
+          This blog collects my technical notes, experiments, and CTF writeups.
+        </p>
+        <Link href="/license" className="button cursor-target mt-6">
+          View profile <span aria-hidden="true">↗</span>
+        </Link>
+      </header>
 
       <ContactCard />
-      <div className="h-12 sm:h-16" />
+
+      <section
+        id="credits"
+        data-spine="Credits"
+        aria-labelledby="credits-heading"
+        className="border-line mt-16 border-t pt-6"
+      >
+        <h2
+          id="credits-heading"
+          className="text-section font-semibold tracking-tight"
+        >
+          Credits
+        </h2>
+        <ul className="text-body text-ink-dim mt-3 grid gap-1">
+          <li>
+            Portfolio template by{" "}
+            <a
+              className="text-link inline-flex min-h-11 items-center"
+              href="https://pro.reactbits.dev/docs/templates/portfolio-template"
+            >
+              React Bits Pro
+            </a>
+          </li>
+          <li>
+            Target Cursor by{" "}
+            <a
+              className="text-link inline-flex min-h-11 items-center"
+              href="https://reactbits.dev/animations/target-cursor"
+            >
+              React Bits
+            </a>
+          </li>
+          <li>
+            <a
+              className="text-link inline-flex min-h-11 items-center"
+              href="https://commons.wikimedia.org/wiki/File:256x256_Dissolve_Noise_Texture.png"
+            >
+              Grain texture
+            </a>{" "}
+            by Spamrakuen (CC0)
+          </li>
+        </ul>
+      </section>
     </main>
   );
 }
