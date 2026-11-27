@@ -15,11 +15,7 @@ export type ArchiveEntry = ArchiveFrontmatter & {
   slug: string;
 };
 
-const archiveDirectory = path.join(
-  process.cwd(),
-  "content",
-  "archive"
-);
+const archiveDirectory = path.join(process.cwd(), "content", "archive");
 
 export async function getArchiveSlugs(): Promise<string[]> {
   try {
@@ -33,20 +29,21 @@ export async function getArchiveSlugs(): Promise<string[]> {
   }
 }
 
-export async function getArchiveEntryBySlug(
-  slug: string
-): Promise<{
+export async function getArchiveEntryBySlug(slug: string): Promise<{
   frontmatter: ArchiveFrontmatter;
   source: string;
 } | null> {
+  if (!slug || slug === "." || slug === ".." || /[/\\\0]/.test(slug)) {
+    return null;
+  }
+
   try {
-    const filePath = path.join(
-      archiveDirectory,
-      `${slug}.mdx`
-    );
+    const filePath = path.join(archiveDirectory, `${slug}.mdx`);
 
     const raw = await fs.readFile(filePath, "utf8");
     const { data, content } = matter(raw);
+
+    if (process.env.NODE_ENV === "production" && data.draft) return null;
 
     return {
       frontmatter: data as ArchiveFrontmatter,
@@ -74,18 +71,7 @@ export async function getAllArchiveEntries(): Promise<ArchiveEntry[]> {
   );
 
   return entries
-    .filter(
-      (entry): entry is ArchiveEntry =>
-        entry !== null
-    )
-    .filter(
-      (entry) =>
-        process.env.NODE_ENV !== "production" ||
-        !entry.draft
-    )
-    .sort(
-      (a, b) =>
-        new Date(b.date).getTime() -
-        new Date(a.date).getTime()
-    );
+    .filter((entry): entry is ArchiveEntry => entry !== null)
+    .filter((entry) => process.env.NODE_ENV !== "production" || !entry.draft)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }

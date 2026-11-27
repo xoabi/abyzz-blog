@@ -17,11 +17,7 @@ export type Operation = OperationFrontmatter & {
   slug: string;
 };
 
-const operationsDirectory = path.join(
-  process.cwd(),
-  "content",
-  "operations"
-);
+const operationsDirectory = path.join(process.cwd(), "content", "operations");
 
 export async function getOperationSlugs(): Promise<string[]> {
   try {
@@ -39,14 +35,17 @@ export async function getOperationBySlug(slug: string): Promise<{
   frontmatter: OperationFrontmatter;
   source: string;
 } | null> {
+  if (!slug || slug === "." || slug === ".." || /[/\\\0]/.test(slug)) {
+    return null;
+  }
+
   try {
-    const filePath = path.join(
-      operationsDirectory,
-      `${slug}.mdx`
-    );
+    const filePath = path.join(operationsDirectory, `${slug}.mdx`);
 
     const raw = await fs.readFile(filePath, "utf8");
     const { data, content } = matter(raw);
+
+    if (process.env.NODE_ENV === "production" && data.draft) return null;
 
     return {
       frontmatter: data as OperationFrontmatter,
@@ -78,12 +77,7 @@ export async function getAllOperations(): Promise<Operation[]> {
   return operations
     .filter((operation): operation is Operation => operation !== null)
     .filter(
-      (operation) =>
-        process.env.NODE_ENV !== "production" || !operation.draft
+      (operation) => process.env.NODE_ENV !== "production" || !operation.draft
     )
-    .sort(
-      (a, b) =>
-        new Date(b.date).getTime() -
-        new Date(a.date).getTime()
-    );
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
