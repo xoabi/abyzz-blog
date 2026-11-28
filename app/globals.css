@@ -49,6 +49,16 @@
   --dur-base: 200ms;
   --dur-slow: 320ms;
   --dur-hero: 600ms;
+  --sk-card: var(--bg-raised);
+  --sk-ink: var(--ink);
+  --sk-dim: var(--ink-dim);
+  --sk-soft: var(--bg-raised);
+  --sk-pri: var(--ink);
+  --sk-pri-ink: var(--bg);
+  --sk-acc: var(--nixie);
+  --sk-track: var(--line);
+  --sk-btn-line: var(--ink);
+  --sk-fill: var(--nixie);
 }
 @media (min-width: 768px) {
   :root {
@@ -336,12 +346,37 @@ body {
   letter-spacing: -0.02em;
 }
 .header-theme {
+  position: relative;
   min-width: 4.5rem;
   padding-inline: 0.5rem;
+  padding-block-end: 3px;
   font:
     var(--text-micro) var(--font-geist-mono),
     monospace;
   text-transform: capitalize;
+}
+.header-theme-meter {
+  position: absolute;
+  inset-block-end: 7px;
+  inset-inline-start: calc(50% - 12px);
+  width: 24px;
+  height: 1px;
+  background: var(--line);
+}
+.header-theme-meter::after {
+  display: block;
+  width: 8px;
+  height: 1px;
+  content: "";
+  background: var(--ink-dim);
+  transform: translateX(var(--theme-meter-offset, 0));
+  transition: transform var(--dur-fast) var(--ease-snap);
+}
+.header-theme[data-mode="dark"] {
+  --theme-meter-offset: 8px;
+}
+.header-theme[data-mode="light"] {
+  --theme-meter-offset: 16px;
 }
 .header-actions {
   display: flex;

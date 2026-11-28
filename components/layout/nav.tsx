@@ -31,6 +31,7 @@ function NavThemeToggle(): ReactNode {
     <button
       type="button"
       data-sfx="custom"
+      data-mode={theme}
       onClick={() => {
         setTheme(next);
         sfx.play("warble");
@@ -40,6 +41,7 @@ function NavThemeToggle(): ReactNode {
       className="button cursor-target header-theme"
     >
       {theme}
+      <span className="header-theme-meter" aria-hidden="true" />
     </button>
   );
 }

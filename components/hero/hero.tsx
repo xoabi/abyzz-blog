@@ -1,3 +1,4 @@
+import { SakugaPress } from "@/components/ui/sakuga-press";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -36,9 +37,11 @@ export function Hero(): ReactNode {
           Notes on cybersecurity and digital forensics, from research to
           hands-on experiments.
         </p>
-        <Link href="/archive" className="button button-primary cursor-target">
-          Read Lab Notes <span aria-hidden="true">→</span>
-        </Link>
+        <SakugaPress quiet>
+          <Link href="/archive" className="button button-primary cursor-target">
+            Read Lab Notes <span aria-hidden="true">→</span>
+          </Link>
+        </SakugaPress>
       </section>
       <div className="home-sections">
         {SECTIONS.map(({ id, title, href, summary }) => (
