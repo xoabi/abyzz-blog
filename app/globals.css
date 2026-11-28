@@ -229,6 +229,7 @@ body {
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 .micro-label {
   font-family: var(--font-geist-mono), monospace;
@@ -560,9 +561,7 @@ button.divergence-meter {
   text-shadow: 0 0 8px var(--nixie-glow);
 }
 .meter-point {
-  align-self: end;
   margin-inline: -1px;
-  padding-block-end: 0.2em;
 }
 [data-theme="light"] .meter-cell {
   text-shadow: 0 1px 1px var(--nixie-glow);

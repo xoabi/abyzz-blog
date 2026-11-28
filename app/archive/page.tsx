@@ -1,7 +1,8 @@
-import { getAllArchiveEntries, getArchiveEntryBySlug } from "@/lib/archive";
+import { getAllArchiveEntries } from "@/lib/archive";
 import { createMetadata } from "@/lib/metadata";
 import type { Metadata } from "next";
 import { ReadingList } from "@/components/reading/reading-list";
+import { numberReadingEntries } from "@/components/reading/reading-format";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
@@ -16,12 +17,11 @@ export default async function ArchivePage(): Promise<ReactNode> {
 
   return (
     <ReadingList
-      entries={entries}
+      entries={numberReadingEntries(entries, "/archive")}
       title="Lab Notes"
       description="Technical notes, research, and references worth keeping."
       emptyMessage="No published notes yet."
       path="/archive"
-      readEntry={getArchiveEntryBySlug}
     />
   );
 }

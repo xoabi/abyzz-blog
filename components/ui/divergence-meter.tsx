@@ -10,7 +10,10 @@ type DivergenceMeterProps = {
   duration?: number | undefined;
   size?: "small" | "large";
   sound?: boolean;
-} & ({ interactive?: false } | { interactive: true; onClick: () => void });
+} & (
+  | { interactive?: false }
+  | { interactive: true; unknown?: boolean; onClick: () => void }
+);
 
 function playDigitLock() {
   sfx.play("nixie");
@@ -42,7 +45,11 @@ export function DivergenceMeter(props: DivergenceMeterProps): ReactNode {
         data-scrambling={digits !== value}
         className={className + " cursor-target"}
         onClick={props.onClick}
-        aria-label={label + ". Change worldline"}
+        aria-label={
+          label +
+          (props.unknown ? ". Unknown worldline." : ".") +
+          " Change worldline"
+        }
       >
         {cells}
       </button>

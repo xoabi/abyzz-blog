@@ -1,25 +1,26 @@
+import { getArchiveEntryBySlug } from "@/lib/archive";
+import { getOperationBySlug } from "@/lib/operations";
 import Link from "next/link";
-import { logLabel, observationTime } from "./reading-format";
+import { AttractorFieldLinks } from "./attractor-field-links";
+import {
+  logLabel,
+  observationTime,
+  type ReadingPath,
+  type ReadingRecord,
+} from "./reading-format";
 import styles from "./reading.module.css";
 
-type ReadingEntry = {
-  slug: string;
-  title: string;
-  summary: string;
-  date: string;
-  category: string;
-  event?: string;
-  tags?: string[];
-  draft?: boolean;
+const readEntry = {
+  "/archive": getArchiveEntryBySlug,
+  "/operations": getOperationBySlug,
 };
 
 type ReadingListProps = {
-  entries: ReadingEntry[];
+  entries: ReadingRecord[];
   title: string;
-  description: string;
+  description?: string;
   emptyMessage: string;
-  path: "/archive" | "/operations";
-  readEntry: (slug: string) => Promise<{ source: string } | null>;
+  path?: ReadingPath;
 };
 
 export async function ReadingList({
@@ -28,12 +29,11 @@ export async function ReadingList({
   description,
   emptyMessage,
   path,
-  readEntry,
 }: ReadingListProps) {
   const entriesWithTime = await Promise.all(
     entries.map(async (entry) => ({
       ...entry,
-      source: (await readEntry(entry.slug))?.source,
+      source: (await readEntry[entry.path](entry.slug))?.source,
     }))
   );
 
@@ -41,9 +41,11 @@ export async function ReadingList({
     <main id="main-content" tabIndex={-1} className="page-shell">
       <header>
         <h1 className="page-heading">{title}</h1>
-        <p className="text-body text-ink-dim mt-5 max-w-prose leading-relaxed">
-          {description}
-        </p>
+        {description && (
+          <p className="text-body text-ink-dim mt-5 max-w-prose leading-relaxed">
+            {description}
+          </p>
+        )}
       </header>
 
       <section className="mt-12 sm:mt-16" aria-labelledby="records">
@@ -64,18 +66,18 @@ export async function ReadingList({
           <p className={`${styles.list} text-ink-dim py-8`}>{emptyMessage}</p>
         ) : (
           <ul className={styles.list}>
-            {entriesWithTime.map((entry, index) => {
-              const number = entries.length - index;
+            {entriesWithTime.map((entry) => {
+              const id = `log-${entry.number}`;
 
               return (
                 <li
-                  key={entry.slug}
-                  id={`log-${number}`}
+                  key={`${entry.path}/${entry.slug}`}
+                  id={path ? id : `${entry.path.slice(1)}-${id}`}
                   data-spine={entry.title}
                   className={styles.entry}
                 >
                   <p className="micro-label">
-                    {logLabel(number)}
+                    {logLabel(entry.number)}
                     {entry.draft && (
                       <span className="block sm:mt-2">Draft</span>
                     )}
@@ -84,7 +86,7 @@ export async function ReadingList({
                   <div className="min-w-0">
                     <h3 className="text-section leading-tight font-semibold tracking-tight">
                       <Link
-                        href={`${path}/${encodeURIComponent(entry.slug)}`}
+                        href={`${entry.path}/${encodeURIComponent(entry.slug)}`}
                         className="text-link cursor-target inline-flex min-h-11 items-center gap-3"
                       >
                         <span
@@ -114,13 +116,7 @@ export async function ReadingList({
                         <span>{observationTime(entry.source)}</span>
                       )}
                     </div>
-                    {entry.tags && entry.tags.length > 0 && (
-                      <ul className={styles.tags} aria-label="Attractor fields">
-                        {entry.tags.map((tag, tagIndex) => (
-                          <li key={`${tag}-${tagIndex}`}>{tag}</li>
-                        ))}
-                      </ul>
-                    )}
+                    <AttractorFieldLinks tags={entry.tags} />
                   </div>
                 </li>
               );

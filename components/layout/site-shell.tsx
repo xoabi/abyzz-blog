@@ -12,11 +12,16 @@ import {
 import type { ReactNode } from "react";
 
 export function SiteShell({ children }: { children: ReactNode }) {
-  const { booting, value } = useWorldlineMotion();
+  const { booting, value, unknown, cycleWorldline } = useWorldlineMotion();
 
   return (
     <>
-      <Nav value={value} bootDuration={booting ? BOOT_DURATION : 0} />
+      <Nav
+        value={value}
+        unknown={unknown}
+        onMeterClick={cycleWorldline}
+        bootDuration={booting ? BOOT_DURATION : 0}
+      />
       <WorldlineSpine />
       <ScrollProgress />
       <WorldlineContent booting={booting}>{children}</WorldlineContent>

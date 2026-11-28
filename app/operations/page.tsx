@@ -1,7 +1,8 @@
-import { getAllOperations, getOperationBySlug } from "@/lib/operations";
+import { getAllOperations } from "@/lib/operations";
 import { createMetadata } from "@/lib/metadata";
 import type { Metadata } from "next";
 import { ReadingList } from "@/components/reading/reading-list";
+import { numberReadingEntries } from "@/components/reading/reading-format";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
@@ -16,12 +17,11 @@ export default async function OperationsPage(): Promise<ReactNode> {
 
   return (
     <ReadingList
-      entries={operations}
+      entries={numberReadingEntries(operations, "/operations")}
       title="Experiments"
       description="Challenge writeups, investigations, and technical breakdowns."
       emptyMessage="No published writeups yet."
       path="/operations"
-      readEntry={getOperationBySlug}
     />
   );
 }

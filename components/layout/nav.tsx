@@ -48,9 +48,13 @@ function NavThemeToggle(): ReactNode {
 
 export function Nav({
   value,
+  unknown,
+  onMeterClick,
   bootDuration,
 }: {
   value: string;
+  unknown: boolean;
+  onMeterClick: () => void;
   bootDuration: number;
 }): ReactNode {
   const pathname = usePathname();
@@ -79,6 +83,9 @@ export function Nav({
             value={value}
             from={bootDuration ? "0.000000" : undefined}
             duration={bootDuration || undefined}
+            interactive
+            unknown={unknown}
+            onClick={onMeterClick}
             sound
           />
         </div>

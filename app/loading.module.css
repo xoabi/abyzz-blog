@@ -1,0 +1,17 @@
+@media (prefers-reduced-motion: no-preference) {
+  .digit {
+    animation: flicker 4s step-end infinite;
+  }
+}
+
+@keyframes flicker {
+  0%,
+  3%,
+  100% {
+    opacity: 1;
+  }
+
+  2% {
+    opacity: 0.72;
+  }
+}

@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AttractorFieldLinks } from "./attractor-field-links";
 import { CodeBlock } from "./code-block";
 import { logLabel, observationTime } from "./reading-format";
 import styles from "./reading.module.css";
@@ -25,6 +26,7 @@ type ReadingArticleProps = {
     category: string;
     event?: string;
     difficulty?: string;
+    tags?: string[];
     draft?: boolean;
   };
   children: ReactNode;
@@ -62,6 +64,7 @@ export function ReadingArticle({
             {frontmatter.difficulty && <span>{frontmatter.difficulty}</span>}
             {frontmatter.draft && <span>Draft</span>}
           </div>
+          <AttractorFieldLinks tags={frontmatter.tags} />
         </header>
 
         <div className={`prose-content ${styles.prose}`}>{children}</div>

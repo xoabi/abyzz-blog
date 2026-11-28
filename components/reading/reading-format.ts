@@ -1,3 +1,25 @@
+import type { ArchiveEntry } from "@/lib/archive";
+
+export type ReadingPath = "/archive" | "/operations";
+
+type ReadingEntry = ArchiveEntry & { event?: string };
+
+export type ReadingRecord = ReadingEntry & {
+  path: ReadingPath;
+  number: number;
+};
+
+export function numberReadingEntries(
+  entries: ReadingEntry[],
+  path: ReadingPath
+): ReadingRecord[] {
+  return entries.map((entry, index) => ({
+    ...entry,
+    path,
+    number: entries.length - index,
+  }));
+}
+
 export function logLabel(number: number): string {
   return `Log ${String(number).padStart(3, "0")}`;
 }

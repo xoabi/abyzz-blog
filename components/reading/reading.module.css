@@ -45,7 +45,12 @@
   margin-top: 12px;
 }
 
-.tags li {
+.tag {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
   border: 1px solid var(--line);
   border-radius: var(--radius-control, 2px);
   padding: 2px 8px;
