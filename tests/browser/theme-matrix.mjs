@@ -470,10 +470,13 @@ async function inspectRoutes(browser) {
   }
 }
 
-async function verifyMeterArtwork(meter, reading) {
+async function verifyMeterArtwork(meter, reading, bonxReady = true) {
   assert.equal(await meter.getAttribute("data-reading"), reading);
   const art = meter.locator('svg[aria-hidden="true"]');
   assert.equal(await art.count(), 1, "Meter needs one decorative inline SVG");
+  await meter
+    .locator(`svg[data-bonx-ready="${bonxReady}"]`)
+    .waitFor({ timeout: 5000 });
   assert.equal(await art.locator(".meter-cell").count(), 8);
   const cathodes = art.locator(".meter-cell use.meter-digit");
   assert.equal(await cathodes.count(), 8);
@@ -485,6 +488,21 @@ async function verifyMeterArtwork(meter, reading) {
       )
   );
   assert.deepEqual(missingDefinitions, []);
+
+  if (bonxReady) {
+    const loadedLayers = await art.evaluate(() =>
+      [...document.fonts]
+        .filter(({ status }) => status === "loaded")
+        .map(({ family }) => family.replace(/^["']|["']$/g, ""))
+        .filter((family) => family.startsWith("BONX Meter "))
+        .sort()
+    );
+    assert.deepEqual(loadedLayers, [
+      "BONX Meter Frame",
+      "BONX Meter Medium",
+      "BONX Meter Silhouette",
+    ]);
+  }
 }
 
 async function assertTheme(page, mode, theme) {
@@ -653,6 +671,43 @@ async function verifyScenarios(browser) {
         .getByRole("link", { name: "Lab Notes", exact: true });
       await assertRoll(() => labNotes.click(), "1.048596", "Navigation");
       await page.waitForURL("**/archive");
+    } finally {
+      await context.close();
+    }
+  });
+
+  await runScenario("Meter stays usable when webfonts fail", async () => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    try {
+      await context.route("**/*", (route) =>
+        route.request().resourceType() === "font"
+          ? route.abort()
+          : route.continue()
+      );
+      const page = await context.newPage();
+      await page.goto(baseURL);
+      await page.waitForFunction(
+        () =>
+          [...document.fonts].some(
+            ({ family, status }) =>
+              family.includes("BONX Meter ") && status === "error"
+          ),
+        undefined,
+        { timeout: 5000 }
+      );
+      const meter = page.getByRole("button", { name: /^Worldline divergence/ });
+      await verifyMeterArtwork(meter, "1.048596", false);
+      await meter.click();
+      await verifyMeterArtwork(meter, "0.571024", false);
+      const visibleCathodes = await meter
+        .locator("use.meter-digit")
+        .evaluateAll((digits) =>
+          digits.every((digit) => {
+            const { width, height } = digit.getBBox();
+            return width > 0 && height > 0;
+          })
+        );
+      assert.ok(visibleCathodes, "Fallback cathodes should still draw");
     } finally {
       await context.close();
     }

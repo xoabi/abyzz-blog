@@ -103,7 +103,7 @@ test("sound starts off and waits for activation even with a saved opt-in", async
   sfx.setEnabled(true);
   assert.deepEqual(states, [false, true]);
   assert.equal(preference.get("abyzz:sound"), "on");
-  assert.ok(gain.gain.value > 0 && gain.gain.value <= 0.25);
+  assert.equal(gain.gain.value, 0.34);
 
   const names = [
     "tick",

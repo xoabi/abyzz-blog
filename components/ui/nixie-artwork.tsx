@@ -1,35 +1,69 @@
 "use client";
 
-import { memo, useId, useState } from "react";
+import { memo, useEffect, useId, useState } from "react";
 import { nixieGlyphs } from "./nixie-glyphs";
 
 const TUBE_WIDTH = 40;
 const TUBE_HEIGHT = 128;
 const TUBE_PITCH = 43;
 const glyphEntries = Object.entries(nixieGlyphs);
+const fontLayers = ["Medium", "Silhouette", "Frame"];
+let fontLoad: Promise<boolean> | undefined;
+
+function loadBonx() {
+  return (fontLoad ??= Promise.all(
+    fontLayers.map((layer) =>
+      document.fonts.load(`16px "BONX Meter ${layer}"`, "0")
+    )
+  )
+    .then((layers) =>
+      layers.every((faces) => faces.some((face) => face.status === "loaded"))
+    )
+    .catch(() => false));
+}
 
 const MeterDefinitions = memo(function MeterDefinitions({ id }: { id: string }) {
   return (
     <defs>
       {glyphEntries.map(([digit, path]) => (
         <symbol key={digit} id={`${id}-wire-${digit}`} viewBox="0 0 40 80">
-          <path d={path} fill="none" />
+          <path className="meter-drawn-layer" d={path} fill="none" />
+          <text
+            className="meter-bonx-layer meter-font-digit"
+            x="20"
+            y="71"
+            fontSize="82"
+            textAnchor="middle"
+          >
+            {digit}
+          </text>
         </symbol>
       ))}
       <symbol id={`${id}-wire-.`} viewBox="0 0 40 80">
         <circle cx="8" cy="73" r="1.45" fill="currentColor" />
       </symbol>
       <g id={`${id}-stack`}>
-        {glyphEntries.map(([digit]) => (
-          <use
-            key={digit}
-            className="meter-ghost"
-            href={`#${id}-wire-${digit}`}
-            y="25"
-            width="40"
-            height="80"
-          />
-        ))}
+        <g className="meter-drawn-layer">
+          {glyphEntries.map(([digit]) => (
+            <use
+              key={digit}
+              className="meter-ghost"
+              href={`#${id}-wire-${digit}`}
+              y="25"
+              width="40"
+              height="80"
+            />
+          ))}
+        </g>
+        <text
+          className="meter-bonx-layer meter-font-stack"
+          x="20"
+          y="96"
+          fontSize="82"
+          textAnchor="middle"
+        >
+          0
+        </text>
       </g>
       <linearGradient id={`${id}-glass`}>
         <stop stopColor="var(--meter-base)" />
@@ -61,6 +95,26 @@ const MeterDefinitions = memo(function MeterDefinitions({ id }: { id: string }) 
           strokeWidth=".8"
         />
       </pattern>
+      <g id={`${id}-screen`} className="meter-mesh">
+        <rect
+          className="meter-drawn-layer"
+          x="3"
+          y="23"
+          width="34"
+          height="79"
+          fill={`url(#${id}-mesh)`}
+        />
+        <text
+          className="meter-bonx-layer meter-font-mesh"
+          x="3"
+          y="87"
+          fontSize="80"
+          textLength="34"
+          lengthAdjust="spacingAndGlyphs"
+        >
+          0
+        </text>
+      </g>
       <filter
         id={`${id}-bloom`}
         filterUnits="userSpaceOnUse"
@@ -154,27 +208,33 @@ const Tube = memo(function Tube({
       <g key={digit} className={previous ? "meter-striking" : "meter-lit"}>
         <Cathode id={id} digit={digit} />
       </g>
-      <rect
-        className="meter-mesh"
-        x="3"
-        y="23"
-        width="34"
-        height="79"
-        fill={`url(#${id}-mesh)`}
-      />
+      <use href={`#${id}-screen`} />
     </g>
   );
 });
 
 export function NixieArtwork({ digits }: { digits: string }) {
   const id = useId();
+  const [bonxReady, setBonxReady] = useState(false);
   const width = Math.max(TUBE_WIDTH, (digits.length - 1) * TUBE_PITCH + TUBE_WIDTH);
+
+  useEffect(() => {
+    if (!document.fonts) return;
+    let active = true;
+    void loadBonx().then((ready) => {
+      if (active && ready) setBonxReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <svg
       aria-hidden="true"
       focusable="false"
       className="meter-art"
+      data-bonx-ready={bonxReady}
       width={width}
       height={TUBE_HEIGHT}
       viewBox={`0 0 ${width} ${TUBE_HEIGHT}`}

@@ -121,6 +121,7 @@ Rules:
 | --- | --- | --- |
 | UI and body | Geist Sans | Already loaded. 16–18 px body, line-height 1.65 for prose. |
 | Labels, metadata, code | Geist Mono | Uppercase micro-labels at 11–12 px, letter-spacing 0.08em. |
+| Divergence meter | BONX Medium, Silhouette and Frame | Meter-only WOFF2 subsets loaded together. The hand-drawn SVG remains visible during loading and provides the fallback. |
 | Display headings | Geist Sans, 600, tight tracking (−0.02em) | **Remove Fraunces** to keep the page sharp and light. |
 
 Scale (fluid with `clamp`): 12 / 14 / 16 / 18 / 24 / 36 / 56 / 88.
@@ -239,7 +240,7 @@ Integration rules:
 
 ### Rules
 - **Off by default.** A small speaker toggle in the header turns it on. Persist the choice in `localStorage` (`abyzz:sound`). Never play before the first user gesture.
-- Master volume ≤ 0.25. Each sound ≤ 250 ms.
+- Master volume ≤ 0.34. Each sound ≤ 250 ms.
 - Rate-limit: at most one hover sound per 80 ms, and no hover sounds on touch devices.
 - Mute automatically when the tab is hidden.
 - Reduced motion does not itself enable sound, but the toggle is the only way sound turns on.
@@ -270,7 +271,7 @@ Keep the existing component structure and file layout. Re-skin rather than rewri
 
 - **Header:** logo (text wordmark `abyzz`), nav, divergence meter, sound toggle, theme toggle. Sticky, transparent with `backdrop-filter: blur(8px)` and a bottom hairline that appears after scroll.
 - **Worldline spine:** `components/layout/worldline-spine.tsx`. Fixed 1 px line in the left gutter (hidden below 768 px, where the scroll progress bar at the top takes over). Square 5 px nodes with 1 px borders; labels appear in mono on hover or focus. Nodes are real anchor links (keyboard focusable, `aria-current` on the active one). Uses `IntersectionObserver` for the active section.
-- **Divergence meter:** Eight straight-sided SVG glass tubes with metal pins, dim stacks of ten reusable wire glyphs and a dedicated decimal tube. Use one inline SVG per meter and scale it with `--meter-tube-width`. Component props: `value`, `size`, `interactive`. Use `useScramble` for the stagger and lock sound. The artwork is hidden from assistive technology. A labelled image conveys the reading, and the header keeps a native button.
+- **Divergence meter:** Eight straight-sided SVG glass tubes with metal pins and a dedicated decimal tube. BONX Medium supplies the lit digits, Silhouette supplies the dark cathodes, and Frame supplies the mesh. The decimal retains the original round SVG dot. Use one inline SVG per meter and scale it with `--meter-tube-width`. Component props: `value`, `size`, `interactive`. Use `useScramble` for the stagger and lock sound. The artwork is hidden from assistive technology. A labelled image conveys the reading, and the header keeps a native button.
 - **Post list item:** `Log 014` mono label, title, date, observation time, attractor-field tags. Hover per 4.2.
 - **Post page:** 680 px prose, mono metadata line, scroll progress bar, code blocks with hairline border and copy button, footnote-style sidenotes on wide screens if cheap to build.
 - **Buttons:** primary (amber fill, `--bg` text, one per view), secondary (hairline border). 2 px radius. Press = `scale(0.98)`.
@@ -312,7 +313,7 @@ Rename visible labels only. Do not change URLs unless explicitly asked.
 - First-load JS for a post page ≤ 150 KB gzipped. Heavy modules (OGL shader, Matter.js, Sakuga toggle) are dynamically imported and never block first paint.
 - At most one WebGL context and one fullscreen canvas on a page (Sakuga's canvas counts).
 - Animate only `transform` and `opacity`. Add `will-change` only during an active animation.
-- Fonts: Geist Sans and Geist Mono via `next/font`.
+- Fonts: Geist Sans and Geist Mono via `next/font`, with small BONX subsets for the meter.
 - Decide whether Matter.js tech chips are worth their weight. If kept, load only on the About page and pause offscreen.
 
 ---
@@ -342,6 +343,6 @@ Short, dry, precise, slightly playful. Lowercase UI where it suits, sentence cas
 
 ## 12. Credits and licences
 
-Keep `SOURCES_AND_CREDITS.md` current. Record the original SVG meter, Sakuga VFX (MIT), ZzFX (MIT), and any sample audio with its licence. Keep the React Bits Pro and React Bits attributions, and respect the Pro template's licence terms.
+Keep `SOURCES_AND_CREDITS.md` current. Record the SVG meter and BONX typefaces, Sakuga VFX (MIT), ZzFX (MIT), and any sample audio with its licence. Keep the React Bits Pro and React Bits attributions, and respect the Pro template's licence terms.
 
 Inspiration (reference for craft, not to copy): the Insposite hub (curated portfolios and inspiration), including Emil Kowalski's site for animation polish.

@@ -547,6 +547,24 @@ body {
   font-size: var(--text-title);
 }
 
+@font-face {
+  font-family: "BONX Meter Medium";
+  src: url("./fonts/bonx/bonx-medium.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BONX Meter Silhouette";
+  src: url("./fonts/bonx/bonx-silhouette.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BONX Meter Frame";
+  src: url("./fonts/bonx/bonx-frame.woff2") format("woff2");
+  font-display: swap;
+}
+
 .divergence-meter {
   --meter-tube-width: clamp(11px, calc(10px + 0.42vw), 15px);
   --meter-shell: #160b09;
@@ -557,6 +575,7 @@ body {
   --meter-metal: #594742;
   --meter-ghost: #b7471e;
   --meter-mesh: #0c0504;
+  --meter-mesh-ink: #e2956a;
   --meter-ring: #b33813;
   --meter-body: #ff831d;
   --meter-filament: #ffd05b;
@@ -579,10 +598,36 @@ button.divergence-meter {
   --meter-tube-width: clamp(28px, 7.9vw, 62px);
 }
 .meter-art {
+  --meter-bonx-display: none;
+  --meter-drawn-display: inline;
   display: block;
   inline-size: auto;
   block-size: calc(var(--meter-tube-width) * 3.2);
   overflow: visible;
+}
+.meter-art[data-bonx-ready="true"] {
+  --meter-bonx-display: inline;
+  --meter-drawn-display: none;
+}
+.meter-bonx-layer {
+  display: var(--meter-bonx-display);
+}
+.meter-drawn-layer {
+  display: var(--meter-drawn-display);
+}
+.meter-font-digit {
+  font-family: "BONX Meter Medium";
+  fill: currentColor;
+  stroke-width: var(--meter-font-stroke, 0);
+}
+.meter-font-stack {
+  font-family: "BONX Meter Silhouette";
+  fill: var(--meter-ghost);
+  opacity: 0.25;
+}
+.meter-font-mesh {
+  font-family: "BONX Meter Frame";
+  fill: var(--meter-mesh-ink);
 }
 .meter-housing {
   fill: var(--meter-shell);
@@ -652,6 +697,7 @@ button.divergence-meter {
 }
 .meter-digit,
 .meter-digit-outgoing {
+  --meter-font-stroke: 0.6;
   color: var(--meter-body);
   stroke-width: 1.4;
 }
@@ -660,6 +706,7 @@ button.divergence-meter {
   stroke-width: 0.62;
 }
 .meter-bloom {
+  --meter-font-stroke: 2;
   color: var(--meter-halo);
   stroke-width: 4.5;
   opacity: 0.62;

@@ -4,7 +4,7 @@
 
 const STORAGE_KEY = "abyzz:sound";
 const SAMPLE_RATE = 44100;
-const MASTER_VOLUME = 0.18;
+const MASTER_VOLUME = 0.34;
 const TICK_INTERVAL = 80;
 const CYCLE = Math.PI * 2;
 

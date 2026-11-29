@@ -53,9 +53,12 @@ These fonts are imported in `app/layout.tsx` through `next/font/google`.
 | Geist Sans | Main sans-serif font                 | [Google Fonts](https://fonts.google.com/specimen/Geist) · [Geist GitHub](https://github.com/vercel/geist-font)      |
 | Geist Mono | Monospaced labels and technical text | [Google Fonts](https://fonts.google.com/specimen/Geist+Mono) · [Geist GitHub](https://github.com/vercel/geist-font) |
 
-The divergence meter uses original SVG wire glyphs and tube artwork drawn for
-this project. The two supplied images were visual references kept in the local
-checkout.
+The divergence meter uses original SVG tubes, wire fallbacks, and decimal
+artwork. Its lit digits, dim cathodes, and mesh use BONX Medium, Silhouette,
+and Frame, respectively. The site owner supplied the OTF files. The meter-only
+WOFF2 subsets retain the files' 5pb./Nitroplus copyright and rendat / Black
+Ore Design credits. The layering reference is
+[Max's Divergence Meter](https://github.com/zyf722/Max-s-Divergence-Meter#credit).
 
 ## 5. Framework, styling, and content stack
 
