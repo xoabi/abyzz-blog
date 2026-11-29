@@ -113,15 +113,11 @@ test("sound starts off and waits for activation even with a saved opt-in", async
     "dmail",
     "warble",
     "error",
-    "chime",
   ];
   for (const name of names) {
     sfx.play(name);
     const duration = played.at(-1).buffer.duration;
-    assert.ok(
-      duration > 0 && duration <= (name === "chime" ? 0.45 : 0.25),
-      name
-    );
+    assert.ok(duration > 0 && duration <= 0.25, name);
   }
   assert.equal(played.length, names.length);
   assert.equal(contextCount, 1);

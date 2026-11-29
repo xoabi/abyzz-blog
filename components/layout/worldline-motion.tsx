@@ -9,8 +9,13 @@ import type {} from "react/canary";
 const BOOT_KEY = "abyzz:booted";
 const DEFAULT_WORLDLINE = "1.048596";
 const STARTING_WORLDLINE = "0.571024";
-const UNKNOWN_WORLDLINE_COUNT = 999_999;
 export const BOOT_DURATION = 600;
+
+type Worldline = typeof DEFAULT_WORLDLINE | typeof STARTING_WORLDLINE;
+
+function alternateWorldline(value: Worldline): Worldline {
+  return value === DEFAULT_WORLDLINE ? STARTING_WORLDLINE : DEFAULT_WORLDLINE;
+}
 
 function useBootReveal(): boolean {
   const [booting, setBooting] = useState(false);
@@ -104,39 +109,31 @@ export function WorldlineContent({
 export function useWorldlineMotion() {
   const pathname = usePathname();
   const booting = useBootReveal();
-  const [navigation, setNavigation] = useState({
+  const [meter, setMeter] = useState<{
+    pathname: string;
+    value: Worldline;
+    animate: boolean;
+  }>({
     pathname,
     value: DEFAULT_WORLDLINE,
+    animate: true,
   });
-  const { value } = navigation;
 
-  if (pathname !== navigation.pathname) {
-    setNavigation({
+  if (pathname !== meter.pathname) {
+    setMeter({
       pathname,
-      value:
-        value === DEFAULT_WORLDLINE ? STARTING_WORLDLINE : DEFAULT_WORLDLINE,
+      value: alternateWorldline(meter.value),
+      animate: true,
     });
   }
 
   function cycleWorldline() {
-    if (value === DEFAULT_WORLDLINE) {
-      setNavigation({ pathname, value: STARTING_WORLDLINE });
-      return;
-    }
-
-    let digits = 1 + Math.floor(Math.random() * UNKNOWN_WORLDLINE_COUNT);
-    let next = `0.${String(digits).padStart(6, "0")}`;
-    while (next === STARTING_WORLDLINE || next === value) {
-      digits = (digits % UNKNOWN_WORLDLINE_COUNT) + 1;
-      next = `0.${String(digits).padStart(6, "0")}`;
-    }
-    setNavigation({ pathname, value: next });
+    setMeter((current) => ({
+      ...current,
+      value: alternateWorldline(current.value),
+      animate: false,
+    }));
   }
 
-  return {
-    booting,
-    value,
-    unknown: value !== DEFAULT_WORLDLINE && value !== STARTING_WORLDLINE,
-    cycleWorldline,
-  };
+  return { booting, value: meter.value, animate: meter.animate, cycleWorldline };
 }

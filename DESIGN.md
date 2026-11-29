@@ -45,7 +45,7 @@ This table is the entire theme budget (see the 75/25 rule). All references are o
 | Surface | Reference | Treatment |
 | --- | --- | --- |
 | Worldline spine | Worldlines | The left-gutter hairline timeline described in section 1. Nodes lock in with a nixie-style flicker. Active node is amber. |
-| Header meter | Divergence Meter | Small nixie-style number (`1.048596`) beside the logo. Digits "scramble" on route change. Click cycles to another worldline. |
+| Header meter | Divergence Meter | Small nixie-style number (`1.048596`) beside the logo. Digits scramble on route change. Activating the meter switches instantly between the two known worldlines. |
 | Route transitions | Worldline shift | Content swaps in 160–200 ms while the meter digits roll to a new number. |
 | Tags | Attractor fields | Tag pages are titled "Attractor field: …". |
 | Posts | Lab notes / logs | Posts numbered `Log 014`. Reading time reads "Observation time: 4 min". |
@@ -58,11 +58,10 @@ This table is the entire theme budget (see the 75/25 rule). All references are o
 | Footer sign-off | Catchphrase | `El Psy Kongroo` in small mono, low contrast. |
 | Console | Easter egg | One tasteful `console.log` greeting. |
 
-Known worldline values safe to reuse: `1.048596` (the "good" one, the site default) and `0.571024` (the starting one). Any other number shown is generated and should be labelled as an unknown worldline if ever explained.
+The header meter alternates between `1.048596` (the site default) and `0.571024` (the starting worldline).
 
-### Easter eggs (max three, all harmless)
-- Click the header meter → cycles through the two known worldlines, then random six-digit values.
-- Type `kongroo` anywhere (outside inputs) → the footer sign-off flickers and a single soft chime plays if sound is on.
+### Easter egg
+
 - Console greeting for the curious.
 
 Because the budget is 25%, these references should feel *present on every page* (the spine and meter are global) but never loud. One extra wink per screen at most, beyond the meter and spine.
@@ -237,7 +236,7 @@ Integration rules:
 
 ### Rules
 - **Off by default.** A small speaker toggle in the header turns it on. Persist the choice in `localStorage` (`abyzz:sound`). Never play before the first user gesture.
-- Master volume ≤ 0.25. Each sound ≤ 250 ms (the chime up to 450 ms).
+- Master volume ≤ 0.25. Each sound ≤ 250 ms.
 - Rate-limit: at most one hover sound per 80 ms, and no hover sounds on touch devices.
 - Mute automatically when the tab is hidden.
 - Reduced motion does not itself enable sound, but the toggle is the only way sound turns on.
@@ -259,7 +258,6 @@ Integration rules:
 | `dmail` | D-Mail sent | Two-note rising "message sent" chirp |
 | `warble` | Theme toggle | Short filtered warble, a nod to a phone-microwave |
 | `error` | Failed submit | Low double-blip |
-| `chime` | `kongroo` easter egg | Soft single bell-like tone |
 
 ---
 

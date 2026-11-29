@@ -567,6 +567,60 @@ async function verifyScenarios(browser) {
     }
   });
 
+  await runScenario("Known worldline readings and route animation", async () => {
+    const context = await browser.newContext({
+      colorScheme: "dark",
+      reducedMotion: "no-preference",
+    });
+    await installPaintProbe(context);
+    try {
+      const page = await context.newPage();
+      await page.goto(baseURL);
+      await page.waitForFunction(() => window.__themePaint.bootFinished);
+      const meter = page.getByRole("button", { name: /^Worldline divergence/ });
+      assert.equal(await meter.textContent(), "1.048596");
+      await meter.evaluate((element) => {
+        window.__meterScrambled = false;
+        const observer = new MutationObserver((records) => {
+          if (
+            element.dataset.scrambling === "true" ||
+            records.some(({ oldValue }) => oldValue === "true")
+          ) {
+            window.__meterScrambled = true;
+          }
+        });
+        observer.observe(element, {
+          attributeFilter: ["data-scrambling"],
+          attributeOldValue: true,
+        });
+      });
+
+      await meter.click();
+      assert.equal(await meter.textContent(), "0.571024");
+      await meter.press("Enter");
+      assert.equal(await meter.textContent(), "1.048596");
+      await meter.click();
+      assert.equal(await meter.textContent(), "0.571024");
+      assert.equal(await page.evaluate(() => window.__meterScrambled), false);
+
+      await page
+        .getByRole("navigation", { name: "Primary" })
+        .getByRole("link", { name: "Lab Notes", exact: true })
+        .click();
+      await page.waitForURL("**/archive");
+      await page.waitForFunction(() => {
+        const element = document.querySelector("header .divergence-meter");
+        return (
+          window.__meterScrambled &&
+          element?.dataset.scrambling === "false" &&
+          element.textContent === "1.048596"
+        );
+      });
+    } finally {
+      await context.close();
+    }
+  });
+
   await runScenario("Reduced-motion effects and code copy", async () => {
     const context = await browser.newContext({
       colorScheme: "light",

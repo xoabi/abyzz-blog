@@ -53,10 +53,6 @@ const SOUNDS = {
     0.22, 0, 240, 0.003, 0.113, 0.048, 1, 1, -1, 0, -55, 0.044, 0.075, 0, 0, 0,
     0, 0.65, 0.014, 0.5,
   ],
-  // One soft bell-like sine with a fast decay into a longer tail.
-  chime: [
-    0.24, 0, 830, 0.003, 0, 0.32, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.15, 0.055,
-  ],
 } satisfies Record<string, Tone>;
 
 type SoundName = keyof typeof SOUNDS;

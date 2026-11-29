@@ -49,12 +49,12 @@ function NavThemeToggle(): ReactNode {
 
 export function Nav({
   value,
-  unknown,
+  animateMeter,
   onMeterClick,
   bootDuration,
 }: {
   value: string;
-  unknown: boolean;
+  animateMeter: boolean;
   onMeterClick: () => void;
   bootDuration: number;
 }): ReactNode {
@@ -84,9 +84,8 @@ export function Nav({
           <DivergenceMeter
             value={value}
             from={bootDuration ? "0.000000" : undefined}
-            duration={bootDuration || undefined}
+            duration={animateMeter ? bootDuration || undefined : 0}
             interactive
-            unknown={unknown}
             onClick={onMeterClick}
             sound
           />
