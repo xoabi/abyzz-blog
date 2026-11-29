@@ -1,7 +1,7 @@
 {
-  "name": "Your Site Name",
-  "short_name": "Site",
-  "description": "A modern, accessible landing page template built with Next.js, Tailwind CSS, and TypeScript.",
+  "name": "abyzz",
+  "short_name": "abyzz",
+  "description": "Notes on digital forensics, incident response, and security tooling.",
   "start_url": "/",
   "display": "standalone",
   "icons": [
@@ -13,13 +13,8 @@
     {
       "src": "/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "/icon-maskable.png",
-      "sizes": "512x512",
       "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }

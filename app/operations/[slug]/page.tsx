@@ -4,10 +4,9 @@ import {
 } from "@/components/reading/reading-article";
 import { getOperationBySlug, getAllOperations } from "@/lib/operations";
 import { createMetadata } from "@/lib/metadata";
-import { evaluate } from "@mdx-js/mdx";
+import { evaluateReadingMdx } from "@/lib/reading-mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import * as runtime from "react/jsx-runtime";
 
 type OperationPageProps = {
   params: Promise<{
@@ -58,10 +57,10 @@ export default async function OperationPage({ params }: OperationPageProps) {
     notFound();
   }
 
-  const { default: Content } = await evaluate(operation.source, {
-    ...runtime,
-    baseUrl: import.meta.url,
-  });
+  const { default: Content } = await evaluateReadingMdx(
+    operation.source,
+    import.meta.url
+  );
 
   const operations = await getAllOperations();
   const index = operations.findIndex((item) => item.slug === slug);

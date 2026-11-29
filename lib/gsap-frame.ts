@@ -1,24 +1,39 @@
-import { gsap } from "gsap";
+type FrameTicker = (callback: FrameRequestCallback) => VoidFunction;
+
+const nativeTicker: FrameTicker = (callback) => {
+  const frame = window.requestAnimationFrame(callback);
+  return () => window.cancelAnimationFrame(frame);
+};
+
+let requestFrame = nativeTicker;
+
+export function installFrameTicker(ticker: FrameTicker) {
+  requestFrame = ticker;
+  return () => {
+    if (requestFrame === ticker) requestFrame = nativeTicker;
+  };
+}
+
+export function scheduleFrame(callback: FrameRequestCallback) {
+  return requestFrame(callback);
+}
 
 // Coalesce scroll and observer events into a single update on the shared ticker.
 export function createFrameQueue(callback: () => void) {
-  let queued = false;
+  let cancelFrame: VoidFunction | undefined;
 
   function cancel() {
-    if (!queued) return;
-    gsap.ticker.remove(tick);
-    queued = false;
+    cancelFrame?.();
+    cancelFrame = undefined;
   }
 
   function tick() {
-    cancel();
+    cancelFrame = undefined;
     callback();
   }
 
   function schedule() {
-    if (queued) return;
-    queued = true;
-    gsap.ticker.add(tick);
+    cancelFrame ??= scheduleFrame(tick);
   }
 
   return { schedule, cancel };

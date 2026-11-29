@@ -1,7 +1,8 @@
 "use client";
 
-import { useReducedMotion } from "@/lib/motion";
-import { gsap } from "gsap";
+import { scheduleFrame } from "@/lib/gsap-frame";
+import { useReducedMotion } from "@/lib/reduced-motion";
+import { instantScrambleValue } from "@/lib/scramble-display";
 import { useEffect, useState } from "react";
 
 type ScrambleOptions = {
@@ -15,7 +16,8 @@ export function useScramble(
   { duration = 400, from, onDigitLock }: ScrambleOptions = {}
 ): string {
   const reducedMotion = useReducedMotion();
-  const immediate = reducedMotion || duration <= 0;
+  const instantValue = instantScrambleValue(target, reducedMotion, duration);
+  const immediate = instantValue !== undefined;
   const [request, setRequest] = useState({
     target,
     duration,
@@ -59,40 +61,34 @@ export function useScramble(
       request.duration / (2 * Math.max(1, digitCount - 1))
     );
     const rollDuration = request.duration - delay * Math.max(0, digitCount - 1);
-    const clock = { elapsed: 0 };
+    const started = performance.now();
     let last = request.start;
 
-    const tween = gsap.to(clock, {
-      elapsed: request.duration,
-      duration: request.duration / 1000,
-      ease: "none",
-      onUpdate: () => {
-        const next = digits
-          .map((cell) => {
-            const { digit, roll, offset, start } = cell;
-            if (!roll || offset === undefined) return digit;
-            const age = clock.elapsed - offset * delay;
-            if (age <= 0) return start;
-            if (age >= rollDuration && !cell.locked) {
-              cell.locked = true;
-              onDigitLock?.();
-            }
-            return (
-              roll[Math.floor((age / rollDuration) * roll.length)] ?? digit
-            );
-          })
-          .join("");
-        if (next !== last) {
-          last = next;
-          setFrame({ request, value: next });
-        }
-      },
-      onComplete: () => setFrame({ request, value: request.target }),
-    });
-    return () => {
-      tween.kill();
-    };
+    function advance(time: number) {
+      const elapsed = Math.min(request.duration, time - started);
+      const next = digits
+        .map((cell) => {
+          const { digit, roll, offset, start } = cell;
+          if (!roll || offset === undefined) return digit;
+          const age = elapsed - offset * delay;
+          if (age < 0) return start;
+          if (age >= rollDuration && !cell.locked) {
+            cell.locked = true;
+            onDigitLock?.();
+          }
+          return roll[Math.floor((age / rollDuration) * roll.length)] ?? digit;
+        })
+        .join("");
+      if (next !== last) {
+        last = next;
+        setFrame({ request, value: next });
+      }
+      if (elapsed < request.duration) stop = scheduleFrame(advance);
+    }
+
+    let stop = scheduleFrame(advance);
+    return () => stop();
   }, [request, onDigitLock]);
 
-  return immediate ? target : value;
+  return instantValue ?? value;
 }

@@ -1,20 +1,21 @@
 import { ContactCard } from "@/components/contact/contact-card";
 import { createMetadata } from "@/lib/metadata";
+import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
-  title: "Lab Member 001",
+  title: sitePages.about.label,
   description: "About Abijith Anna and how to get in touch.",
-  path: "/about",
+  path: sitePages.about.href,
 });
 
 export default function AboutPage(): ReactNode {
   return (
     <main id="main-content" tabIndex={-1} className="page-shell">
       <header id="member" data-spine="About">
-        <p className="micro-label">Lab Member 001</p>
+        <p className="micro-label">{sitePages.about.label}</p>
         <h1 className="page-heading mt-3">Abijith Anna</h1>
         <p className="text-body text-ink-dim mt-6 max-w-prose leading-relaxed">
           I work on digital forensics, incident response, and security tooling.

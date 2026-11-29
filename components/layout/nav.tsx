@@ -4,15 +4,16 @@ import { useTheme } from "@/components/layout/theme-provider";
 import { SoundToggle } from "@/components/layout/sound-effects";
 import { DivergenceMeter } from "@/components/ui/divergence-meter";
 import { sfx } from "@/lib/sfx";
+import { sitePages } from "@/lib/site-pages";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 const NAV_ITEMS = [
-  { label: "Lab Notes", href: "/archive" },
-  { label: "Experiments", href: "/operations" },
-  { label: "Gadgets", href: "/projects" },
-  { label: "About", href: "/about" },
+  sitePages.archive,
+  sitePages.operations,
+  sitePages.projects,
+  { ...sitePages.about, label: "About" },
 ] as const;
 
 const themeChoices = {
@@ -72,7 +73,8 @@ export function Nav({
       <div className="header-inner">
         <div className="header-brand">
           <Link
-            href="/"
+            href={sitePages.home.href}
+            prefetch={false}
             className="cursor-target wordmark"
             aria-label="abyzz home"
             data-label="abyzz"
@@ -98,6 +100,7 @@ export function Nav({
                 <li key={href}>
                   <Link
                     href={href}
+                    prefetch={false}
                     className="cursor-target"
                     aria-current={active ? "page" : undefined}
                   >
@@ -107,8 +110,12 @@ export function Nav({
               );
             })}
             <li>
-              <Link href="/about#d-mail" className="cursor-target">
-                D-Mail
+              <Link
+                href={sitePages.contact.href}
+                prefetch={false}
+                className="cursor-target"
+              >
+                {sitePages.contact.label}
               </Link>
             </li>
           </ul>

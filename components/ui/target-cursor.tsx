@@ -2,7 +2,7 @@
 
 import { gsap } from "gsap";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import styles from "./target-cursor.module.css";
 
@@ -28,7 +28,13 @@ function canUseReticle() {
   );
 }
 
-export default function TargetCursor() {
+export type PointerPosition = { x: number; y: number };
+
+export default function TargetCursor({
+  initialPointerRef,
+}: {
+  initialPointerRef: RefObject<PointerPosition | undefined>;
+}) {
   const enabled = useSyncExternalStore(subscribe, canUseReticle, () => false);
   const pathname = usePathname();
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -60,9 +66,10 @@ export default function TargetCursor() {
     let target: HTMLElement | null = null;
     let bounds: DOMRect | undefined;
     let hit: Element | null = null;
-    let pointer: { x: number; y: number } | undefined;
+    let pointer = initialPointerRef.current;
+    initialPointerRef.current = undefined;
     let dirtyBounds = false;
-    let checkHit = false;
+    let checkHit = pointer !== undefined;
     let visible = false;
     let queued = false;
     let viewportWidth = window.innerWidth;
@@ -217,6 +224,7 @@ export default function TargetCursor() {
     });
     window.addEventListener("resize", resize);
     window.addEventListener("transitionend", remeasure);
+    queueDraw();
 
     return () => {
       hide();
@@ -234,7 +242,7 @@ export default function TargetCursor() {
       window.removeEventListener("resize", resize);
       window.removeEventListener("transitionend", remeasure);
     };
-  }, [enabled, pathname]);
+  }, [enabled, pathname, initialPointerRef]);
 
   if (!enabled) return null;
 

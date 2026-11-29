@@ -1,6 +1,15 @@
 "use client";
 
 import {
+  LEGACY_THEME_STORAGE_KEY,
+  parseTheme,
+  resolveTheme,
+  SYSTEM_THEME_QUERY,
+  THEME_STORAGE_KEY,
+  type ResolvedTheme,
+  type Theme,
+} from "@/lib/theme";
+import {
   createContext,
   useCallback,
   useContext,
@@ -10,9 +19,6 @@ import {
   type ReactNode,
 } from "react";
 
-type Theme = "light" | "dark" | "system";
-type ResolvedTheme = "light" | "dark";
-
 type ThemeContextValue = {
   theme: Theme;
   resolvedTheme: ResolvedTheme;
@@ -21,29 +27,37 @@ type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-const STORAGE_KEY = "abyzz:theme";
 const THEME_EVENT = "abyzz-theme-change";
 let currentTheme: Theme | undefined;
 
-function parseTheme(value: string | null): Theme {
-  return value === "light" || value === "dark" ? value : "system";
+function readStoredTheme(): Theme {
+  try {
+    const storage = window.localStorage;
+    return parseTheme(
+      storage.getItem(THEME_STORAGE_KEY) ??
+        storage.getItem(LEGACY_THEME_STORAGE_KEY)
+    );
+  } catch {
+    return "system";
+  }
 }
 
 function getThemeSnapshot(): Theme {
-  if (currentTheme === undefined) {
-    try {
-      currentTheme = parseTheme(window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem("abyzz-theme"));
-    } catch {
-      currentTheme = "system";
-    }
-  }
+  currentTheme ??= readStoredTheme();
   return currentTheme;
 }
 
 function subscribeToTheme(callback: () => void): () => void {
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== STORAGE_KEY && event.key !== null) return;
-    currentTheme = parseTheme(event.newValue);
+    if (
+      event.storageArea !== window.localStorage ||
+      (event.key !== THEME_STORAGE_KEY &&
+        event.key !== LEGACY_THEME_STORAGE_KEY &&
+        event.key !== null)
+    ) {
+      return;
+    }
+    currentTheme = readStoredTheme();
     callback();
   };
   window.addEventListener("storage", onStorage);
@@ -55,7 +69,7 @@ function subscribeToTheme(callback: () => void): () => void {
 }
 
 function subscribeToSystemTheme(callback: () => void): () => void {
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  const media = window.matchMedia(SYSTEM_THEME_QUERY);
   media.addEventListener("change", callback);
   return () => media.removeEventListener("change", callback);
 }
@@ -65,31 +79,59 @@ function getSystemTheme(): ResolvedTheme {
     return "dark";
   }
 
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
+  return window.matchMedia(SYSTEM_THEME_QUERY).matches
     ? "dark"
     : "light";
 }
 
 let transitionTimer: number | undefined;
+let themeColorFrame: number | undefined;
 
-function applyTheme(theme: Theme): ResolvedTheme {
-  const resolved = theme === "system" ? getSystemTheme() : theme;
+function refreshThemeColor(root: HTMLElement) {
+  if (themeColorFrame !== undefined) {
+    window.cancelAnimationFrame(themeColorFrame);
+  }
 
+  function update() {
+    const color = getComputedStyle(root).getPropertyValue("--bg").trim();
+    if (color) {
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
+    }
+    themeColorFrame = undefined;
+  }
+
+  // Animation frames pause in background tabs.
+  if (document.hidden) {
+    update();
+    return;
+  }
+
+  // Let the page paint the theme before looking up its computed token for browser chrome.
+  themeColorFrame = window.requestAnimationFrame(() => {
+    themeColorFrame = window.requestAnimationFrame(update);
+  });
+}
+
+function applyTheme(theme: Theme): void {
+  const resolved = resolveTheme(theme, getSystemTheme() === "dark");
   const root = document.documentElement;
 
-  if (root.dataset.theme !== resolved) {
-    root.classList.add("theme-switch");
-    window.clearTimeout(transitionTimer);
-    transitionTimer = window.setTimeout(() => root.classList.remove("theme-switch"), 200);
+  if (root.dataset.theme === resolved) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta?.getAttribute("content") === "Canvas") {
+      refreshThemeColor(root);
+    }
+    return;
   }
+  root.classList.add("theme-switch");
+  window.clearTimeout(transitionTimer);
+  transitionTimer = window.setTimeout(
+    () => root.classList.remove("theme-switch"),
+    200
+  );
   root.dataset.theme = resolved;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  meta?.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
-
-
   root.style.colorScheme = resolved;
-
-  return resolved;
+  refreshThemeColor(root);
 }
 
 export function ThemeProvider({
@@ -107,7 +149,7 @@ export function ThemeProvider({
     getSystemTheme,
     () => "dark" as ResolvedTheme
   );
-  const resolvedTheme = theme === "system" ? systemTheme : theme;
+  const resolvedTheme = resolveTheme(theme, systemTheme === "dark");
 
   useEffect(() => {
     applyTheme(getThemeSnapshot());
@@ -115,7 +157,7 @@ export function ThemeProvider({
 
   const setTheme = useCallback((nextTheme: Theme): void => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, nextTheme);
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch {
       // Apply the selection even when it cannot be persisted.
     }

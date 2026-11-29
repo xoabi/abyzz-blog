@@ -1,7 +1,7 @@
 "use client";
 
-import { useReducedMotion } from "@/lib/motion";
-import { gsap } from "gsap";
+import { scheduleFrame } from "@/lib/gsap-frame";
+import { useReducedMotion } from "@/lib/reduced-motion";
 import { usePathname } from "next/navigation";
 import { ViewTransition, useEffect, useState, type ReactNode } from "react";
 import type {} from "react/canary";
@@ -58,7 +58,7 @@ function useBootReveal(): boolean {
     window.addEventListener("click", finish, { capture: true });
     window.addEventListener("popstate", finish);
     motionPreference.addEventListener("change", finish);
-    gsap.ticker.add(start, true);
+    const cancelStart = scheduleFrame(start);
 
     function cleanup() {
       window.removeEventListener("keydown", finish, true);
@@ -66,7 +66,7 @@ function useBootReveal(): boolean {
       window.removeEventListener("click", finish, true);
       window.removeEventListener("popstate", finish);
       motionPreference.removeEventListener("change", finish);
-      gsap.ticker.remove(start);
+      cancelStart();
       window.clearTimeout(timeout);
     }
     return cleanup;
@@ -113,7 +113,8 @@ export function useWorldlineMotion() {
   if (pathname !== navigation.pathname) {
     setNavigation({
       pathname,
-      value: value === DEFAULT_WORLDLINE ? STARTING_WORLDLINE : DEFAULT_WORLDLINE,
+      value:
+        value === DEFAULT_WORLDLINE ? STARTING_WORLDLINE : DEFAULT_WORLDLINE,
     });
   }
 

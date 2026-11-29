@@ -12,6 +12,7 @@
 
 # testing
 /coverage
+/.dist/phase8/
 
 # next.js
 /.next/

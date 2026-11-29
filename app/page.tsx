@@ -1,13 +1,14 @@
 import { Hero } from "@/components/hero/hero";
 import { createMetadata } from "@/lib/metadata";
+import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
-  title: "Home",
+  title: sitePages.home.label,
   description:
     "Personal cybersecurity archive of .abyzz — DFIR, CTFs, projects, research, and notes.",
-  path: "/",
+  path: sitePages.home.href,
 });
 
 export default function HomePage(): ReactNode {

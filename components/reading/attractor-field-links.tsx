@@ -12,6 +12,7 @@ export function AttractorFieldLinks({ tags }: { tags: unknown }) {
         <li key={slug}>
           <Link
             href={attractorFieldHref(slug)}
+            prefetch={false}
             className={`${styles.tag} text-link cursor-target`}
           >
             {name}

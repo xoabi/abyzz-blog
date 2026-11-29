@@ -8,7 +8,7 @@ export default function NotFound() {
       <h1 id="lost" data-spine="Page not found" className="page-heading">
         This worldline doesn&apos;t exist.
       </h1>
-      <Link href="/" className="button button-primary cursor-target">
+      <Link href="/" prefetch={false} className="button button-primary cursor-target">
         Return to 1.048596
       </Link>
     </main>

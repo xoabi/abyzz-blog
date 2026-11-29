@@ -1,6 +1,7 @@
 "use client";
 
 import { sfx } from "@/lib/sfx";
+import { sitePages } from "@/lib/site-pages";
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
 
@@ -77,10 +78,14 @@ export function Footer(): ReactNode {
           El Psy Kongroo
         </span>
         <div className="footer-links">
-          <Link href="/license" className="text-link">
-            Profile
+          <Link
+            href={sitePages.profile.href}
+            prefetch={false}
+            className="text-link"
+          >
+            {sitePages.profile.label}
           </Link>
-          <Link href="/about#credits" className="text-link">
+          <Link href="/about#credits" prefetch={false} className="text-link">
             Credits
           </Link>
         </div>

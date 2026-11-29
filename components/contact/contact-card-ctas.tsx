@@ -1,7 +1,7 @@
 "use client";
 
 import { SakugaPress } from "@/components/ui/sakuga-press";
-import { playSakuga, prepareSakuga } from "@/lib/sakuga";
+import { withSakuga } from "@/lib/sakuga-lazy";
 import { sfx } from "@/lib/sfx";
 import type { SakugaFeedbackKind, SakugaToastElement } from "@/types/sakuga";
 import { useRef, useState, type ReactNode } from "react";
@@ -19,18 +19,20 @@ export function ContactCardCtas({
   const feedbackRevision = useRef(0);
 
   function prefetchToast() {
-    void prepareSakuga("toast");
+    withSakuga(({ prepareSakuga }) => prepareSakuga("toast"));
   }
 
   function showFeedback(text: string, kind: SakugaFeedbackKind) {
     setFeedback(text);
     const revision = ++feedbackRevision.current;
-    playSakuga("toast", () => {
-      const anchor = status.current;
-      if (anchor?.isConnected && revision === feedbackRevision.current) {
-        toast.current?.showAt?.(anchor, kind);
-      }
-    });
+    withSakuga(({ playSakuga }) =>
+      playSakuga("toast", () => {
+        const anchor = status.current;
+        if (anchor?.isConnected && revision === feedbackRevision.current) {
+          toast.current?.showAt?.(anchor, kind);
+        }
+      })
+    );
   }
 
   async function copyEmail(): Promise<void> {

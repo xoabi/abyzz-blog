@@ -1,3 +1,7 @@
+.listHeader > h1 {
+  font-size: min(var(--text-display), 14.5vw);
+}
+
 .list {
   border-block: 1px solid var(--line);
 }
@@ -181,6 +185,46 @@
 
 .codeBlock pre code {
   font-size: inherit;
+}
+
+.codeBlock :global(.hljs-comment),
+.codeBlock :global(.hljs-quote) {
+  color: var(--ink-dim);
+  font-style: italic;
+}
+
+.codeBlock :global(.hljs-keyword),
+.codeBlock :global(.hljs-selector-tag),
+.codeBlock :global(.hljs-template-tag) {
+  color: var(--syntax-keyword);
+  font-weight: 600;
+}
+
+.codeBlock :global(.hljs-string),
+.codeBlock :global(.hljs-regexp),
+.codeBlock :global(.hljs-link),
+.codeBlock :global(.hljs-addition) {
+  color: var(--syntax-string);
+}
+
+.codeBlock :global(.hljs-number),
+.codeBlock :global(.hljs-literal),
+.codeBlock :global(.hljs-symbol),
+.codeBlock :global(.hljs-deletion) {
+  color: var(--syntax-value);
+}
+
+.codeBlock :global(.hljs-built_in),
+.codeBlock :global(.hljs-type),
+.codeBlock :global(.hljs-title),
+.codeBlock :global(.hljs-variable),
+.codeBlock :global(.hljs-attr),
+.codeBlock :global(.hljs-attribute),
+.codeBlock :global(.hljs-name),
+.codeBlock :global(.hljs-property),
+.codeBlock :global(.hljs-meta),
+.codeBlock :global(.hljs-template-variable) {
+  color: var(--syntax-name);
 }
 
 .table table {

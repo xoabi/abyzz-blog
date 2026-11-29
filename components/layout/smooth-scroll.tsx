@@ -2,9 +2,9 @@
 
 import { gsap } from "gsap";
 import Lenis from "lenis";
-import { useEffect, type ReactNode } from "react";
+import { useEffect } from "react";
 import { features } from "@/lib/config";
-import { useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/reduced-motion";
 
 const scrollKeys = new Set([
   "ArrowUp",
@@ -17,7 +17,7 @@ const scrollKeys = new Set([
   "Tab",
 ]);
 
-export function SmoothScroll({ children }: { children: ReactNode }): ReactNode {
+export function SmoothScroll() {
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -117,5 +117,5 @@ export function SmoothScroll({ children }: { children: ReactNode }): ReactNode {
     };
   }, [reducedMotion]);
 
-  return <>{children}</>;
+  return null;
 }

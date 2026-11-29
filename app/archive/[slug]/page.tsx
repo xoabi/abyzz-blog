@@ -4,10 +4,9 @@ import {
 } from "@/components/reading/reading-article";
 import { getArchiveEntryBySlug, getAllArchiveEntries } from "@/lib/archive";
 import { createMetadata } from "@/lib/metadata";
-import { evaluate } from "@mdx-js/mdx";
+import { evaluateReadingMdx } from "@/lib/reading-mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import * as runtime from "react/jsx-runtime";
 
 type ArchivePageProps = {
   params: Promise<{
@@ -58,10 +57,10 @@ export default async function ArchiveEntryPage({ params }: ArchivePageProps) {
     notFound();
   }
 
-  const { default: Content } = await evaluate(entry.source, {
-    ...runtime,
-    baseUrl: import.meta.url,
-  });
+  const { default: Content } = await evaluateReadingMdx(
+    entry.source,
+    import.meta.url
+  );
 
   const entries = await getAllArchiveEntries();
   const index = entries.findIndex((item) => item.slug === slug);

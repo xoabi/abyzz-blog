@@ -1,13 +1,14 @@
 import { createMetadata } from "@/lib/metadata";
+import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
-  title: "Profile",
+  title: sitePages.profile.label,
   description:
     "Current work, focus areas, and selected CTF results for Abijith Anna.",
-  path: "/license",
+  path: sitePages.profile.href,
 });
 
 const focusAreas = [
@@ -40,7 +41,7 @@ export default function LicensePage(): ReactNode {
   return (
     <main id="main-content" tabIndex={-1} className="page-shell">
       <header id="profile" data-spine="Profile">
-        <p className="micro-label">Profile</p>
+        <p className="micro-label">{sitePages.profile.label}</p>
         <h1 className="page-heading mt-3">Abijith Anna</h1>
         <p className="text-body text-ink-dim mt-6">
           Cybersecurity · DFIR · CTF

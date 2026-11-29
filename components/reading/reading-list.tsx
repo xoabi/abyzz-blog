@@ -39,7 +39,7 @@ export async function ReadingList({
 
   return (
     <main id="main-content" tabIndex={-1} className="page-shell">
-      <header>
+      <header className={styles.listHeader}>
         <h1 className="page-heading">{title}</h1>
         {description && (
           <p className="text-body text-ink-dim mt-5 max-w-prose leading-relaxed">
@@ -87,6 +87,7 @@ export async function ReadingList({
                     <h3 className="text-section leading-tight font-semibold tracking-tight">
                       <Link
                         href={`${entry.path}/${encodeURIComponent(entry.slug)}`}
+                        prefetch={false}
                         className="text-link cursor-target inline-flex min-h-11 items-center gap-3"
                       >
                         <span

@@ -38,7 +38,11 @@ export function Hero(): ReactNode {
           hands-on experiments.
         </p>
         <SakugaPress quiet>
-          <Link href="/archive" className="button button-primary cursor-target">
+          <Link
+            href="/archive"
+            prefetch={false}
+            className="button button-primary cursor-target"
+          >
             Read Lab Notes <span aria-hidden="true">→</span>
           </Link>
         </SakugaPress>
@@ -46,7 +50,11 @@ export function Hero(): ReactNode {
       <div className="home-sections">
         {SECTIONS.map(({ id, title, href, summary }) => (
           <section id={id} key={id} data-spine={title}>
-            <Link href={href} className="panel home-card cursor-target">
+            <Link
+              href={href}
+              prefetch={false}
+              className="panel home-card cursor-target"
+            >
               <h2>{title}</h2>
               <span aria-hidden="true" className="home-card-arrow">
                 ↗

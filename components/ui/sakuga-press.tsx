@@ -1,6 +1,6 @@
 "use client";
 
-import { playSakuga, prepareSakuga } from "@/lib/sakuga";
+import { withSakuga } from "@/lib/sakuga-lazy";
 import type { SakugaButtonElement } from "@/types/sakuga";
 import { useRef, type MouseEvent, type ReactNode } from "react";
 
@@ -18,7 +18,7 @@ export function SakugaPress({
   const effect = useRef<SakugaButtonElement>(null);
 
   function prefetchEffect() {
-    void prepareSakuga("button");
+    withSakuga(({ prepareSakuga }) => prepareSakuga("button"));
     onApproach?.();
   }
 
@@ -40,9 +40,11 @@ export function SakugaPress({
     if (!anchor || !event.currentTarget.contains(anchor)) return;
     onAction?.();
     if (!event.isTrusted) return;
-    playSakuga("button", () => {
-      if (anchor.isConnected) effect.current?.impact?.(anchor);
-    });
+    withSakuga(({ playSakuga }) =>
+      playSakuga("button", () => {
+        if (anchor.isConnected) effect.current?.impact?.(anchor);
+      })
+    );
   }
 
   return (

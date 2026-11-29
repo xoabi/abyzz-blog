@@ -10,6 +10,10 @@
   --ink: #ece8e1; /* warm paper white */
   --ink-dim: #8e8a84;
   --ink-faint: #5a5752;
+  --syntax-keyword: #bfb6d8;
+  --syntax-string: #a8c3b3;
+  --syntax-value: #c3b8a4;
+  --syntax-name: #aebbd0;
   --nixie: #ff9a3c; /* the one accent */
   --nixie-deep: #e0701a;
   --nixie-glow: rgb(255 154 60 / 0.35);
@@ -24,6 +28,10 @@
   --ink: #141414;
   --ink-dim: #5f5b54;
   --ink-faint: #9a958b;
+  --syntax-keyword: #503e6b;
+  --syntax-string: #345b4a;
+  --syntax-value: #71533b;
+  --syntax-name: #425469;
   --nixie: #9c4b0b; /* darker for AA contrast on paper */
   --nixie-deep: #a14c0a;
   --nixie-glow: rgb(200 96 15 / 0.22);
@@ -123,7 +131,20 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   html.theme-switch,
-  html.theme-switch * {
+  html.theme-switch :is(
+    body,
+    .site-header,
+    .site-footer,
+    .panel,
+    .button,
+    .header-nav a,
+    .divergence-meter,
+    .meter-cell,
+    .micro-label,
+    .text-ink-dim,
+    .text-link,
+    .prose-content
+  ) {
     transition:
       background-color var(--dur-base),
       color var(--dur-base),

@@ -3,6 +3,7 @@ import { Providers } from "@/components/layout/providers";
 import { SiteShell } from "@/components/layout/site-shell";
 import { SkipToContent } from "@/components/layout/skip-to-content";
 import { baseMetadata } from "@/lib/metadata";
+import { initializeTheme } from "@/lib/theme";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
@@ -16,20 +17,6 @@ const nixie = localFont({
   preload: false,
 });
 
-// Runs before the body is parsed, independently of React hydration.
-const initializeTheme = `(() => {
-  let mode;
-  try { mode = localStorage.getItem("abyzz:theme") ?? localStorage.getItem("abyzz-theme"); } catch {}
-  const theme = mode === "light" || mode === "dark" ? mode :
-    matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  const root = document.documentElement;
-  root.dataset.theme = theme;
-  if (navigator.connection?.saveData) root.dataset.saveData = "true";
-  root.style.colorScheme = theme;
-  const color = getComputedStyle(root).getPropertyValue("--bg").trim();
-  if (color) document.querySelector('meta[name="theme-color"]').content = color;
-})();`;
-
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -40,6 +27,7 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = baseMetadata;

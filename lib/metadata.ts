@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") ||
+  "https://example.com";
+
 export const siteConfig = {
   name: ".abyzz",
   description:
     "Personal cybersecurity archive focused on DFIR, CTFs, security research, projects, and technical notes.",
-  url: "https://example.com",
+  url: siteUrl,
   ogImage: "/og-image.png",
   creator: ".abyzz",
   authors: [
     {
       name: "Abijith Anna",
-      url: "https://example.com",
+      url: siteUrl,
     },
   ],
   keywords: [
@@ -72,11 +76,6 @@ export const baseMetadata: Metadata = {
     description: siteConfig.description,
     images: [siteConfig.ogImage],
     creator: siteConfig.creator,
-  },
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-icon.png",
   },
   manifest: "/site.webmanifest",
 };

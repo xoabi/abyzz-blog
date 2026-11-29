@@ -45,6 +45,7 @@ export function ReadingArticle({
         <header id="overview" data-spine="Overview">
           <Link
             href={list.href}
+            prefetch={false}
             className="text-link micro-label cursor-target inline-flex min-h-11 items-center"
           >
             ← {list.title}
