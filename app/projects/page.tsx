@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
   title: sitePages.projects.label,
-  description: "Example design and engineering case studies.",
+  description: "Interface and product design concepts.",
   path: sitePages.projects.href,
 });
 
@@ -16,7 +16,7 @@ export default function ProjectsPage(): ReactNode {
       <header id="gadgets" data-spine="Gadgets">
         <h1 className="page-heading">{sitePages.projects.label}</h1>
         <p className="text-body text-ink-dim mt-6">
-          Example design and engineering case studies.
+          Interface and product design concepts.
         </p>
       </header>
       <div className="mt-10">
