@@ -24,6 +24,7 @@ export function useScramble(
     from,
     immediate,
     start: target,
+    animate: false,
   });
   const [frame, setFrame] = useState({ request, value: target });
   const value = frame.request === request ? frame.value : request.start;
@@ -34,25 +35,33 @@ export function useScramble(
     request.duration !== duration ||
     request.immediate !== immediate
   ) {
-    const skipBoot = request.from !== undefined && from === undefined;
+    const changedTarget = request.target !== target;
+    const skipBoot =
+      request.from !== undefined && from === undefined && !changedTarget;
     const start = immediate || skipBoot ? target : (from ?? value);
-    setRequest({ target, duration, from, immediate, start });
+    const animate = !immediate && (changedTarget || start !== target);
+    setRequest({ target, duration, from, immediate, start, animate });
   }
 
   useEffect(() => {
-    if (request.immediate || request.start === request.target) return;
+    if (!request.animate) return;
 
     let digitCount = 0;
     const digits = Array.from(request.target, (digit, index) => {
       if (!/\d/.test(digit)) return { digit };
-      const roll = Array.from({ length: 4 }, () =>
-        String(Math.floor(Math.random() * 10))
-      );
+      const start = request.start[index] ?? digit;
+      const candidates = "0123456789".replace(digit, "");
+      let previous = start;
+      const roll = Array.from({ length: 4 }, () => {
+        const choices = candidates.replace(previous, "");
+        previous = choices.charAt(Math.floor(Math.random() * choices.length));
+        return previous;
+      });
       return {
         digit,
         roll,
         offset: digitCount++,
-        start: request.start[index] ?? digit,
+        start,
         locked: false,
       };
     });
@@ -61,10 +70,11 @@ export function useScramble(
       request.duration / (2 * Math.max(1, digitCount - 1))
     );
     const rollDuration = request.duration - delay * Math.max(0, digitCount - 1);
-    const started = performance.now();
+    let started: number | undefined;
     let last = request.start;
 
     function advance(time: number) {
+      started ??= time;
       const elapsed = Math.min(request.duration, time - started);
       const next = digits
         .map((cell) => {

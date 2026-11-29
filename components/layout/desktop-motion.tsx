@@ -9,10 +9,11 @@ import { gsap } from "gsap";
 import { useEffect, type RefObject } from "react";
 
 function scheduleOnGsap(callback: FrameRequestCallback) {
+  const scheduledFrame = gsap.ticker.frame;
   let registering = true;
   function tick() {
-    // Waking a sleeping GSAP ticker can invoke its listeners inline.
-    if (registering) return;
+    // GSAP can invoke a new listener inline or append it to the frame already running.
+    if (registering || gsap.ticker.frame === scheduledFrame) return;
     gsap.ticker.remove(tick);
     callback(performance.now());
   }

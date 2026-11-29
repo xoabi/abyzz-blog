@@ -36,6 +36,10 @@ Generic minimal blogs are white pages with a serif. This one has a point of view
 5. **Cheap to run.** Animate `transform` and `opacity` only. One WebGL canvas at most. Lazy-load anything heavy.
 6. **Everything has an off switch.** Reduced motion is honoured, sound is opt-in, and the site works with JS effects disabled.
 
+### Gate exceptions
+
+- The divergence meter may use amber bloom because its SVG cathodes depict a physical light source. The bloom stays within roughly one third of a tube width of the housing.
+
 ---
 
 ## 2. Theme language (the 25%)
@@ -45,7 +49,7 @@ This table is the entire theme budget (see the 75/25 rule). All references are o
 | Surface | Reference | Treatment |
 | --- | --- | --- |
 | Worldline spine | Worldlines | The left-gutter hairline timeline described in section 1. Nodes lock in with a nixie-style flicker. Active node is amber. |
-| Header meter | Divergence Meter | Small nixie-style number (`1.048596`) beside the logo. Digits scramble on route change. Activating the meter switches instantly between the two known worldlines. |
+| Header meter | Divergence Meter | Small amber filament tubes beside the logo. Activating the meter rolls through temporary digits and settles on the other known worldline. Navigation also rolls the digits. Reduced motion switches immediately. |
 | Route transitions | Worldline shift | Content swaps in 160–200 ms while the meter digits roll to a new number. |
 | Tags | Attractor fields | Tag pages are titled "Attractor field: …". |
 | Posts | Lab notes / logs | Posts numbered `Log 014`. Reading time reads "Observation time: 4 min". |
@@ -117,7 +121,6 @@ Rules:
 | --- | --- | --- |
 | UI and body | Geist Sans | Already loaded. 16–18 px body, line-height 1.65 for prose. |
 | Labels, metadata, code | Geist Mono | Uppercase micro-labels at 11–12 px, letter-spacing 0.08em. |
-| Meter digits only | Nixie One (Google Fonts) | Load via `next/font/google`, `display: swap`, subset to digits and `.`. Not used anywhere else. |
 | Display headings | Geist Sans, 600, tight tracking (−0.02em) | **Remove Fraunces** to keep the page sharp and light. |
 
 Scale (fluid with `clamp`): 12 / 14 / 16 / 18 / 24 / 36 / 56 / 88.
@@ -145,7 +148,7 @@ Dark and light are equal citizens. Neither is an afterthought, and **every page,
 - Only use tokens (`var(--bg)` and friends). **No hard-coded colours in components.** Add a lint-style grep check for `#` hex values and raw `rgb(` outside `globals.css`.
 
 **Everything that must be themed (checklist)**
-- Header, footer, nav, spine and its nodes, meter (glow is stronger in dark, subtler in light), cursor reticle, progress bar.
+- Header, footer, nav, spine and its nodes, meter mount, cursor reticle, progress bar.
 - Cards, buttons, inputs, toasts, tooltips, Sakuga components (`--sk-*` mapped per theme).
 - MDX prose: headings, links, blockquotes, tables, inline code, footnotes, `hr`.
 - Code blocks and syntax highlighting: two palettes (dark and light), both AA-readable; copy button states.
@@ -154,7 +157,7 @@ Dark and light are equal citizens. Neither is an afterthought, and **every page,
 - 404, loading states, error boundary, empty states, selection colour, focus ring, scrollbars.
 - Open Graph image: one neutral design that reads well in feeds regardless of theme.
 
-**Light theme character:** warm paper (`#f4f1ea`), ink-black text, darker amber (`#c8600f`) so the accent still passes contrast. It should feel like a printed lab notebook page: same layout, same hairlines, same motion, with the nixie digits looking like ink-stamped numerals (glow replaced by a subtle 1 px text shadow). It must feel *designed*, not like an inverted dark theme.
+**Light theme character:** warm paper (`#f4f1ea`), ink-black text, darker amber (`#c8600f`) so the accent still passes contrast. It should feel like a printed lab notebook page: same layout, same hairlines, same motion. The meter keeps its dark glass and lit amber wires. A 1 px border in `--line` defines its mount on paper.
 
 **Verification (required, per page, per theme)**
 - Routes to cover: home, Lab Notes (archive) list, a post, Experiments list and a detail page, About, Gadgets, D-Mail, 404, plus any other route found in the repo.
@@ -190,14 +193,14 @@ Stagger: 40 ms between siblings, max 8 items, then the rest appear together.
 
 1. **Boot reveal** *(once per session, ≤ 900 ms, skippable by any key or click).* Meter digits scramble from `0.000000` to `1.048596`; hairlines draw in; content rises 8 px and fades in. Store a `sessionStorage` flag to prevent repeats.
 2. **Worldline shift (route change).** Outgoing content fades and slides −6 px in 120 ms; incoming content enters in 200 ms from +8 px. In parallel the header meter digits scramble to a new value (each digit cycles through 3–5 random digits, staggered 35 ms, then locks). Total ≤ 450 ms.
-3. **Digit scramble utility.** `useScramble(target, { duration })` returns the displayed string. Respect reduced motion by returning the target immediately.
+3. **Digit scramble.** On meter activation, the digits roll for 400 ms and lock in sequence. `useScramble(target, { duration })` returns the displayed string. Respect reduced motion by returning the target immediately.
 4. **Link underline sweep.** A 1 px amber line wipes in from the left on hover (CSS `background-size` or `scaleX`, 160 ms).
 5. **Heading glitch (hover only).** 180 ms, two pseudo-element copies offset ±2 px in `--glitch-a/b`, stepped keyframes. Only on the logo and on hovered post titles in the archive list.
 6. **Card hover.** Border to amber at 40% opacity, `translateY(-2px)`, soft amber glow. No scale, no tilt.
 7. **Reticle cursor.** Keep the existing Target Cursor (GSAP). Re-skin: thin amber corner brackets, 1 px, no fill. Disabled on touch devices and when reduced motion is set. Brackets contract onto interactive elements.
 8. **Scroll progress.** A 1 px amber line at the very top of post pages.
 9. **Spine fill.** The spine's active segment fills amber as you scroll (`scaleY` on a pseudo-element, driven by scroll progress). Nodes flicker once when they lock in.
-10. **Flicker.** Nixie digits flicker with a 2–3 frame opacity dip on change and a very slow idle shimmer (≤ 6% opacity swing, ≥ 4 s period). Never on body text.
+10. **Cathode strike.** The outgoing wire fades over 40 ms. The next wire lights after a brief delay, and the bloom peaks for one or two frames. At rest the bloom shimmers gently over an eight-second cycle. Reduced motion holds the display static.
 
 ### 4.3 Background shader (optional, keep tiny)
 - Retune the existing OGL flow shader to a near-black field with slow amber-tinted noise at ≤ 8% intensity, or replace it with static grain plus scanlines.
@@ -267,7 +270,7 @@ Keep the existing component structure and file layout. Re-skin rather than rewri
 
 - **Header:** logo (text wordmark `abyzz`), nav, divergence meter, sound toggle, theme toggle. Sticky, transparent with `backdrop-filter: blur(8px)` and a bottom hairline that appears after scroll.
 - **Worldline spine:** `components/layout/worldline-spine.tsx`. Fixed 1 px line in the left gutter (hidden below 768 px, where the scroll progress bar at the top takes over). Square 5 px nodes with 1 px borders; labels appear in mono on hover or focus. Nodes are real anchor links (keyboard focusable, `aria-current` on the active one). Uses `IntersectionObserver` for the active section.
-- **Divergence meter:** 7 nixie cells (`1.048596` is 7 characters including the point). Each cell has a dark glass backing, a 1 px inner line, amber digit with `text-shadow: 0 0 8px var(--nixie-glow)`. Component props: `value`, `size`, `interactive`. Pure CSS plus `useScramble`. Accessible: `role="img"` with `aria-label="Worldline divergence 1.048596"`.
+- **Divergence meter:** Eight straight-sided SVG glass tubes with metal pins, dim stacks of ten reusable wire glyphs and a dedicated decimal tube. Use one inline SVG per meter and scale it with `--meter-tube-width`. Component props: `value`, `size`, `interactive`. Use `useScramble` for the stagger and lock sound. The artwork is hidden from assistive technology. A labelled image conveys the reading, and the header keeps a native button.
 - **Post list item:** `Log 014` mono label, title, date, observation time, attractor-field tags. Hover per 4.2.
 - **Post page:** 680 px prose, mono metadata line, scroll progress bar, code blocks with hairline border and copy button, footnote-style sidenotes on wide screens if cheap to build.
 - **Buttons:** primary (amber fill, `--bg` text, one per view), secondary (hairline border). 2 px radius. Press = `scale(0.98)`.
@@ -309,7 +312,7 @@ Rename visible labels only. Do not change URLs unless explicitly asked.
 - First-load JS for a post page ≤ 150 KB gzipped. Heavy modules (OGL shader, Matter.js, Sakuga toggle) are dynamically imported and never block first paint.
 - At most one WebGL context and one fullscreen canvas on a page (Sakuga's canvas counts).
 - Animate only `transform` and `opacity`. Add `will-change` only during an active animation.
-- Fonts: Geist Sans and Geist Mono via `next/font`, Nixie One subset to digits.
+- Fonts: Geist Sans and Geist Mono via `next/font`.
 - Decide whether Matter.js tech chips are worth their weight. If kept, load only on the About page and pause offscreen.
 
 ---
@@ -335,10 +338,10 @@ Short, dry, precise, slightly playful. Lowercase UI where it suits, sentence cas
 
 | Keep (already installed) | Add | Optional / evaluate | Avoid |
 | --- | --- | --- | --- |
-| `motion`, `gsap`, `lenis`, `ogl`, `lucide-react`, `matter-js` (only if justified), Geist Sans and Mono | `zzfx` (or inlined micro build), Nixie One font, `sakuga-vfx` (button, toggle, toast, tooltip) | `use-sound` + Howler for sampled audio; Radix primitives for accessible tooltip, toggle and dialog; React's `<ViewTransition>` or the browser View Transitions API for route transitions, if stable in the installed Next version | Ripped anime audio or imagery; heavy Three.js scenes; more than one animation library per job; autoplay audio |
+| `motion`, `gsap`, `lenis`, `ogl`, `lucide-react`, `matter-js` (only if justified), Geist Sans and Mono | `zzfx` (or inlined micro build), `sakuga-vfx` (button, toggle, toast, tooltip) | `use-sound` + Howler for sampled audio; Radix primitives for accessible tooltip, toggle and dialog; React's `<ViewTransition>` or the browser View Transitions API for route transitions, if stable in the installed Next version | Ripped anime audio or imagery; heavy Three.js scenes; more than one animation library per job; autoplay audio |
 
 ## 12. Credits and licences
 
-Keep `SOURCES_AND_CREDITS.md` current. Add: Sakuga VFX (MIT), ZzFX (MIT), Nixie One (SIL OFL), and any sample audio with its licence. Keep the React Bits Pro and React Bits attributions, and respect the Pro template's licence terms.
+Keep `SOURCES_AND_CREDITS.md` current. Record the original SVG meter, Sakuga VFX (MIT), ZzFX (MIT), and any sample audio with its licence. Keep the React Bits Pro and React Bits attributions, and respect the Pro template's licence terms.
 
 Inspiration (reference for craft, not to copy): the Insposite hub (curated portfolios and inspiration), including Emil Kowalski's site for animation polish.

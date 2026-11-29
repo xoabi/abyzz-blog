@@ -52,7 +52,10 @@ These fonts are imported in `app/layout.tsx` through `next/font/google`.
 | ---------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | Geist Sans | Main sans-serif font                 | [Google Fonts](https://fonts.google.com/specimen/Geist) · [Geist GitHub](https://github.com/vercel/geist-font)      |
 | Geist Mono | Monospaced labels and technical text | [Google Fonts](https://fonts.google.com/specimen/Geist+Mono) · [Geist GitHub](https://github.com/vercel/geist-font) |
-| Fraunces   | Serif display headings               | [Google Fonts](https://fonts.google.com/specimen/Fraunces) · [GitHub](https://github.com/undercasetype/Fraunces)    |
+
+The divergence meter uses original SVG wire glyphs and tube artwork drawn for
+this project. The two supplied images were visual references kept in the local
+checkout.
 
 ## 5. Framework, styling, and content stack
 

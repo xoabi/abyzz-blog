@@ -7,15 +7,7 @@ import { initializeTheme } from "@/lib/theme";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
-import localFont from "next/font/local";
 import "./globals.css";
-
-const nixie = localFont({
-  src: "./fonts/nixie-digits.ttf",
-  variable: "--font-nixie",
-  display: "swap",
-  preload: false,
-});
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -50,7 +42,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: initializeTheme }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${nixie.variable} bg-background text-foreground min-h-screen font-sans antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground min-h-screen font-sans antialiased`}
       >
         <Providers>
           <SkipToContent />

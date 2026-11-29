@@ -3,6 +3,7 @@
 import { useScramble } from "@/lib/use-scramble";
 import { sfx } from "@/lib/sfx";
 import type { ReactNode } from "react";
+import { NixieArtwork } from "./nixie-artwork";
 
 type DivergenceMeterProps = {
   value: string;
@@ -28,27 +29,21 @@ export function DivergenceMeter(props: DivergenceMeterProps): ReactNode {
   });
   const label = "Worldline divergence " + value;
   const className = "divergence-meter divergence-meter--" + size;
-  const cells = digits.split("").map((digit, index) => (
-    <span
-      key={index}
-      className={digit === "." ? "meter-point" : "meter-cell"}
-      aria-hidden="true"
-    >
-      {digit}
-    </span>
-  ));
 
   if (props.interactive) {
     return (
       <button
         type="button"
         data-scrambling={digits !== value}
+        data-reading={digits}
         className={className + " cursor-target"}
         onClick={props.onClick}
         aria-label={label + ". Change worldline"}
         title="Change worldline"
       >
-        {cells}
+        <span role="img" aria-label={label}>
+          <NixieArtwork digits={digits} />
+        </span>
       </button>
     );
   }
@@ -58,8 +53,9 @@ export function DivergenceMeter(props: DivergenceMeterProps): ReactNode {
       role="img"
       aria-label={label}
       data-scrambling={digits !== value}
+      data-reading={digits}
     >
-      {cells}
+      <NixieArtwork digits={digits} />
     </span>
   );
 }

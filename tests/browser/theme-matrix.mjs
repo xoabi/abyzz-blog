@@ -144,7 +144,12 @@ async function inspectPage(page) {
     const CSS = getComputedStyle(root);
     const texture = document.querySelector(".page-texture");
     const meter = document.querySelector("header button.divergence-meter");
-    const meterCell = meter?.querySelector(".meter-cell");
+    const meterArt = meter?.querySelector('svg[aria-hidden="true"]');
+    const meterPalette = meterArt && getComputedStyle(meterArt);
+    const meterFilament = meterPalette
+      ?.getPropertyValue("--meter-filament")
+      .trim();
+    const meterWindow = meterPalette?.getPropertyValue("--meter-window").trim();
     const activeStop = document.querySelector(
       ".worldline-spine [aria-current='location']"
     );
@@ -227,11 +232,9 @@ async function inspectPage(page) {
           document.getElementById(decodeURIComponent(activeStop.hash.slice(1)))
         ),
       meterContrast:
-        meterCell &&
-        contrast(
-          getComputedStyle(meterCell).color,
-          getComputedStyle(meterCell).backgroundColor
-        ),
+        window.CSS.supports("color", meterFilament) &&
+        window.CSS.supports("color", meterWindow) &&
+        contrast(meterFilament, meterWindow),
       contrast: Object.fromEntries(
         ["--ink", "--ink-dim", "--nixie"].flatMap((color) =>
           ["--bg", "--bg-raised"].map((background) => [
@@ -341,8 +344,16 @@ async function inspectRoutes(browser) {
               () =>
                 window.__themePaint.bootFinished &&
                 document.querySelector("header .divergence-meter")
-                  ?.textContent === "1.048596"
+                  ?.dataset.reading === "1.048596"
             );
+
+            if (route.status === 404) {
+              const errorMeter = page.getByRole("img", {
+                name: "Worldline divergence 0.000000",
+                exact: true,
+              });
+              await verifyMeterArtwork(errorMeter, "0.000000");
+            }
 
             if (!mobile) {
               await page
@@ -459,6 +470,23 @@ async function inspectRoutes(browser) {
   }
 }
 
+async function verifyMeterArtwork(meter, reading) {
+  assert.equal(await meter.getAttribute("data-reading"), reading);
+  const art = meter.locator('svg[aria-hidden="true"]');
+  assert.equal(await art.count(), 1, "Meter needs one decorative inline SVG");
+  assert.equal(await art.locator(".meter-cell").count(), 8);
+  const cathodes = art.locator(".meter-cell use.meter-digit");
+  assert.equal(await cathodes.count(), 8);
+  const missingDefinitions = await cathodes.evaluateAll((uses) =>
+    uses
+      .map((use) => use.getAttribute("href"))
+      .filter(
+        (href) => !href?.startsWith("#") || !document.getElementById(href.slice(1))
+      )
+  );
+  assert.deepEqual(missingDefinitions, []);
+}
+
 async function assertTheme(page, mode, theme) {
   await page.waitForFunction(
     ([mode, theme]) => {
@@ -567,7 +595,7 @@ async function verifyScenarios(browser) {
     }
   });
 
-  await runScenario("Known worldline readings and route animation", async () => {
+  await runScenario("Meter rolls and settles on known worldlines", async () => {
     const context = await browser.newContext({
       colorScheme: "dark",
       reducedMotion: "no-preference",
@@ -578,44 +606,53 @@ async function verifyScenarios(browser) {
       await page.goto(baseURL);
       await page.waitForFunction(() => window.__themePaint.bootFinished);
       const meter = page.getByRole("button", { name: /^Worldline divergence/ });
-      assert.equal(await meter.textContent(), "1.048596");
+      await verifyMeterArtwork(meter, "1.048596");
+      assert.equal(
+        await meter
+          .locator('[role="img"][aria-label="Worldline divergence 1.048596"]')
+          .count(),
+        1
+      );
       await meter.evaluate((element) => {
-        window.__meterScrambled = false;
-        const observer = new MutationObserver((records) => {
-          if (
-            element.dataset.scrambling === "true" ||
-            records.some(({ oldValue }) => oldValue === "true")
-          ) {
-            window.__meterScrambled = true;
-          }
+        window.__meterReadings = [];
+        const observer = new MutationObserver(() => {
+          window.__meterReadings.push(element.dataset.reading);
         });
-        observer.observe(element, {
-          attributeFilter: ["data-scrambling"],
-          attributeOldValue: true,
-        });
+        observer.observe(element, { attributeFilter: ["data-reading"] });
       });
 
-      await meter.click();
-      assert.equal(await meter.textContent(), "0.571024");
-      await meter.press("Enter");
-      assert.equal(await meter.textContent(), "1.048596");
-      await meter.click();
-      assert.equal(await meter.textContent(), "0.571024");
-      assert.equal(await page.evaluate(() => window.__meterScrambled), false);
-
-      await page
-        .getByRole("navigation", { name: "Primary" })
-        .getByRole("link", { name: "Lab Notes", exact: true })
-        .click();
-      await page.waitForURL("**/archive");
-      await page.waitForFunction(() => {
-        const element = document.querySelector("header .divergence-meter");
-        return (
-          window.__meterScrambled &&
-          element?.dataset.scrambling === "false" &&
-          element.textContent === "1.048596"
+      async function assertRoll(activate, expected, action) {
+        await page.evaluate(() => {
+          window.__meterReadings.length = 0;
+        });
+        await activate();
+        await page.waitForFunction((value) => {
+          const element = document.querySelector("header .divergence-meter");
+          return (
+            element?.dataset.scrambling === "false" &&
+            element.dataset.reading === value
+          );
+        }, expected);
+        const readings = await page.evaluate(() => window.__meterReadings);
+        assert.ok(
+          readings.some(
+            (reading) =>
+              /^\d\.\d{6}$/.test(reading) &&
+              reading !== "1.048596" &&
+              reading !== "0.571024"
+          ),
+          `${action} should roll before ${expected}. Readings: ${readings.join(", ")}`
         );
-      });
+      }
+
+      await assertRoll(() => meter.click(), "0.571024", "Click");
+      await assertRoll(() => meter.press("Enter"), "1.048596", "Enter");
+      await assertRoll(() => meter.click(), "0.571024", "Second click");
+      const labNotes = page
+        .getByRole("navigation", { name: "Primary" })
+        .getByRole("link", { name: "Lab Notes", exact: true });
+      await assertRoll(() => labNotes.click(), "1.048596", "Navigation");
+      await page.waitForURL("**/archive");
     } finally {
       await context.close();
     }
@@ -653,6 +690,15 @@ async function verifyScenarios(browser) {
       const meter = page.getByRole("button", { name: /^Worldline divergence/ });
       await meter.click();
       assert.equal(await meter.getAttribute("data-scrambling"), "false");
+      assert.equal(await meter.getAttribute("data-reading"), "0.571024");
+      assert.equal(
+        await meter.evaluate((element) =>
+          element.getAnimations({ subtree: true }).some(
+            (animation) => animation.playState === "running"
+          )
+        ),
+        false
+      );
       await page.getByRole("link", { name: "Read Lab Notes" }).click();
       await page.waitForURL("**/archive");
       assert.equal(effects.length, 0);

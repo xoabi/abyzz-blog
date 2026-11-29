@@ -112,18 +112,15 @@ export function useWorldlineMotion() {
   const [meter, setMeter] = useState<{
     pathname: string;
     value: Worldline;
-    animate: boolean;
   }>({
     pathname,
     value: DEFAULT_WORLDLINE,
-    animate: true,
   });
 
   if (pathname !== meter.pathname) {
     setMeter({
       pathname,
       value: alternateWorldline(meter.value),
-      animate: true,
     });
   }
 
@@ -131,9 +128,8 @@ export function useWorldlineMotion() {
     setMeter((current) => ({
       ...current,
       value: alternateWorldline(current.value),
-      animate: false,
     }));
   }
 
-  return { booting, value: meter.value, animate: meter.animate, cycleWorldline };
+  return { booting, value: meter.value, cycleWorldline };
 }
