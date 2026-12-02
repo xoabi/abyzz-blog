@@ -1,5 +1,9 @@
 # DESIGN.md — abyzz blog
 
+## Current design decisions
+
+Phase 12 supersedes the earlier retheme. The three local HTML references govern static appearance at 1280 px. Stage A establishes a dark-only editorial shell, EB Garamond, DotGothic16, Doto, scooped corners, schematic wallpaper, and the home index. The serif display type and pixel fonts are author choices. Amber glow is confined to the meter because its cathodes depict light sources. Specifications below describe the previous design.
+
 Status: v1 · Stack: Next.js 16 (App Router), React 19, Tailwind 4, TypeScript, MDX
 Theme: **Steins;Gate, worn lightly.** Minimal, sharp, quietly alive.
 

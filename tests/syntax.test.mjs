@@ -50,13 +50,13 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-test("both syntax palettes meet AA against the code-block surface", async () => {
+test("the dark syntax palette meets AA against the code-block surface", async () => {
   const css = await readFile(
     new URL("../app/globals.css", import.meta.url),
     "utf8"
   );
 
-  for (const selector of [":root", '[data-theme="light"]']) {
+  for (const selector of [":root"]) {
     const block = css.split(`${selector} {`)[1].split("}")[0];
     const tokens = Object.fromEntries(
       [...block.matchAll(/--([\w-]+):\s*#(\w{6})/g)].map(([, key, hex]) => [

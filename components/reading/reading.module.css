@@ -135,7 +135,7 @@
   height: auto;
 }
 
-:global([data-theme="dark"]) .prose img {
+.prose img {
   filter: brightness(0.9);
 }
 

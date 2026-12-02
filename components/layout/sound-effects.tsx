@@ -44,7 +44,7 @@ function soundControl(event: MouseEvent) {
     return null;
   }
   const control = event.target.closest<HTMLElement>(
-    "button:not(:disabled), a.button[href]"
+    "button:not(:disabled), a.button[href], a.stub[href]"
   );
   return control?.closest('[aria-disabled="true"], [inert]') ? null : control;
 }
@@ -63,7 +63,7 @@ export function SoundInteractions() {
         !(event.target instanceof Element)
       )
         return;
-      const link = event.target.closest(".site-header a[href]");
+      const link = event.target.closest(".folio-head a[href]");
       if (
         link &&
         !(

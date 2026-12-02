@@ -3,11 +3,7 @@
 A personal cybersecurity blog by Abijith Anna, with lab notes, investigation
 writeups, and interface concepts. Built with Next.js, React, Tailwind CSS, and MDX.
 
-The site follows the system colour scheme by default. The header control can
-pin light or dark, or return to System. Sound starts off. The header sound
-button enables short, synthesized cues and remembers the choice on that browser.
-The divergence meter alternates between `1.048596` and `0.571024`.
-Reduced motion skips the digit roll and other decorative movement.
+The editorial shell uses a dark palette, a schematic background, and local fonts. The home index lists published Lab Notes. Reduced motion keeps the background and outline gear still.
 
 ## Run locally
 
@@ -59,12 +55,11 @@ when D-Mail opens the visitor's email app. An unset address opens a blank draft.
 
 ## Browser checks
 
-`npm run test:browser` captures both themes at widths of 390 and 1280 pixels.
-Run it against a local preview with `PHASE8_URL` set to its origin. In a temporary
-copy, publish both sample entries, give both a `windows` tag and fenced code
-examples, and build with `NEXT_PUBLIC_CONTACT_EMAIL=phase8@example.invalid`.
-Run `npx playwright install chromium` for the default browser, or set
-`PHASE8_BROWSER=msedge` to use an installed Edge on Windows. The default output
-directory is `.dist/phase8`.
+`npm run test:browser` compares the production home page to the local Phase 12
+HTML reference at 1280 × 980 and checks for overflow at four viewport widths.
+Set `PHASE12_URL` to the local preview origin. The default is
+`http://localhost:3000`. Install Chromium with `npx playwright install chromium`
+or set `PHASE12_BROWSER=msedge` to use Edge. Screenshots and the exact RGB
+difference image are written to the excluded `docs/reference/diffs/stage-a/`.
 
-[Design specification](DESIGN.md) · [Sources and credits](SOURCES_AND_CREDITS.md)
+[Design specification](DESIGN.md) Â· [Sources and credits](SOURCES_AND_CREDITS.md)

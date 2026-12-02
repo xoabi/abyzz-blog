@@ -10,7 +10,8 @@
 
 ## Type, artwork, and inspiration
 
-- Geist Sans and Geist Mono are by Vercel and distributed under the SIL Open Font License. [Geist source and license](https://github.com/vercel/geist-font)
+- EB Garamond, DotGothic16, and Doto supply editorial text, controls, and index numbers. Their SIL Open Font Licenses ship beside the local font files. [EB Garamond](https://github.com/google/fonts/tree/main/ofl/ebgaramond) · [DotGothic16](https://github.com/google/fonts/tree/main/ofl/dotgothic16) · [Doto](https://github.com/google/fonts/tree/main/ofl/doto)
+- Schematic wallpaper: source unknown, uploaded by the author; will be removed or replaced on request.
 - The divergence meter uses original SVG housings, decimal artwork, and fallback wire glyphs. Its lit digits, dim cathodes, and mesh use BONX Medium, Silhouette, and Frame. The site owner supplied the OTF files. The meter-only WOFF2 subsets retain the 5pb./Nitroplus copyright and rendat / Black Ore Design credits. Max's Divergence Meter informed the layering. Public webfont redistribution rights for the BONX files remain unverified. [Max's Divergence Meter credits](https://github.com/zyf722/Max-s-Divergence-Meter#credit)
 - The static grain uses Spamrakuen's dissolve noise texture, released under CC0. Gadget placeholders are drawn locally in CSS. [Dissolve Noise Texture](https://commons.wikimedia.org/wiki/File:256x256_Dissolve_Noise_Texture.png)
 - Insposite and Emil Kowalski's site were references for layout and motion. The divergence readings and selected interface labels reference *Steins;Gate*. [Insposite](https://www.insposite.com/) Â· [Emil Kowalski](https://emilkowal.ski/)
