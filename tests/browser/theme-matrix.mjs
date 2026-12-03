@@ -5,7 +5,10 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const output = resolve("docs/reference/diffs/stage-a");
+const output = resolve(
+  "docs/reference/diffs",
+  process.env.PHASE12_STAGE || "stage-a-fixes"
+);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
@@ -80,8 +83,62 @@ try {
       ((100 * result.different) / 1254400).toFixed(3) +
       "%, exact RGB)"
   );
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [320, 390, 768, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 980 });
+    await page.waitForFunction((width) => innerWidth === width, width);
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done))
+        )
+    );
+    const geometry = await page.evaluate(() => {
+      const title = document.querySelector(".folio-hero h1");
+      const lead = document.querySelector(".folio-lead");
+      const context = document.createElement("canvas").getContext("2d");
+      function measure(element, firstLine) {
+        const style = getComputedStyle(element);
+        context.font = [
+          style.fontWeight,
+          style.fontSize,
+          style.fontFamily,
+        ].join(" ");
+        const metrics = context.measureText(firstLine);
+        // Use a zero-height inline box to read the browser's baseline.
+        const marker = document.createElement("span");
+        marker.style.display = "inline-block";
+        if (element === lead) element.prepend(marker);
+        else element.append(marker);
+        const baseline = marker.getBoundingClientRect().top;
+        marker.remove();
+        return {
+          top: baseline - metrics.actualBoundingBoxAscent,
+          bottom: baseline + metrics.actualBoundingBoxDescent,
+        };
+      }
+      return {
+        clearance:
+          measure(lead, "Notes on cybersecurity").top -
+          measure(title, "abyzz").bottom,
+        wordmark: parseFloat(getComputedStyle(title).fontSize),
+        leadWeight: getComputedStyle(lead).fontWeight,
+        center: getComputedStyle(document.body, "::before").opacity,
+        edge: getComputedStyle(document.body, "::after").opacity,
+      };
+    });
+    console.log(width, geometry);
+    assert.ok(
+      geometry.clearance >= 0,
+      "wordmark ink overlaps the lead at " + width
+    );
+    if (width === 1920) assert.equal(geometry.wordmark, 300);
+    assert.equal(geometry.leadWeight, "500");
+    assert.equal(geometry.center, "0.05");
+    assert.equal(geometry.edge, "0.13");
+    await page.screenshot({
+      path: resolve(output, "home-" + width + ".png"),
+      animations: "disabled",
+    });
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth
