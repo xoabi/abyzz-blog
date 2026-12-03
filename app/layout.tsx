@@ -1,3 +1,4 @@
+import { MeterHistoryProvider } from "@/components/ui/evidence-meter";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { baseMetadata } from "@/lib/metadata";
@@ -67,7 +68,7 @@ export default function RootLayout({
           <SkipToContent />
           <div className="folio">
             <Masthead />
-            {children}
+            <MeterHistoryProvider>{children}</MeterHistoryProvider>
             <footer className="folio-footer">
               <span className="caps">El Psy Kongroo</span>
               <span>

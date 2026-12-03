@@ -1,3 +1,9 @@
+import {
+  getPublishedMeterRecords,
+  METER_RENDER_TIME,
+} from "@/lib/meter-catalog";
+import { EvidenceMeter } from "@/components/ui/evidence-meter";
+import { worldlineFromHash } from "@/lib/meter";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -19,6 +25,7 @@ type ReadingArticleProps = {
   list: { href: string; title: string };
   number: number;
   source: string;
+  sha256: string;
   frontmatter: {
     title: string;
     summary: string;
@@ -32,13 +39,15 @@ type ReadingArticleProps = {
   children: ReactNode;
 };
 
-export function ReadingArticle({
+export async function ReadingArticle({
   list,
   number,
   source,
+  sha256,
   frontmatter,
   children,
 }: ReadingArticleProps) {
+  const count = (await getPublishedMeterRecords()).length;
   return (
     <main id="main-content" tabIndex={-1} className="page-shell">
       <article className={styles.article} data-post="">
@@ -66,6 +75,11 @@ export function ReadingArticle({
             {frontmatter.draft && <span>Draft</span>}
           </div>
           <AttractorFieldLinks tags={frontmatter.tags} />
+          <EvidenceMeter
+            worldline={worldlineFromHash(sha256)}
+            count={count}
+            builtAt={METER_RENDER_TIME}
+          />
         </header>
 
         <div className={`prose-content ${styles.prose}`}>{children}</div>

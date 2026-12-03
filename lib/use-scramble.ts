@@ -2,7 +2,7 @@
 
 import { scheduleFrame } from "@/lib/gsap-frame";
 import { useReducedMotion } from "@/lib/reduced-motion";
-import { instantScrambleValue } from "@/lib/scramble-display";
+import { alignScrambleStart, instantScrambleValue } from "@/lib/scramble-display";
 import { useEffect, useState } from "react";
 
 type ScrambleOptions = {
@@ -38,7 +38,9 @@ export function useScramble(
     const changedTarget = request.target !== target;
     const skipBoot =
       request.from !== undefined && from === undefined && !changedTarget;
-    const start = immediate || skipBoot ? target : (from ?? value);
+    const start = immediate || skipBoot
+      ? target
+      : alignScrambleStart(target, from ?? value);
     const animate = !immediate && (changedTarget || start !== target);
     setRequest({ target, duration, from, immediate, start, animate });
   }

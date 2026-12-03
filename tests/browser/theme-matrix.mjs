@@ -31,12 +31,24 @@ try {
     })
   );
   const captures = [];
+  let tagArea;
   for (const [name, url] of [
     ["mock", pathToFileURL(resolve("docs/design-reference/home.html")).href],
     ["built", origin],
   ]) {
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
+    if (name === "mock") {
+      const paper = await page.locator(".mt").locator("..").boundingBox();
+      const x = Math.floor(paper.x);
+      const y = Math.floor(paper.y - 64);
+      tagArea = {
+        x,
+        y,
+        w: Math.ceil(paper.x + paper.width) - x,
+        h: Math.ceil(paper.y + paper.height) - y,
+      };
+    }
     captures.push(
       (
         await page.screenshot({
@@ -46,33 +58,71 @@ try {
       ).toString("base64")
     );
   }
-  const result = await page.evaluate(async (captures) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 2560;
-    canvas.height = 980;
-    const ctx = canvas.getContext("2d");
-    for (const [i, src] of captures.entries()) {
-      const image = new Image();
-      image.src = "data:image/png;base64," + src;
-      await image.decode();
-      ctx.drawImage(image, i * 1280, 0);
-    }
-    const pixels = ctx.getImageData(0, 0, 1280, 980);
-    const built = ctx.getImageData(1280, 0, 1280, 980).data;
-    const pair = canvas.toDataURL();
-    let different = 0;
-    for (let i = 0; i < built.length; i += 4) {
-      const mismatch = [0, 1, 2].some(
-        (c) => pixels.data[i + c] !== built[i + c]
-      );
-      if (mismatch) different++;
-      pixels.data.set(mismatch ? [255, 100, 0, 255] : [0, 0, 0, 255], i);
-    }
-    canvas.width = 1280;
-    ctx.putImageData(pixels, 0, 0);
-    return { pair, diff: canvas.toDataURL(), different };
-  }, captures);
-  for (const name of ["pair", "diff"])
+  const result = await page.evaluate(
+    async ({ captures, tag }) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 2560;
+      canvas.height = 980;
+      const ctx = canvas.getContext("2d");
+      for (const [i, src] of captures.entries()) {
+        const image = new Image();
+        image.src = "data:image/png;base64," + src;
+        await image.decode();
+        ctx.drawImage(image, i * 1280, 0);
+      }
+      const pixels = ctx.getImageData(0, 0, 1280, 980);
+      const built = ctx.getImageData(1280, 0, 1280, 980).data;
+      const pair = canvas.toDataURL();
+      const tagPair = document.createElement("canvas");
+      tagPair.width = tag.w * 2;
+      tagPair.height = tag.h;
+      const tagContext = tagPair.getContext("2d");
+      for (const side of [0, 1]) {
+        tagContext.drawImage(
+          canvas,
+          tag.x + 1280 * side,
+          tag.y,
+          tag.w,
+          tag.h,
+          side * tag.w,
+          0,
+          tag.w,
+          tag.h
+        );
+      }
+      let different = 0;
+      let differentTag = 0;
+      for (let i = 0; i < built.length; i += 4) {
+        const mismatch = [0, 1, 2].some(
+          (c) => pixels.data[i + c] !== built[i + c]
+        );
+        if (mismatch) {
+          different++;
+          const x = (i / 4) % 1280;
+          const y = Math.floor(i / 4 / 1280);
+          if (
+            x >= tag.x &&
+            x < tag.x + tag.w &&
+            y >= tag.y &&
+            y < tag.y + tag.h
+          )
+            differentTag++;
+        }
+        pixels.data.set(mismatch ? [255, 100, 0, 255] : [0, 0, 0, 255], i);
+      }
+      canvas.width = 1280;
+      ctx.putImageData(pixels, 0, 0);
+      return {
+        pair,
+        diff: canvas.toDataURL(),
+        different,
+        tagPair: tagPair.toDataURL(),
+        differentTag,
+      };
+    },
+    { captures, tag: tagArea }
+  );
+  for (const name of ["pair", "diff", "tagPair"])
     await writeFile(
       resolve(output, name + ".png"),
       Buffer.from(result[name].split(",")[1], "base64")
@@ -82,6 +132,10 @@ try {
       " / 1254400 pixels differ (" +
       ((100 * result.different) / 1254400).toFixed(3) +
       "%, exact RGB)"
+  );
+  const tagPixels = tagArea.w * tagArea.h;
+  console.log(
+    `Evidence tag: ${result.differentTag} / ${tagPixels} (${((100 * result.differentTag) / tagPixels).toFixed(3)}%, exact RGB)`
   );
   for (const width of [320, 390, 768, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 980 });

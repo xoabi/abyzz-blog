@@ -55,11 +55,14 @@ when D-Mail opens the visitor's email app. An unset address opens a blank draft.
 
 ## Browser checks
 
-`npm run test:browser` compares the production home page to the local Phase 12
-HTML reference at 1280 × 980 and checks for overflow at four viewport widths.
+`npm run test:browser` compares the production home page and evidence tag
+to the local Phase 12 HTML reference at 1280 × 980. It checks for overflow and
+wordmark clearance from 320 to 1920 pixels.
 Set `PHASE12_URL` to the local preview origin. The default is
 `http://localhost:3000`. Install Chromium with `npx playwright install chromium`
-or set `PHASE12_BROWSER=msedge` to use Edge. Screenshots and the exact RGB
-difference image are written to the excluded `docs/reference/diffs/stage-a/`.
+or set `PHASE12_BROWSER=msedge` to use Edge. Set `PHASE12_STAGE=stage-b` to
+save screenshots and the exact RGB difference image under the excluded
+`docs/reference/diffs/stage-b/`. Run `node tests/browser/meter.mjs` against the
+same preview to check meter modes, transitions, and sound.
 
 [Design specification](DESIGN.md) Â· [Sources and credits](SOURCES_AND_CREDITS.md)

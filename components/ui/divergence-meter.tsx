@@ -1,61 +1,79 @@
 "use client";
 
-import { useScramble } from "@/lib/use-scramble";
 import { sfx } from "@/lib/sfx";
-import type { ReactNode } from "react";
-import { NixieArtwork } from "./nixie-artwork";
+import { useScramble } from "@/lib/use-scramble";
+import localFont from "next/font/local";
+import "./divergence-meter.css";
+import type { CSSProperties } from "react";
 
-type DivergenceMeterProps = {
-  value: string;
-  from?: string | undefined;
-  duration?: number | undefined;
-  size?: "small" | "large";
-  sound?: boolean;
-} & (
-  | { interactive?: false }
-  | { interactive: true; onClick: () => void }
-);
+const medium = localFont({
+  src: "../../app/fonts/bonx/bonx-medium.woff2",
+  variable: "--bonx-medium",
+  adjustFontFallback: false,
+});
+const silhouette = localFont({
+  src: "../../app/fonts/bonx/bonx-silhouette.woff2",
+  variable: "--bonx-silhouette",
+  adjustFontFallback: false,
+});
+const frame = localFont({
+  src: "../../app/fonts/bonx/bonx-frame.woff2",
+  variable: "--bonx-frame",
+  adjustFontFallback: false,
+});
 
 function playDigitLock() {
   sfx.play("nixie");
 }
 
-export function DivergenceMeter(props: DivergenceMeterProps): ReactNode {
-  const { value, size = "small" } = props;
+export function DivergenceMeter({
+  value,
+  from,
+  live = false,
+  sound = false,
+  size = "small",
+  mode = "Worldline",
+}: {
+  value: string;
+  from?: string | undefined;
+  live?: boolean;
+  sound?: boolean;
+  size?: "small" | "large";
+  mode?: string;
+}) {
   const digits = useScramble(value, {
-    from: props.from,
-    duration: props.duration,
-    onDigitLock: props.sound ? playDigitLock : undefined,
+    from,
+    duration: live ? 0 : 400,
+    onDigitLock: sound ? playDigitLock : undefined,
   });
-  const label = "Worldline divergence " + value;
-  const className = "divergence-meter divergence-meter--" + size;
-
-  if (props.interactive) {
-    return (
-      <button
-        type="button"
-        data-scrambling={digits !== value}
-        data-reading={digits}
-        className={className + " cursor-target"}
-        onClick={props.onClick}
-        aria-label={label + ". Change worldline"}
-        title="Change worldline"
-      >
-        <span role="img" aria-label={label}>
-          <NixieArtwork digits={digits} />
-        </span>
-      </button>
-    );
-  }
+  const fonts = [medium.variable, silhouette.variable, frame.variable].join(
+    " "
+  );
   return (
     <span
-      className={className}
+      className={`divergence-meter divergence-meter--${size} scoop ${fonts}`}
+      style={{ "--tube-cells": digits.length } as CSSProperties}
       role="img"
-      aria-label={label}
-      data-scrambling={digits !== value}
+      aria-label={`${mode} ${value}`}
       data-reading={digits}
+      data-target={value}
+      data-live={live}
+      data-scrambling={digits !== value}
     >
-      <NixieArtwork digits={digits} />
+      {Array.from(digits, (character, index) => (
+        <span className="tube" aria-hidden="true" key={index}>
+          <span className="tube-mesh">0</span>
+          <span className="tube-ghost">0</span>
+          {character === "." ? (
+            <span className="tube-decimal" />
+          ) : (
+            <span className="tube-filament" key={character}>
+              <span className="tube-bloom">{character}</span>
+              <span className="tube-core">{character}</span>
+            </span>
+          )}
+        </span>
+      ))}
     </span>
   );
 }

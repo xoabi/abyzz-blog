@@ -2,7 +2,9 @@
 
 ## Current design decisions
 
-Phase 12 supersedes the earlier retheme. The three local HTML references govern static appearance at 1280 px. Stage A establishes a dark-only editorial shell, EB Garamond, DotGothic16, Doto, scooped corners, schematic wallpaper, and the home index. The serif display type and pixel fonts are author choices. Amber glow is confined to the meter because its cathodes depict light sources. Specifications below describe the previous design.
+Phase 12 supersedes the earlier retheme. The three local HTML references govern static appearance at 1280 px. Stage A establishes a dark-only editorial shell, EB Garamond, DotGothic16, Doto, scooped corners, schematic wallpaper, and the home index. The serif display type and pixel fonts are author choices. Amber glow is confined to the meter because its cathodes depict light sources. Stage B builds the evidence tag from BONX mesh, cathode, and filament layers with a drawn decimal dot. Home starts on Log and counts published notes and experiments. Entry worldlines use the full MDX file hash. Catalog worldlines hash the sorted entry digests and their route or field. Lab time reads India Standard Time. The launch epoch is configured in `lib/config.ts`.
+
+Specifications below describe the previous design.
 
 Status: v1 · Stack: Next.js 16 (App Router), React 19, Tailwind 4, TypeScript, MDX
 Theme: **Steins;Gate, worn lightly.** Minimal, sharp, quietly alive.

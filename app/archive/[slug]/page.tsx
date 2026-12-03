@@ -70,6 +70,7 @@ export default async function ArchiveEntryPage({ params }: ArchivePageProps) {
       list={{ href: "/archive", title: "Lab Notes" }}
       number={index >= 0 ? entries.length - index : 0}
       source={entry.source}
+      sha256={entry.sha256}
       frontmatter={entry.frontmatter}
     >
       <Content components={readingComponents} />

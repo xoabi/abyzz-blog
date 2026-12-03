@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import matter from "gray-matter";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -13,6 +14,7 @@ export type ArchiveFrontmatter = {
 
 export type ArchiveEntry = ArchiveFrontmatter & {
   slug: string;
+  sha256: string;
 };
 
 const archiveDirectory = path.join(process.cwd(), "content", "archive");
@@ -32,6 +34,7 @@ export async function getArchiveSlugs(): Promise<string[]> {
 export async function getArchiveEntryBySlug(slug: string): Promise<{
   frontmatter: ArchiveFrontmatter;
   source: string;
+  sha256: string;
 } | null> {
   if (!slug || slug === "." || slug === ".." || /[/\\\0]/.test(slug)) {
     return null;
@@ -48,6 +51,7 @@ export async function getArchiveEntryBySlug(slug: string): Promise<{
     return {
       frontmatter: data as ArchiveFrontmatter,
       source: content,
+      sha256: createHash("sha256").update(raw, "utf8").digest("hex"),
     };
   } catch {
     return null;
@@ -66,6 +70,7 @@ export async function getAllArchiveEntries(): Promise<ArchiveEntry[]> {
       return {
         slug,
         ...entry.frontmatter,
+        sha256: entry.sha256,
       };
     })
   );

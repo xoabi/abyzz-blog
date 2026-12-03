@@ -1,0 +1,134 @@
+.divergence-meter {
+  --tube-rack: #120a06;
+  --tube-glass: #2b1409;
+  --tube-haze: #3d1d0c;
+  --tube-ember: #d9822b;
+  --tube-light: #ffc070;
+  --tube-glow: #ff7a1a;
+  --tube-pin: #8a8078;
+  --tube-size: 44px;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.06em;
+  padding: 0.1em;
+  max-width: 100%;
+  background: var(--tube-rack);
+  font-size: var(--tube-size);
+  font-weight: 400;
+  line-height: 1;
+}
+.divergence-meter.scoop {
+  --corner: 7px;
+}
+.divergence-meter--large {
+  --tube-size: 72px;
+}
+.tag-paper .divergence-meter {
+  --tube-size: min(72px, 100cqw / (var(--tube-cells) * 0.58 + 0.14));
+}
+.tube {
+  display: block;
+  position: relative;
+  width: 0.52em;
+  height: 1em;
+  flex: 0 0 0.52em;
+  background: linear-gradient(
+    var(--tube-glass),
+    var(--tube-haze) 50%,
+    var(--tube-glass)
+  );
+}
+.tube > span {
+  position: absolute;
+  inset: 0;
+}
+.tube-mesh {
+  font-family: var(--bonx-frame), monospace;
+  color: var(--nixie);
+  opacity: 0.3;
+}
+.tube-ghost {
+  font-family: var(--bonx-silhouette), monospace;
+  color: var(--tube-ember);
+  opacity: 0.3;
+}
+.tube-filament {
+  font-family: var(--bonx-medium), monospace;
+  color: var(--tube-light);
+}
+.tube-bloom {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  text-shadow:
+    0 0 0.08em var(--tube-glow),
+    0 0 0.2em color-mix(in srgb, var(--tube-glow) 55%, transparent);
+}
+.tube-core {
+  position: relative;
+}
+.tube > .tube-decimal {
+  inset: auto auto 0.12em 0.12em;
+  width: 0.075em;
+  height: 0.075em;
+  border-radius: 50%;
+  background: var(--tube-light);
+  box-shadow: 0 0 0.1em var(--tube-glow);
+}
+.tube::after {
+  content: "";
+  position: absolute;
+  inset: auto 14% -0.04em;
+  height: 0.05em;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--tube-pin) 0 2px,
+    transparent 2px 5px
+  );
+}
+.record-meter {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  width: max-content;
+  max-width: 100%;
+  margin-block-start: 20px;
+}
+.tag-caption {
+  font:
+    15px/normal var(--font-machine),
+    monospace;
+  margin-top: 10px;
+}
+.meter-cycle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: pointer;
+  color: inherit;
+  background: transparent;
+}
+.meter-cycle:focus-visible {
+  outline-offset: -9px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .divergence-meter[data-live="false"] .tube-bloom {
+    animation: tube-ignite 170ms ease-out both;
+  }
+}
+@keyframes tube-ignite {
+  from {
+    opacity: 0.25;
+  }
+  28% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.7;
+  }
+}
+@media (max-width: 800px) {
+  .divergence-meter--large {
+    --tube-size: clamp(37px, 13vw, 72px);
+  }
+}

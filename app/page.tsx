@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { getAllArchiveEntries } from "@/lib/archive";
-import { DivergenceMeter } from "@/components/ui/divergence-meter";
+import { EvidenceMeter } from "@/components/ui/evidence-meter";
+import {
+  catalogWorldline,
+  getPublishedMeterRecords,
+  METER_RENDER_TIME,
+} from "@/lib/meter-catalog";
 
 function OutlineGear() {
   const teeth = 26;
@@ -43,7 +48,7 @@ function OutlineGear() {
   );
 }
 
-function Hero() {
+function Hero({ count, worldline }: { count: number; worldline: string }) {
   return (
     <section className="folio-hero">
       <div>
@@ -69,29 +74,30 @@ function Hero() {
         </Link>
       </div>
       <aside className="tag-hanger" aria-label="Evidence tag">
-        <div className="tag-paper scoop">
-          <h2 className="caps">Evidence tag</h2>
-          <DivergenceMeter value="1.048596" size="large" />
-          <p className="tag-caption">Mode: Worldline</p>
-          <p>
-            Case: abyzz
-            <br />
-            Examiner: Abijith Anna
-            <br />
-            Status: open
-          </p>
-        </div>
+        <EvidenceMeter
+          count={count}
+          worldline={worldline}
+          builtAt={METER_RENDER_TIME}
+          home
+        />
       </aside>
     </section>
   );
 }
 
 export default async function HomePage() {
-  const entries = await getAllArchiveEntries();
+  const [entries, published] = await Promise.all([
+    getAllArchiveEntries(),
+    getPublishedMeterRecords(),
+  ]);
+  const worldline = catalogWorldline(
+    "/",
+    published.map((entry) => entry.sha256)
+  );
   return (
     <main id="main-content" tabIndex={-1}>
       <OutlineGear />
-      <Hero />
+      <Hero count={published.length} worldline={worldline} />
       <section className="entry-index">
         <header className="caps">
           <h2>Index of entries</h2>

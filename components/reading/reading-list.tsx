@@ -1,3 +1,9 @@
+import { EvidenceMeter } from "@/components/ui/evidence-meter";
+import {
+  catalogWorldline,
+  getPublishedMeterRecords,
+  METER_RENDER_TIME,
+} from "@/lib/meter-catalog";
 import { getArchiveEntryBySlug } from "@/lib/archive";
 import { getOperationBySlug } from "@/lib/operations";
 import Link from "next/link";
@@ -37,6 +43,8 @@ export async function ReadingList({
     }))
   );
 
+  const count = (await getPublishedMeterRecords()).length;
+
   return (
     <main id="main-content" tabIndex={-1} className="page-shell">
       <header className={styles.listHeader}>
@@ -46,6 +54,14 @@ export async function ReadingList({
             {description}
           </p>
         )}
+        <EvidenceMeter
+          worldline={catalogWorldline(
+            path ?? title,
+            entries.map((entry) => entry.sha256)
+          )}
+          count={count}
+          builtAt={METER_RENDER_TIME}
+        />
       </header>
 
       <section className="mt-12 sm:mt-16" aria-labelledby="records">

@@ -70,6 +70,7 @@ export default async function OperationPage({ params }: OperationPageProps) {
       list={{ href: "/operations", title: "Experiments" }}
       number={index >= 0 ? operations.length - index : 0}
       source={operation.source}
+      sha256={operation.sha256}
       frontmatter={operation.frontmatter}
     >
       <Content components={readingComponents} />
