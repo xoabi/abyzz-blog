@@ -61,6 +61,9 @@ try {
 
   await cycle.click();
   await assertMode("Lab time ");
+  await page.waitForFunction(() => window.scrambles === 2);
+  await page.waitForSelector(`${selector}[data-live="true"]`);
+  await page.waitForFunction(() => window.audioStarts.length === 13);
   const time = await meter.getAttribute("data-target");
   assert.match(time, /^\d{2}\.\d{4}$/);
   await page.waitForFunction(
@@ -68,23 +71,32 @@ try {
     [selector, time]
   );
   assert.equal(await meter.getAttribute("data-scrambling"), "false");
-  assert.equal(await page.evaluate(() => window.audioStarts.length), 7);
+  assert.equal(await page.evaluate(() => window.audioStarts.length), 13);
   await page.setViewportSize({ width: 390, height: 980 });
-  assert.ok(await meter.evaluate((rack) => {
-    const last = rack.lastElementChild.getBoundingClientRect();
-    return last.right <= rack.getBoundingClientRect().right;
-  }), "the entire clock fits inside the mobile rack");
+  assert.ok(
+    await meter.evaluate((rack) => {
+      const last = rack.lastElementChild.getBoundingClientRect();
+      return last.right <= rack.getBoundingClientRect().right;
+    }),
+    "the entire clock fits inside the mobile rack"
+  );
+
+  await cycle.click();
+  await assertMode("Log ");
+  await page.waitForFunction(() => window.scrambles === 3);
+  await settled();
+  await page.waitForFunction(() => window.audioStarts.length === 20);
 
   await page
     .getByRole("navigation", { name: "Primary" })
     .getByRole("link", { name: /Lab Notes/ })
     .click();
   await page.waitForURL("**/archive");
-  await page.waitForFunction(() => window.scrambles === 2);
+  await page.waitForFunction(() => window.scrambles === 4);
   await settled();
   await page.waitForFunction(
     (duration) =>
-      window.audioStarts.filter((value) => value === duration).length >= 14,
+      window.audioStarts.filter((value) => value === duration).length >= 27,
     nixieDuration
   );
   await assertMode("Worldline ");
@@ -108,16 +120,26 @@ try {
     ]) {
       // The temporary build publishes both sample drafts. Hash those same bytes.
       const source = await readFile(`content/${folder}/${slug}.mdx`, "utf8");
-      const hash = createHash("sha256").update(source.replace("draft: true", "draft: false")).digest("hex");
+      const hash = createHash("sha256")
+        .update(source.replace("draft: true", "draft: false"))
+        .digest("hex");
       await reduced.goto(new URL(`/${folder}/${slug}`, origin).href);
-      assert.equal(await reduced.locator(selector).getAttribute("aria-label"), "Worldline " + worldlineFromHash(hash));
+      assert.equal(
+        await reduced.locator(selector).getAttribute("aria-label"),
+        "Worldline " + worldlineFromHash(hash)
+      );
     }
     await reduced.goto(new URL("/tags/windows", origin).href);
-    assert.match(await reduced.locator(selector).getAttribute("aria-label"), /^Worldline [01]\.\d{6}$/);
-    console.log("PASS published record count, both source-derived detail meters, and tag Worldline");
+    assert.match(
+      await reduced.locator(selector).getAttribute("aria-label"),
+      /^Worldline [01]\.\d{6}$/
+    );
+    console.log(
+      "PASS published record count, both source-derived detail meters, and tag Worldline"
+    );
   }
   console.log(
-    "PASS Log default, keyboard cycling, clock tick, route scramble, seven lock sounds per scramble, reduced motion and fixed 404"
+    "PASS Log default, keyboard cycling, clock tick, route scramble, one sound per locking digit, reduced motion and fixed 404"
   );
 } finally {
   await browser.close();

@@ -31,3 +31,23 @@ export function formatLabTime(now: number): string {
   const [hours, minutes, seconds] = labClock.format(now).split(":");
   return hours + "." + minutes + seconds;
 }
+
+export type MeterMode = "Log" | "Worldline" | "Lab time";
+const nextModes: Record<MeterMode, MeterMode> = {
+  Log: "Worldline",
+  Worldline: "Lab time",
+  "Lab time": "Log",
+};
+
+export function nextMeterMode(mode: MeterMode, sequence: number) {
+  const next = nextModes[mode];
+  return {
+    mode: next,
+    sequence: sequence + 1,
+    clockRolling: next === "Lab time",
+  };
+}
+
+export function liveLabTime() {
+  return formatLabTime(Date.now());
+}

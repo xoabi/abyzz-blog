@@ -30,6 +30,9 @@ export function DivergenceMeter({
   value,
   from,
   live = false,
+  sequence,
+  liveTarget,
+  onSettled,
   sound = false,
   size = "small",
   mode = "Worldline",
@@ -37,12 +40,18 @@ export function DivergenceMeter({
   value: string;
   from?: string | undefined;
   live?: boolean;
+  sequence?: number | undefined;
+  liveTarget?: (() => string) | undefined;
+  onSettled?: (() => void) | undefined;
   sound?: boolean;
   size?: "small" | "large";
   mode?: string;
 }) {
   const digits = useScramble(value, {
     from,
+    sequence,
+    liveTarget,
+    onSettled,
     duration: live ? 0 : 400,
     onDigitLock: sound ? playDigitLock : undefined,
   });

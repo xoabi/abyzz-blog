@@ -770,29 +770,6 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Leave site chrome live while the route is captured. */
-  :root {
-    view-transition-name: none;
-  }
-  .site-header {
-    view-transition-name: site-header;
-  }
-
-  ::view-transition {
-    pointer-events: none;
-  }
-  ::view-transition-group(site-header) {
-    z-index: 2;
-    animation: none;
-  }
-  ::view-transition-old(site-header) {
-    display: none;
-  }
-  ::view-transition-new(site-header) {
-    animation: none;
-    mix-blend-mode: normal;
-  }
-
   ::view-transition-group(.worldline-enter),
   ::view-transition-group(.worldline-exit) {
     animation: none;

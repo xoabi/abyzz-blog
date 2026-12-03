@@ -8,6 +8,8 @@
 html {
   background: var(--bg);
   overflow-x: clip;
+  scrollbar-gutter: stable;
+  scroll-behavior: auto;
 }
 body {
   position: relative;
@@ -18,10 +20,17 @@ body {
     var(--prose-weight) 20px/normal var(--font-garamond),
     serif;
 }
-body::before,
-body::after {
-  content: "";
+.folio-wallpaper {
   position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100lvh;
+  background: var(--bg);
+  pointer-events: none;
+  view-transition-name: schematic-wallpaper;
+}
+.folio-wallpaper span {
+  position: absolute;
   inset: 0;
   pointer-events: none;
   background: url("/schematic.webp") center/cover;
@@ -32,7 +41,7 @@ body::after {
   mix-blend-mode: screen;
   opacity: 0.05;
 }
-body::after {
+.folio-wallpaper .wallpaper-edge {
   opacity: 0.13;
   mask-image: linear-gradient(
     90deg,
@@ -47,9 +56,9 @@ body::after {
   z-index: 1;
   isolation: isolate;
   overflow: clip;
-  min-height: 100vh;
-  padding: 30px max(100px, (100% - 1360px) / 2) 24px
-    max(112px, (100% - 1360px) / 2);
+  min-height: 100svh;
+  padding: 30px calc(max(100px, (100vw - 1360px) / 2) - (100vw - 100%)) 24px
+    max(112px, (100vw - 1360px) / 2);
 }
 .folio-head,
 .folio-footer,
@@ -59,7 +68,9 @@ body::after {
   justify-content: space-between;
 }
 .folio-head {
-  position: relative;
+  position: sticky;
+  top: 30px;
+  z-index: 2;
   padding-bottom: 14px;
   border-bottom: 5px solid var(--ink);
   margin-bottom: 12px;
@@ -91,7 +102,7 @@ body::after {
     17px var(--font-machine),
     monospace;
 }
-body:has(.folio-hero) .folio-head nav a:first-child,
+.folio-head nav a[aria-current="page"],
 .index-number {
   color: var(--nixie);
 }
@@ -134,10 +145,8 @@ body:has(.folio-hero) .folio-head nav a:first-child,
   margin-left: -10px;
 }
 .folio-lead {
-  /* The mock's descender crosses the first line. Reclaim the extra
-     clearance from the space below the lead to keep the stub in place. */
-  margin: calc(var(--wordmark-size) * -0.07) 0
-    max(0px, 52px - var(--wordmark-size) * 0.21);
+  /* Keep the descender clearance independent of the gap below the lead. */
+  margin: calc(var(--wordmark-size) * -0.07) 0 0.962963em;
   font-size: 27px;
   font-weight: var(--prose-weight);
   line-height: 1.4;
@@ -315,26 +324,12 @@ body:has(.folio-hero) .folio-head nav a:first-child,
         animation: turn-gear linear both;
         animation-timeline: scroll();
       }
-      body::before,
-      body::after {
-        inset-block: -20px;
-        animation: paper-drift linear both;
-        animation-timeline: scroll();
-      }
     }
   }
 }
 @keyframes turn-gear {
   to {
     transform: rotate(40deg);
-  }
-}
-@keyframes paper-drift {
-  from {
-    transform: translateY(20px);
-  }
-  to {
-    transform: translateY(-20px);
   }
 }
 @media (min-width: 1280px) {
@@ -344,7 +339,7 @@ body:has(.folio-hero) .folio-head nav a:first-child,
   }
 }
 @media (max-width: 1050px) {
-  body::after {
+  .folio-wallpaper .wallpaper-edge {
     mask-image: linear-gradient(
       90deg,
       black,
@@ -369,6 +364,7 @@ body:has(.folio-hero) .folio-head nav a:first-child,
     padding: 18px 6vw;
   }
   .folio-head {
+    top: 18px;
     flex-wrap: wrap;
     gap: 8px;
   }
@@ -429,4 +425,114 @@ body:has(.folio-hero) .folio-head nav a:first-child,
 }
 .tag-paper .divergence-meter {
   display: flex;
+}
+
+html {
+  view-transition-name: none;
+}
+.folio-head {
+  view-transition-name: editorial-masthead;
+}
+.folio-footer {
+  view-transition-name: editorial-footer;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(schematic-wallpaper),
+::view-transition-group(editorial-masthead),
+::view-transition-group(editorial-footer),
+::view-transition-new(schematic-wallpaper),
+::view-transition-new(editorial-masthead),
+::view-transition-new(editorial-footer) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(schematic-wallpaper),
+::view-transition-old(editorial-masthead),
+::view-transition-old(editorial-footer) {
+  display: none;
+}
+::view-transition-group(schematic-wallpaper) {
+  z-index: -4;
+}
+::view-transition-group(editorial-masthead) {
+  z-index: 2;
+}
+
+.folio-nav {
+  position: relative;
+}
+.folio-nav a {
+  position: relative;
+}
+.folio-nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--nixie) 0 2px,
+    transparent 2px 5px
+  );
+  background-size: 5px 100%;
+}
+.folio-nav a:is(:hover, :focus-visible)::after {
+  opacity: 1;
+}
+.folio-nav a::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--nixie);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.folio-nav a:is(:hover, :focus-visible)::before {
+  transform: scaleX(1);
+}
+.nav-marker {
+  position: absolute;
+  inset: 4px auto auto 0;
+  width: 1px;
+  height: 3px;
+  pointer-events: none;
+  transform-origin: left top;
+  transform: translate(var(--nav-x, 0px), var(--nav-y, 0px))
+    scaleX(var(--nav-width, 0));
+}
+.nav-marker > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--nixie);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-marker {
+    transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .nav-marker > span {
+    animation: nav-draw 400ms both;
+  }
+  .folio-nav a::before {
+    transition: transform 160ms ease-out;
+  }
+  .folio-nav a[aria-current="page"] .index-number {
+    animation: numeral-select 280ms ease-in-out;
+  }
+}
+@keyframes nav-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes numeral-select {
+  50% {
+    font-variation-settings: "ROND" 100;
+  }
 }

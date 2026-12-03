@@ -4,7 +4,12 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { getArchiveEntryBySlug } from "../lib/archive.ts";
 import { LAUNCH_DATE } from "../lib/config.ts";
-import { formatLabTime, formatLog, worldlineFromHash } from "../lib/meter.ts";
+import {
+  formatLabTime,
+  formatLog,
+  worldlineFromHash,
+  nextMeterMode,
+} from "../lib/meter.ts";
 import { alignScrambleStart } from "../lib/scramble-display.ts";
 
 test("worldline uses the low bit of byte zero and the next six bytes modulo ten", () => {
@@ -47,4 +52,18 @@ test("Lab time uses IST and handles the midnight rollover", () => {
 
 test("a scramble from the lab clock retains exactly one decimal tube", () => {
   assert.equal(alignScrambleStart("1.234567", "23.5959"), "2.359590");
+});
+
+test("every mode change starts a new scramble, with a live destination only when entering Lab time", () => {
+  const worldline = nextMeterMode("Log", 0);
+  const clock = nextMeterMode(worldline.mode, worldline.sequence);
+  const log = nextMeterMode(clock.mode, clock.sequence);
+  assert.deepEqual(
+    [worldline, clock, log],
+    [
+      { mode: "Worldline", sequence: 1, clockRolling: false },
+      { mode: "Lab time", sequence: 2, clockRolling: true },
+      { mode: "Log", sequence: 3, clockRolling: false },
+    ]
+  );
 });

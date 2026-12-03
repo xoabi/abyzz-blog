@@ -1,11 +1,18 @@
 "use client";
 
 import { LAUNCH_DATE } from "@/lib/config";
-import { formatLabTime, formatLog } from "@/lib/meter";
+import {
+  formatLabTime,
+  formatLog,
+  liveLabTime,
+  nextMeterMode,
+  type MeterMode,
+} from "@/lib/meter";
 import { usePathname } from "next/navigation";
 import {
   createContext,
   useContext,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -24,13 +31,7 @@ export function MeterHistoryProvider({ children }: { children: ReactNode }) {
   );
 }
 
-type Mode = "Log" | "Worldline" | "Lab time";
-const nextModes: Record<Mode, Mode> = {
-  Log: "Worldline",
-  Worldline: "Lab time",
-  "Lab time": "Log",
-};
-const captions: Record<Mode, string> = {
+const captions: Record<MeterMode, string> = {
   Log: "Log, entries . days since launch",
   Worldline: "Worldline, derived from SHA-256",
   "Lab time": "Lab time, India Standard Time",
@@ -54,7 +55,13 @@ function EvidenceReading({
   builtAt,
   home = false,
 }: EvidenceProps) {
-  const [mode, setMode] = useState<Mode>(home ? "Log" : "Worldline");
+  const [{ mode, sequence, clockRolling }, setMode] = useState<
+    ReturnType<typeof nextMeterMode>
+  >({
+    mode: home ? "Log" : "Worldline",
+    sequence: 0,
+    clockRolling: false,
+  });
   const [now, setNow] = useState(builtAt);
   const [from, setFrom] = useState<string>();
   const previousReadingRef = useContext(MeterHistory);
@@ -83,7 +90,7 @@ function EvidenceReading({
   }, [previousReadingRef, value]);
 
   useEffect(() => {
-    if (mode === "Worldline") return;
+    if (mode === "Worldline" || clockRolling) return;
     let timer: number;
     const step = mode === "Lab time" ? 1000 : 60_000;
     function update() {
@@ -93,9 +100,15 @@ function EvidenceReading({
     }
     timer = window.setTimeout(update, 0);
     return () => window.clearTimeout(timer);
-  }, [mode]);
+  }, [mode, clockRolling]);
 
-  const nextMode = nextModes[mode];
+  const next = nextMeterMode(mode, sequence);
+  const settleClock = useCallback(() => {
+    setNow(Date.now());
+    setMode((current) =>
+      current.clockRolling ? { ...current, clockRolling: false } : current
+    );
+  }, []);
   return (
     <div className={home ? "tag-paper scoop" : "record-meter"}>
       {home && <h2 className="caps">Evidence tag</h2>}
@@ -105,7 +118,10 @@ function EvidenceReading({
         from={from}
         size={home ? "large" : "small"}
         sound
-        live={mode === "Lab time"}
+        live={mode === "Lab time" && !clockRolling}
+        sequence={sequence}
+        liveTarget={clockRolling ? liveLabTime : undefined}
+        onSettled={clockRolling ? settleClock : undefined}
       />
       <p className="tag-caption" aria-live="polite">
         Mode: {captions[mode]}
@@ -122,12 +138,12 @@ function EvidenceReading({
       <button
         className="meter-cycle"
         type="button"
-        aria-label={`Switch meter to ${nextMode}`}
+        aria-label={`Switch meter to ${next.mode}`}
         data-sfx="custom"
         onClick={() => {
           setFrom(undefined);
           setNow(Date.now());
-          setMode(nextMode);
+          setMode(next);
         }}
       />
     </div>

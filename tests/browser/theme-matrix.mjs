@@ -176,8 +176,10 @@ try {
           measure(title, "abyzz").bottom,
         wordmark: parseFloat(getComputedStyle(title).fontSize),
         leadWeight: getComputedStyle(lead).fontWeight,
-        center: getComputedStyle(document.body, "::before").opacity,
-        edge: getComputedStyle(document.body, "::after").opacity,
+        center: getComputedStyle(document.querySelector(".wallpaper-center"))
+          .opacity,
+        edge: getComputedStyle(document.querySelector(".wallpaper-edge"))
+          .opacity,
       };
     });
     console.log(width, geometry);

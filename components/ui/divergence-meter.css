@@ -132,3 +132,9 @@
     --tube-size: clamp(37px, 13vw, 72px);
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .divergence-meter[data-live="true"] .tube-bloom {
+    animation: tube-ignite 110ms ease-out;
+  }
+}

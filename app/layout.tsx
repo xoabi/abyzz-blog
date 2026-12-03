@@ -5,7 +5,8 @@ import { baseMetadata } from "@/lib/metadata";
 import { ReducedMotionProvider } from "@/lib/reduced-motion";
 import { SoundInteractions } from "@/components/layout/sound-effects";
 import { SkipToContent } from "@/components/layout/skip-to-content";
-import { sitePages } from "@/lib/site-pages";
+import { FolioNavigation } from "@/components/layout/folio-navigation";
+import { WorldlineContent } from "@/components/layout/worldline-motion";
 import "./globals.css";
 import "./editorial.css";
 
@@ -25,28 +26,13 @@ const display = localFont({
 });
 export const metadata = baseMetadata;
 export const viewport = { colorScheme: "dark", themeColor: "#0c0a09" };
-const navigation = [
-  sitePages.archive,
-  sitePages.operations,
-  sitePages.projects,
-  { href: "/about", label: "About" },
-  sitePages.contact,
-];
-
 function Masthead() {
   return (
     <header className="folio-head">
       <Link className="folio-brand caps" href="/">
         abyzz
       </Link>
-      <nav aria-label="Primary">
-        {navigation.map(({ href, label }, i) => (
-          <Link key={href} href={href}>
-            <span className="index-number">0{i + 1}</span>
-            {label}
-          </Link>
-        ))}
-      </nav>
+      <FolioNavigation />
       <span className="field-label">Alpha field</span>
     </header>
   );
@@ -66,9 +52,15 @@ export default function RootLayout({
         <ReducedMotionProvider>
           <SoundInteractions />
           <SkipToContent />
+          <div className="folio-wallpaper" aria-hidden="true">
+            <span className="wallpaper-center" />
+            <span className="wallpaper-edge" />
+          </div>
           <div className="folio">
             <Masthead />
-            <MeterHistoryProvider>{children}</MeterHistoryProvider>
+            <MeterHistoryProvider>
+              <WorldlineContent>{children}</WorldlineContent>
+            </MeterHistoryProvider>
             <footer className="folio-footer">
               <span className="caps">El Psy Kongroo</span>
               <span>
