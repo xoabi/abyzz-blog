@@ -5,10 +5,10 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const output = resolve(
-  "docs/reference/diffs",
-  process.env.PHASE12_STAGE || "stage-a-fixes"
-);
+const stage = process.env.PHASE12_STAGE || "stage-a-fixes";
+const settings = stage === "stage-c";
+const reference = settings ? "panel-and-player.html" : "home.html";
+const output = resolve("docs/reference/diffs", stage);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
@@ -33,15 +33,25 @@ try {
   const captures = [];
   let tagArea;
   for (const [name, url] of [
-    ["mock", pathToFileURL(resolve("docs/design-reference/home.html")).href],
+    ["mock", pathToFileURL(resolve("docs/design-reference", reference)).href],
     ["built", origin],
   ]) {
     await page.goto(url);
+    if (settings && name === "built") {
+      await page
+        .getByRole("button", { name: "Reading settings", exact: true })
+        .click();
+      await page.locator(".settings-panel[open]").waitFor();
+    }
     await page.evaluate(() => document.fonts.ready);
     if (name === "mock") {
-      const paper = await page.locator(".mt").locator("..").boundingBox();
+      const paper = await (
+        settings
+          ? page.locator('aside[aria-label="Reading settings"]')
+          : page.locator(".mt").locator("..")
+      ).boundingBox();
       const x = Math.floor(paper.x);
-      const y = Math.floor(paper.y - 64);
+      const y = Math.floor(paper.y - (settings ? 0 : 64));
       tagArea = {
         x,
         y,
@@ -124,7 +134,10 @@ try {
   );
   for (const name of ["pair", "diff", "tagPair"])
     await writeFile(
-      resolve(output, name + ".png"),
+      resolve(
+        output,
+        (settings && name === "tagPair" ? "panelPair" : name) + ".png"
+      ),
       Buffer.from(result[name].split(",")[1], "base64")
     );
   console.log(
@@ -135,79 +148,80 @@ try {
   );
   const tagPixels = tagArea.w * tagArea.h;
   console.log(
-    `Evidence tag: ${result.differentTag} / ${tagPixels} (${((100 * result.differentTag) / tagPixels).toFixed(3)}%, exact RGB)`
+    `${settings ? "Settings panel" : "Evidence tag"}: ${result.differentTag} / ${tagPixels} (${((100 * result.differentTag) / tagPixels).toFixed(3)}%, exact RGB)`
   );
-  for (const width of [320, 390, 768, 1280, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 980 });
-    await page.waitForFunction((width) => innerWidth === width, width);
-    await page.evaluate(
-      () =>
-        new Promise((done) =>
-          requestAnimationFrame(() => requestAnimationFrame(done))
-        )
-    );
-    const geometry = await page.evaluate(() => {
-      const title = document.querySelector(".folio-hero h1");
-      const lead = document.querySelector(".folio-lead");
-      const context = document.createElement("canvas").getContext("2d");
-      function measure(element, firstLine) {
-        const style = getComputedStyle(element);
-        context.font = [
-          style.fontWeight,
-          style.fontSize,
-          style.fontFamily,
-        ].join(" ");
-        const metrics = context.measureText(firstLine);
-        // Use a zero-height inline box to read the browser's baseline.
-        const marker = document.createElement("span");
-        marker.style.display = "inline-block";
-        if (element === lead) element.prepend(marker);
-        else element.append(marker);
-        const baseline = marker.getBoundingClientRect().top;
-        marker.remove();
-        return {
-          top: baseline - metrics.actualBoundingBoxAscent,
-          bottom: baseline + metrics.actualBoundingBoxDescent,
-        };
-      }
-      return {
-        clearance:
-          measure(lead, "Notes on cybersecurity").top -
-          measure(title, "abyzz").bottom,
-        wordmark: parseFloat(getComputedStyle(title).fontSize),
-        leadWeight: getComputedStyle(lead).fontWeight,
-        center: getComputedStyle(document.querySelector(".wallpaper-center"))
-          .opacity,
-        edge: getComputedStyle(document.querySelector(".wallpaper-edge"))
-          .opacity,
-      };
-    });
-    console.log(width, geometry);
-    assert.ok(
-      geometry.clearance >= 0,
-      "wordmark ink overlaps the lead at " + width
-    );
-    if (width === 1920) assert.equal(geometry.wordmark, 300);
-    assert.equal(geometry.leadWeight, "500");
-    assert.equal(geometry.center, "0.05");
-    assert.equal(geometry.edge, "0.13");
-    await page.screenshot({
-      path: resolve(output, "home-" + width + ".png"),
-      animations: "disabled",
-    });
-    assert.ok(
+  if (!settings)
+    for (const width of [320, 390, 768, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 980 });
+      await page.waitForFunction((width) => innerWidth === width, width);
       await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth
-      ),
-      "overflow at " + width
-    );
-    assert.equal(
-      await page
-        .locator("html")
-        .evaluate((el) => getComputedStyle(el).colorScheme),
-      "dark"
-    );
-  }
+        () =>
+          new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done))
+          )
+      );
+      const geometry = await page.evaluate(() => {
+        const title = document.querySelector(".folio-hero h1");
+        const lead = document.querySelector(".folio-lead");
+        const context = document.createElement("canvas").getContext("2d");
+        function measure(element, firstLine) {
+          const style = getComputedStyle(element);
+          context.font = [
+            style.fontWeight,
+            style.fontSize,
+            style.fontFamily,
+          ].join(" ");
+          const metrics = context.measureText(firstLine);
+          // Use a zero-height inline box to read the browser's baseline.
+          const marker = document.createElement("span");
+          marker.style.display = "inline-block";
+          if (element === lead) element.prepend(marker);
+          else element.append(marker);
+          const baseline = marker.getBoundingClientRect().top;
+          marker.remove();
+          return {
+            top: baseline - metrics.actualBoundingBoxAscent,
+            bottom: baseline + metrics.actualBoundingBoxDescent,
+          };
+        }
+        return {
+          clearance:
+            measure(lead, "Notes on cybersecurity").top -
+            measure(title, "abyzz").bottom,
+          wordmark: parseFloat(getComputedStyle(title).fontSize),
+          leadWeight: getComputedStyle(lead).fontWeight,
+          center: getComputedStyle(document.querySelector(".wallpaper-center"))
+            .opacity,
+          edge: getComputedStyle(document.querySelector(".wallpaper-edge"))
+            .opacity,
+        };
+      });
+      console.log(width, geometry);
+      assert.ok(
+        geometry.clearance >= 0,
+        "wordmark ink overlaps the lead at " + width
+      );
+      if (width === 1920) assert.equal(geometry.wordmark, 300);
+      assert.equal(geometry.leadWeight, "500");
+      assert.equal(geometry.center, "0.05");
+      assert.equal(geometry.edge, "0.13");
+      await page.screenshot({
+        path: resolve(output, "home-" + width + ".png"),
+        animations: "disabled",
+      });
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth
+        ),
+        "overflow at " + width
+      );
+      assert.equal(
+        await page
+          .locator("html")
+          .evaluate((el) => getComputedStyle(el).colorScheme),
+        "dark"
+      );
+    }
 } finally {
   await browser.close();
 }

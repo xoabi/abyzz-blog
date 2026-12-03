@@ -3,7 +3,10 @@
 A personal cybersecurity blog by Abijith Anna, with lab notes, investigation
 writeups, and interface concepts. Built with Next.js, React, Tailwind CSS, and MDX.
 
-The editorial shell uses a dark palette, a schematic background, and local fonts. The home index lists published Lab Notes. Reduced motion keeps the background and outline gear still.
+The editorial shell uses a dark palette, a schematic background, and local fonts.
+The home index lists published Lab Notes. The gear badge opens Reading Settings
+for type size, spacing, accent, motion, background art, and sound. Settings are
+saved in the browser and sync between tabs.
 
 ## Run locally
 
@@ -60,9 +63,11 @@ to the local Phase 12 HTML reference at 1280 × 980. It checks for overflow and
 wordmark clearance from 320 to 1920 pixels.
 Set `PHASE12_URL` to the local preview origin. The default is
 `http://localhost:3000`. Install Chromium with `npx playwright install chromium`
-or set `PHASE12_BROWSER=msedge` to use Edge. Set `PHASE12_STAGE=stage-b` to
-save screenshots and the exact RGB difference image under the excluded
-`docs/reference/diffs/stage-b/`. Run `node tests/browser/meter.mjs` against the
-same preview to check meter modes, transitions, and sound.
+or set `PHASE12_BROWSER=msedge` to use Edge. Set `PHASE12_STAGE=stage-c` to
+compare the open panel with the panel mock and save the images under the excluded
+`docs/reference/diffs/stage-c/`. Run `node tests/browser/navigation.mjs` to
+check route geometry, `node tests/browser/meter.mjs` for meter modes and sound,
+and `node tests/browser/reading-settings.mjs` for the maximum-spacing matrix and
+preference sync.
 
 [Design specification](DESIGN.md) Â· [Sources and credits](SOURCES_AND_CREDITS.md)

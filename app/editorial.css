@@ -99,7 +99,7 @@ body {
   gap: 8px;
   align-items: baseline;
   font:
-    17px var(--font-machine),
+    calc(17px * var(--text-scale)) var(--font-machine),
     monospace;
 }
 .folio-head nav a[aria-current="page"],
@@ -115,7 +115,7 @@ body {
 .folio-footer span:last-child,
 .entry-index header a {
   font:
-    15px var(--font-machine),
+    calc(15px * var(--text-scale)) var(--font-machine),
     monospace;
   color: var(--ink-dim);
 }
@@ -147,9 +147,10 @@ body {
 .folio-lead {
   /* Keep the descender clearance independent of the gap below the lead. */
   margin: calc(var(--wordmark-size) * -0.07) 0 0.962963em;
-  font-size: 27px;
+  font-size: calc(27px * var(--text-scale));
   font-weight: var(--prose-weight);
-  line-height: 1.4;
+  line-height: max(1.4, calc(var(--leading) - 0.15));
+  letter-spacing: var(--tracking);
   max-width: 27ch;
 }
 .scoop {
@@ -169,7 +170,7 @@ body {
   background: var(--nixie);
   color: var(--bg);
   font:
-    19px var(--font-machine),
+    calc(19px * var(--text-scale)) var(--font-machine),
     monospace;
 }
 .stub span:first-child {
@@ -222,13 +223,13 @@ body {
 }
 .tag-paper p {
   font:
-    17px/1.8 var(--font-machine),
+    calc(17px * var(--text-scale))/1.8 var(--font-machine),
     monospace;
   margin-top: 12px;
 }
 .tag-paper .tag-caption {
   color: var(--tag-caption-ink);
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale));
   line-height: normal;
   margin-top: 10px;
 }
@@ -269,7 +270,7 @@ body {
   padding: 16px 0 16px 70px;
 }
 .entry-index strong {
-  font-size: 32px;
+  font-size: calc(32px * var(--text-scale));
   font-weight: 700;
 }
 .pulley {

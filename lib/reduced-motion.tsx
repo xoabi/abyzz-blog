@@ -28,7 +28,13 @@ export function useReducedMotion(): boolean {
   return useContext(ReducedMotionContext);
 }
 
-export function ReducedMotionProvider({ children }: { children: ReactNode }) {
+export function ReducedMotionProvider({
+  children,
+  force = false,
+}: {
+  children: ReactNode;
+  force?: boolean;
+}) {
   const reducedMotion = useSyncExternalStore(
     subscribe,
     getSnapshot,
@@ -36,7 +42,7 @@ export function ReducedMotionProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <ReducedMotionContext.Provider value={reducedMotion}>
+    <ReducedMotionContext.Provider value={force || reducedMotion}>
       {children}
     </ReducedMotionContext.Provider>
   );

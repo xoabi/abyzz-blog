@@ -61,7 +61,7 @@
 }
 
 .article {
-  max-width: 680px;
+  max-width: min(100%, var(--measure));
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -75,8 +75,11 @@
 .prose {
   margin-top: 32px;
   color: var(--ink);
-  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  line-height: 1.65;
+  font-size: calc(21px * var(--text-scale));
+  line-height: var(--leading);
+  letter-spacing: var(--tracking);
+  font-weight: var(--prose-weight);
+  max-width: var(--measure);
 }
 
 .prose :is(h1, h2, h3, h4, h5, h6) {
@@ -95,7 +98,7 @@
 }
 
 .prose :is(p, ul, ol, blockquote, hr) {
-  margin-block: 1em;
+  margin-block: var(--paragraph-gap);
 }
 
 .prose a {

@@ -4,6 +4,10 @@
 
 Phase 12 supersedes the earlier retheme. The three local HTML references govern static appearance at 1280 px. Stage A establishes a dark-only editorial shell, EB Garamond, DotGothic16, Doto, scooped corners, schematic wallpaper, and the home index. The serif display type and pixel fonts are author choices. Amber glow is confined to the meter because its cathodes depict light sources. Stage B builds the evidence tag from BONX mesh, cathode, and filament layers with a drawn decimal dot. Home starts on Log and counts published notes and experiments. Entry worldlines use the full MDX file hash. Catalog worldlines hash the sorted entry digests and their route or field. Lab time reads India Standard Time. The launch epoch is configured in `lib/config.ts`.
 
+The native scrollbar keeps a stable gutter until the overlay ruler arrives. The centre and edge wallpaper layers share one fixed transition capture so they keep their normal screen blend during navigation. The masthead, footer, and settings UI have separate stationary captures.
+
+Stage C adds a non-modal reading panel with a live preview. The preferences sync between tabs and apply through CSS variables. The published reading measure defaults to 64ch, with 54ch and 76ch alternatives. Reduced motion from either the operating system or the panel disables decorative motion.
+
 Specifications below describe the previous design.
 
 Status: v1 · Stack: Next.js 16 (App Router), React 19, Tailwind 4, TypeScript, MDX

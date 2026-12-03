@@ -1,0 +1,267 @@
+:root {
+  --text-scale: 1;
+  --leading: 1.55;
+  --tracking: 0em;
+  --paragraph-gap: 1em;
+  --measure: 64ch;
+  --key-fill: #2a2119;
+}
+
+html[data-field="Beta"] {
+  --nixie: var(--beta);
+}
+html[data-background-art="off"] .folio-wallpaper span {
+  visibility: hidden;
+}
+
+html[data-reading-motion="reduce"] *,
+html[data-reading-motion="reduce"] *::before,
+html[data-reading-motion="reduce"] *::after,
+html[data-reading-motion="reduce"]::view-transition-group(*),
+html[data-reading-motion="reduce"]::view-transition-old(*),
+html[data-reading-motion="reduce"]::view-transition-new(*) {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+.lab-badge {
+  position: fixed;
+  inset: max(12px, calc(50% - 60px)) auto auto 16px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: var(--bg-raised);
+  cursor: pointer;
+  view-transition-name: lab-badge;
+}
+.lab-badge:focus-visible {
+  mask: none;
+}
+.badge-turn,
+.badge-gear {
+  transform-origin: center;
+  transform-box: view-box;
+}
+.badge-gear {
+  fill: var(--nixie);
+}
+.badge-gear circle {
+  fill: var(--bg-raised);
+}
+.badge-band {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.badge-swoosh {
+  fill: none;
+  stroke: var(--red-art);
+  stroke-width: 5;
+}
+.badge-arrow {
+  fill: var(--red-art);
+}
+
+.settings-panel {
+  position: fixed;
+  z-index: 4;
+  inset: 70px auto auto 96px;
+  width: min(372px, calc(100% - 110px));
+  max-width: none;
+  max-height: calc(100svh - 86px);
+  margin: 0;
+  padding: 20px 22px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--perforation) var(--bg-raised);
+  background: var(--bg-raised);
+  color: var(--ink);
+  font-family: var(--font-machine), monospace;
+  line-height: normal;
+  view-transition-name: reading-settings;
+}
+.settings-panel::backdrop {
+  background: transparent;
+}
+.settings-panel header,
+.settings-switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.settings-panel header {
+  gap: 8px;
+}
+.settings-panel h2 {
+  font:
+    700 calc(28px * var(--text-scale)) / 1.12 var(--font-garamond),
+    serif;
+}
+.settings-panel :focus-visible {
+  outline-offset: -3px;
+  mask: none;
+}
+.settings-label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: calc(15px * var(--text-scale));
+  color: var(--ink-dim);
+}
+.settings-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.settings-stepper {
+  align-items: center;
+  gap: 8px;
+}
+.settings-stepper output {
+  min-width: 84px;
+  text-align: center;
+  font-size: calc(26px * var(--text-scale));
+}
+.settings-key.scoop {
+  --corner: 7px;
+  padding: 4px 14px;
+  min-height: 44px;
+  max-width: 100%;
+  background: var(--key-fill);
+  color: var(--ink);
+  font-size: calc(16px * var(--text-scale));
+  cursor: pointer;
+}
+.settings-key:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.settings-close,
+.settings-stepper button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  min-width: 44px;
+  padding: 0;
+}
+.settings-stepper .settings-key {
+  flex-basis: 46px;
+  color: var(--nixie);
+  font-size: calc(20px * var(--text-scale));
+}
+.settings-key[aria-pressed="true"] {
+  background: var(--nixie);
+  color: var(--bg);
+}
+.settings-range input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--nixie);
+  cursor: pointer;
+}
+.settings-range {
+  padding-block-end: 5px;
+}
+.settings-switches {
+  margin-top: 10px;
+}
+.settings-switch-row {
+  gap: 10px;
+  min-height: 46px;
+  font-size: calc(17px * var(--text-scale));
+}
+.settings-switch {
+  position: relative;
+  flex: 0 0 60px;
+  height: 44px;
+  cursor: pointer;
+}
+.settings-switch::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0;
+  background: var(--key-fill);
+  mask:
+    radial-gradient(7px at 0 0, transparent 97%, black) top left,
+    radial-gradient(7px at 100% 0, transparent 97%, black) top right,
+    radial-gradient(7px at 0 100%, transparent 97%, black) bottom left,
+    radial-gradient(7px at 100% 100%, transparent 97%, black) bottom right;
+  mask-size: 51% 51%;
+  mask-repeat: no-repeat;
+}
+.settings-switch span.scoop {
+  --corner: 7px;
+  position: absolute;
+  inset: 10px auto auto 3px;
+  width: 24px;
+  height: 24px;
+  background: var(--ink-dim);
+}
+.settings-switch[aria-checked="true"]::before {
+  background: var(--nixie);
+}
+.settings-switch[aria-checked="true"] span {
+  transform: translateX(30px);
+  background: var(--bg);
+}
+.settings-preview {
+  margin-block: 8px var(--paragraph-gap);
+  max-inline-size: calc(var(--measure) / 2);
+  font:
+    var(--prose-weight) calc(21px * var(--text-scale)) / var(--leading)
+      var(--font-garamond),
+    serif;
+  letter-spacing: var(--tracking);
+}
+.settings-reset {
+  margin-top: 12px;
+}
+
+::view-transition-group(lab-badge),
+::view-transition-group(reading-settings),
+::view-transition-new(lab-badge),
+::view-transition-new(reading-settings) {
+  animation: none;
+}
+::view-transition-group(lab-badge) {
+  z-index: 3;
+}
+::view-transition-group(reading-settings) {
+  z-index: 4;
+}
+::view-transition-old(lab-badge),
+::view-transition-old(reading-settings) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .badge-turn,
+  .settings-switch span {
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .settings-panel[open] {
+    animation: settings-slide 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes settings-slide {
+  from {
+    transform: translateX(-32px);
+    opacity: 0;
+  }
+}
+@media (max-width: 800px) {
+  .lab-badge {
+    inset: auto auto max(12px, env(safe-area-inset-bottom)) 12px;
+    width: 56px;
+    height: 56px;
+  }
+  .settings-panel {
+    inset: 12px auto auto 12px;
+    width: min(372px, calc(100% - 24px));
+    max-height: calc(100svh - 94px);
+    padding-inline: clamp(14px, 5vw, 22px);
+  }
+}

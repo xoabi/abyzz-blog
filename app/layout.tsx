@@ -2,7 +2,11 @@ import { MeterHistoryProvider } from "@/components/ui/evidence-meter";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { baseMetadata } from "@/lib/metadata";
-import { ReducedMotionProvider } from "@/lib/reduced-motion";
+import {
+  AttractorFieldLabel,
+  ReadingPreferences,
+} from "@/components/layout/reading-preferences";
+import { ReadingSettingsPanel } from "@/components/layout/reading-settings-panel";
 import { SoundInteractions } from "@/components/layout/sound-effects";
 import { SkipToContent } from "@/components/layout/skip-to-content";
 import { FolioNavigation } from "@/components/layout/folio-navigation";
@@ -33,7 +37,7 @@ function Masthead() {
         abyzz
       </Link>
       <FolioNavigation />
-      <span className="field-label">Alpha field</span>
+      <AttractorFieldLabel />
     </header>
   );
 }
@@ -49,9 +53,10 @@ export default function RootLayout({
       className={[serif.variable, machine.variable, display.variable].join(" ")}
     >
       <body>
-        <ReducedMotionProvider>
+        <ReadingPreferences>
           <SoundInteractions />
           <SkipToContent />
+          <ReadingSettingsPanel />
           <div className="folio-wallpaper" aria-hidden="true">
             <span className="wallpaper-center" />
             <span className="wallpaper-edge" />
@@ -69,7 +74,7 @@ export default function RootLayout({
               </span>
             </footer>
           </div>
-        </ReducedMotionProvider>
+        </ReadingPreferences>
       </body>
     </html>
   );

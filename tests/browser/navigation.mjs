@@ -4,7 +4,10 @@ import { resolve } from "node:path";
 import { chromium } from "playwright";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const output = resolve("docs/reference/diffs/stage-ab-fixes");
+const output = resolve(
+  "docs/reference/diffs",
+  process.env.PHASE12_STAGE || "stage-ab-fixes"
+);
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
@@ -114,6 +117,27 @@ try {
       actual.frames.length,
       "stationary wallpaper frames"
     );
+  }
+  if (process.env.PHASE12_PUBLISHED_FIXTURE) {
+    for (const [path, label] of [
+      ["/archive/example-note", /Lab Notes/],
+      ["/operations/example-operation", /Experiments/],
+    ]) {
+      await page.goto(new URL(path, origin).href);
+      const link = nav.getByRole("link", { name: label });
+      await page.waitForFunction(() =>
+        document.querySelector(".folio-nav [aria-current='page']")
+      );
+      assert.equal(await link.getAttribute("aria-current"), "page");
+    }
+  }
+  await page.goto(new URL("/about", origin).href);
+  for (const [label, hash] of [["D-Mail", "#d-mail"], ["About", ""]]) {
+    const link = nav.getByRole("link", { name: new RegExp(label) });
+    await link.click();
+    await page.waitForURL((url) => url.pathname === "/about" && url.hash === hash);
+    await page.waitForFunction((label) => document.querySelector(".folio-nav [aria-current='page']")?.textContent.includes(label), label);
+    assert.equal(await link.getAttribute("aria-current"), "page");
   }
   await page.goto(new URL("/archive/unknown-record", origin).href);
   await page.waitForSelector("[data-not-found]");

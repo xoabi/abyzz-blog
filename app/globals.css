@@ -96,13 +96,13 @@
   --color-line: var(--line);
   --color-nixie: var(--nixie);
   --color-nixie-deep: var(--nixie-deep);
-  --text-micro: clamp(0.6875rem, calc(0.6875rem + 0.1vw), 0.75rem);
-  --text-caption: clamp(0.75rem, calc(0.75rem + 0.2vw), 0.875rem);
-  --text-body: clamp(1rem, calc(1rem + 0.2vw), 1.125rem);
-  --text-lead: clamp(1.125rem, calc(1.125rem + 0.6vw), 1.5rem);
-  --text-section: clamp(1.5rem, calc(1.5rem + 1.2vw), 2.25rem);
-  --text-title: clamp(2.25rem, calc(2.25rem + 2vw), 3.5rem);
-  --text-display: clamp(3.5rem, calc(3.5rem + 3.2vw), 5.5rem);
+  --text-micro: calc(var(--text-scale, 1) * clamp(0.6875rem, calc(0.6875rem + 0.1vw), 0.75rem));
+  --text-caption: calc(var(--text-scale, 1) * clamp(0.75rem, calc(0.75rem + 0.2vw), 0.875rem));
+  --text-body: calc(var(--text-scale, 1) * clamp(1rem, calc(1rem + 0.2vw), 1.125rem));
+  --text-lead: calc(var(--text-scale, 1) * clamp(1.125rem, calc(1.125rem + 0.6vw), 1.5rem));
+  --text-section: calc(var(--text-scale, 1) * clamp(1.5rem, calc(1.5rem + 1.2vw), 2.25rem));
+  --text-title: calc(var(--text-scale, 1) * clamp(2.25rem, calc(2.25rem + 2vw), 3.5rem));
+  --text-display: calc(var(--text-scale, 1) * clamp(3.5rem, calc(3.5rem + 3.2vw), 5.5rem));
 }
 ::selection {
   color: var(--bg);
