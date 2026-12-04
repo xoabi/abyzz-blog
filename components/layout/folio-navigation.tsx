@@ -52,8 +52,9 @@ export function FolioNavigation() {
     const bar = indicator.current;
     const link = container?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!container || !bar || !link) return;
+    let mounted = true;
     function place() {
-      if (!container || !bar || !link) return;
+      if (!mounted || !container || !bar || !link) return;
       const box = link.getBoundingClientRect();
       const parent = container.getBoundingClientRect();
       bar.style.setProperty("--nav-x", box.left - parent.left + "px");
@@ -64,7 +65,15 @@ export function FolioNavigation() {
     const observer = new ResizeObserver(place);
     observer.observe(container);
     observer.observe(link);
-    return () => observer.disconnect();
+    void document.fonts.ready.then(place);
+    document.fonts.addEventListener("loadingdone", place);
+    window.addEventListener("resize", place);
+    return () => {
+      mounted = false;
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", place);
+      window.removeEventListener("resize", place);
+    };
   }, [active]);
 
   return (

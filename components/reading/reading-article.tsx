@@ -9,7 +9,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AttractorFieldLinks } from "./attractor-field-links";
 import { CodeBlock } from "./code-block";
-import { logLabel, observationTime } from "./reading-format";
+import { observationTime } from "./reading-format";
+import { EntryContents } from "./entry-contents";
 import styles from "./reading.module.css";
 
 export const readingComponents: MDXComponents = {
@@ -35,6 +36,8 @@ type ReadingArticleProps = {
     difficulty?: string;
     tags?: string[];
     draft?: boolean;
+    annotations?: string[];
+    revision?: string;
   };
   children: ReactNode;
 };
@@ -48,33 +51,37 @@ export async function ReadingArticle({
   children,
 }: ReadingArticleProps) {
   const count = (await getPublishedMeterRecords()).length;
+  const record =
+    (list.href === "/archive" ? "LN-" : "EX-") +
+    String(number).padStart(3, "0");
+  const revision = frontmatter.revision || "A";
+  const annotations = Array.isArray(frontmatter.annotations)
+    ? frontmatter.annotations.filter(
+        (note) => typeof note === "string" && note.trim()
+      )
+    : [];
+
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
-      <article className={styles.article} data-post="">
-        <header id="overview" data-spine="Overview">
-          <Link
-            href={list.href}
-            prefetch={false}
-            className="text-link micro-label cursor-target inline-flex min-h-11 items-center"
-          >
-            ← {list.title}
-          </Link>
-          <h1 className="page-heading mt-3">{frontmatter.title}</h1>
-
-          <p className="text-body text-ink-dim mt-5 leading-relaxed">
-            {frontmatter.summary}
-          </p>
-
-          <div className={`${styles.recordMeta} ${styles.articleMeta}`}>
-            {number > 0 && <span>{logLabel(number)}</span>}
-            <time dateTime={frontmatter.date}>{frontmatter.date}</time>
-            <span>{observationTime(source)}</span>
-            {frontmatter.event && <span>{frontmatter.event}</span>}
-            <span>{frontmatter.category}</span>
-            {frontmatter.difficulty && <span>{frontmatter.difficulty}</span>}
-            {frontmatter.draft && <span>Draft</span>}
+    <main id="main-content" tabIndex={-1} className={styles.entryPage}>
+      <article data-post="">
+        <header id="overview" className={styles.entryHeader}>
+          <div>
+            <div className={styles.entryKicker}>
+              <Link href={list.href}>{list.title}</Link> / {record}
+            </div>
+            <h1>{frontmatter.title}</h1>
+            <div className={styles.entryMeta}>
+              <span>
+                Born <time dateTime={frontmatter.date}>{frontmatter.date}</time>
+              </span>
+              <span>Rev {revision}</span>
+              <span>{frontmatter.category}</span>
+              <span>{observationTime(source)}</span>
+              {frontmatter.event && <span>{frontmatter.event}</span>}
+              {frontmatter.difficulty && <span>{frontmatter.difficulty}</span>}
+              {frontmatter.draft && <span>Draft</span>}
+            </div>
           </div>
-          <AttractorFieldLinks tags={frontmatter.tags} />
           <EvidenceMeter
             worldline={worldlineFromHash(sha256)}
             count={count}
@@ -82,7 +89,53 @@ export async function ReadingArticle({
           />
         </header>
 
-        <div className={`prose-content ${styles.prose}`}>{children}</div>
+        <div className={styles.entryColumns}>
+          <EntryContents />
+          <div className={styles.entryColumn} data-entry-column>
+            <p className={styles.entryIntro}>{frontmatter.summary}</p>
+            <AttractorFieldLinks tags={frontmatter.tags} />
+            <div className={`prose-content ${styles.prose}`} data-entry-prose>
+              {children}
+            </div>
+          </div>
+          <aside
+            className={styles.entryMargin}
+            aria-label="Annotations and provenance"
+          >
+            {!!annotations.length && (
+              <ol className={styles.annotations} aria-label="Annotations">
+                {annotations.map((annotation, index) => (
+                  <li key={index}>
+                    <span className="index-number" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    {annotation}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <section
+              className={`${styles.provenance} scoop`}
+              aria-labelledby="provenance-heading"
+            >
+              <h2 className="caps" id="provenance-heading">
+                Provenance
+              </h2>
+              <dl>
+                <dt>ID</dt>
+                <dd>{record}</dd>
+                <dt>Born</dt>
+                <dd>{frontmatter.date}</dd>
+                <dt>Rev</dt>
+                <dd>{revision}</dd>
+                <dt>Status</dt>
+                <dd>{frontmatter.draft ? "Draft" : "Published"}</dd>
+                <dt>SHA-256</dt>
+                <dd>{sha256}</dd>
+              </dl>
+            </section>
+          </aside>
+        </div>
       </article>
     </main>
   );

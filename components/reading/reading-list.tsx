@@ -50,7 +50,7 @@ export async function ReadingList({
       <header className={styles.listHeader}>
         <h1 className="page-heading">{title}</h1>
         {description && (
-          <p className="text-body text-ink-dim mt-5 max-w-prose leading-relaxed">
+          <p className="text-body text-ink-dim mt-5 reading-measure leading-relaxed">
             {description}
           </p>
         )}
@@ -121,7 +121,7 @@ export async function ReadingList({
                         </span>
                       </Link>
                     </h3>
-                    <p className="text-body text-ink-dim mt-2 leading-relaxed">
+                    <p className="text-body text-ink-dim mt-2 leading-relaxed reading-measure">
                       {entry.summary}
                     </p>
 

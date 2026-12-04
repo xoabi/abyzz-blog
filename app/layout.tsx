@@ -62,7 +62,9 @@ export default function RootLayout({
             <span className="wallpaper-edge" />
           </div>
           <div className="folio">
-            <Masthead />
+            <div className="masthead-slot">
+              <Masthead />
+            </div>
             <MeterHistoryProvider>
               <WorldlineContent>{children}</WorldlineContent>
             </MeterHistoryProvider>

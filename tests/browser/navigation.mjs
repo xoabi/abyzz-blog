@@ -68,6 +68,7 @@ try {
     ["/", null],
   ];
   for (const [path, label] of sequence) {
+    const expanded = await page.evaluate(() => window.readRects());
     await page.evaluate(() => window.scrollTo(0, 9999));
     await page.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(resolve))
@@ -99,8 +100,8 @@ try {
     }));
     assert.deepEqual(
       actual.rects,
-      previous.rects,
-      path + " moved the shared shell"
+      expanded,
+      path + " moved the expanded shell"
     );
     assert.equal(actual.scroll, 0);
     for (const frame of actual.frames)
@@ -132,11 +133,22 @@ try {
     }
   }
   await page.goto(new URL("/about", origin).href);
-  for (const [label, hash] of [["D-Mail", "#d-mail"], ["About", ""]]) {
+  for (const [label, hash] of [
+    ["D-Mail", "#d-mail"],
+    ["About", ""],
+  ]) {
     const link = nav.getByRole("link", { name: new RegExp(label) });
     await link.click();
-    await page.waitForURL((url) => url.pathname === "/about" && url.hash === hash);
-    await page.waitForFunction((label) => document.querySelector(".folio-nav [aria-current='page']")?.textContent.includes(label), label);
+    await page.waitForURL(
+      (url) => url.pathname === "/about" && url.hash === hash
+    );
+    await page.waitForFunction(
+      (label) =>
+        document
+          .querySelector(".folio-nav [aria-current='page']")
+          ?.textContent.includes(label),
+      label
+    );
     assert.equal(await link.getAttribute("aria-current"), "page");
   }
   await page.goto(new URL("/archive/unknown-record", origin).href);

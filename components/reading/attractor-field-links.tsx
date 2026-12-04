@@ -13,7 +13,7 @@ export function AttractorFieldLinks({ tags }: { tags: unknown }) {
           <Link
             href={attractorFieldHref(slug)}
             prefetch={false}
-            className={`${styles.tag} text-link cursor-target`}
+            className={`${styles.tag} scoop`}
           >
             {name}
           </Link>

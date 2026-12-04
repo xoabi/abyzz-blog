@@ -3,7 +3,7 @@
   --leading: 1.55;
   --tracking: 0em;
   --paragraph-gap: 1em;
-  --measure: 64ch;
+  --measure: 66ch;
   --key-fill: #2a2119;
 }
 
@@ -45,33 +45,22 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
   transform-origin: center;
   transform-box: view-box;
 }
-.badge-gear {
-  fill: var(--nixie);
-}
-.badge-gear circle {
-  fill: var(--bg-raised);
-}
-.badge-band {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3;
-}
-.badge-swoosh {
-  fill: none;
-  stroke: var(--red-art);
-  stroke-width: 5;
-}
-.badge-arrow {
-  fill: var(--red-art);
+.lab-badge {
+  --badge-paper: #f3efe8;
+  --badge-amber: #ff9a2e;
+  --badge-red: #b3261e;
+  --badge-dark: #1a1511;
+  background: var(--badge-dark);
 }
 
 .settings-panel {
   position: fixed;
-  z-index: 4;
-  inset: 70px auto auto 96px;
-  width: min(372px, calc(100% - 110px));
+  z-index: 12;
+  inset: var(--settings-top, 108px) var(--settings-right, 24px) auto auto;
+  transform-origin: top right;
+  width: min(360px, calc(100% - 24px));
   max-width: none;
-  max-height: calc(100svh - 86px);
+  max-height: calc(100svh - 140px);
   margin: 0;
   padding: 20px 22px;
   overflow: auto;
@@ -245,10 +234,19 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
   .settings-panel[open] {
     animation: settings-slide 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
+  .settings-panel[data-closing="true"] {
+    animation: settings-close 200ms ease-in both;
+  }
+}
+@keyframes settings-close {
+  to {
+    transform: translateY(-14px) scale(0.98);
+    opacity: 0;
+  }
 }
 @keyframes settings-slide {
   from {
-    transform: translateX(-32px);
+    transform: translateY(-14px) scale(0.98);
     opacity: 0;
   }
 }
@@ -259,9 +257,10 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
     height: 56px;
   }
   .settings-panel {
-    inset: 12px auto auto 12px;
-    width: min(372px, calc(100% - 24px));
-    max-height: calc(100svh - 94px);
+    inset: var(--settings-top, 108px) 0 auto;
+    width: 100%;
+    max-height: max(0px, calc(100svh - var(--settings-top, 108px) - 80px));
+    transform-origin: top center;
     padding-inline: clamp(14px, 5vw, 22px);
   }
 }

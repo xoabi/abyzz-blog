@@ -13,7 +13,7 @@ import { sfx } from "@/lib/sfx";
 let cachedRaw: string | null | undefined;
 let cachedSettings = READING_DEFAULTS;
 const subscribers = new Set<() => void>();
-const measure = { Narrow: "54ch", Standard: "64ch", Wide: "76ch" };
+const measure = { Narrow: "54ch", Standard: "66ch", Wide: "80ch" };
 
 function readSettings() {
   try {
