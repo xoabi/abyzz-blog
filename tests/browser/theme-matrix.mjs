@@ -102,6 +102,7 @@ try {
       }
       let different = 0;
       let differentTag = 0;
+      let differentRuler = 0;
       for (let i = 0; i < built.length; i += 4) {
         const mismatch = [0, 1, 2].some(
           (c) => pixels.data[i + c] !== built[i + c]
@@ -110,6 +111,7 @@ try {
           different++;
           const x = (i / 4) % 1280;
           const y = Math.floor(i / 4 / 1280);
+          if (x >= 1232 && y >= 96 && y < 884) differentRuler++;
           if (
             x >= tag.x &&
             x < tag.x + tag.w &&
@@ -128,6 +130,7 @@ try {
         different,
         tagPair: tagPair.toDataURL(),
         differentTag,
+        differentRuler,
       };
     },
     { captures, tag: tagArea }
@@ -150,6 +153,12 @@ try {
   console.log(
     `${settings ? "Settings panel" : "Evidence tag"}: ${result.differentTag} / ${tagPixels} (${((100 * result.differentTag) / tagPixels).toFixed(3)}%, exact RGB)`
   );
+  if (stage === "stage-d") {
+    const rulerPixels = 48 * (884 - 96);
+    console.log(
+      `Ruler strip: ${result.differentRuler} / ${rulerPixels} (${((100 * result.differentRuler) / rulerPixels).toFixed(3)}%, exact RGB)`
+    );
+  }
   if (!settings)
     for (const width of [320, 390, 768, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 980 });

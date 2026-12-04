@@ -4,11 +4,13 @@
 
 Phase 12 supersedes the earlier retheme. The three local HTML references govern static appearance at 1280 px. Stage A establishes a dark-only editorial shell, EB Garamond, DotGothic16, Doto, scooped corners, schematic wallpaper, and the home index. The serif display type and pixel fonts are author choices. Amber glow is confined to the meter because its cathodes depict light sources. Stage B builds the evidence tag from BONX mesh, cathode, and filament layers with a drawn decimal dot. Home starts on Log and counts published notes and experiments. Entry worldlines use the full MDX file hash. Catalog worldlines hash the sorted entry digests and their route or field. Lab time reads India Standard Time. The launch epoch is configured in `lib/config.ts`.
 
-The native scrollbar keeps a stable gutter until the overlay ruler arrives. The centre and edge wallpaper layers share one fixed transition capture so they keep their normal screen blend during navigation. The masthead, footer, and settings UI have separate stationary captures.
+The centre and edge wallpaper layers share one fixed transition capture so they keep their normal screen blend during navigation. The masthead, footer, and settings UI have separate stationary captures.
 
-Stage C adds a non-modal reading panel anchored under the masthead badge. The preferences sync between tabs and apply through CSS variables. The reading measure defaults to 66ch, with 54ch and 80ch alternatives. Reduced motion from either the operating system or the panel disables decorative motion. The supplied lab badge retains its SVG paths and colour values, and its inner gear rotates independently. The active nav underline is drawn by the link itself.
+Stage C adds a non-modal reading panel anchored under the masthead badge. The preferences sync between tabs and apply through CSS variables. The reading measure defaults to 66ch, with 54ch and 80ch alternatives. Reduced motion from either the operating system or the panel disables decorative motion. The lab badge uses the supplied contours in off-white and orange with transparent cutouts, and its inner gear rotates independently. The active nav underline is drawn by the link itself.
 
 Desktop entries have a table of contents, a prose column, and a margin for provenance and author-supplied annotations. Below 1100 px, the table of contents collapses and notes return to the reading flow. Entries can include an optional `annotations` list of strings and a `revision` in MDX frontmatter.
+
+Stage D uses a fixed scroll ruler with a proportional thumb and section readout. The document keeps its native scrolling and has no reserved scrollbar gutter. The cursor trace uses one canvas and seven spring-chained lines. It fades over code, form controls, and D-Mail, and respects reading preferences, reduced motion, touch, and Save-Data.
 
 Specifications below describe the previous design.
 

@@ -11,8 +11,11 @@ import { SoundInteractions } from "@/components/layout/sound-effects";
 import { SkipToContent } from "@/components/layout/skip-to-content";
 import { FolioNavigation } from "@/components/layout/folio-navigation";
 import { WorldlineContent } from "@/components/layout/worldline-motion";
+import { ScrollRuler } from "@/components/layout/scroll-ruler";
+import { WorldlineTrace } from "@/components/layout/worldline-trace";
 import "./globals.css";
 import "./editorial.css";
+import "@/components/layout/scroll-effects.css";
 
 const serif = localFont({
   src: "./fonts/garamond.woff2",
@@ -64,6 +67,7 @@ export default function RootLayout({
             <span className="wallpaper-edge" />
           </div>
           <div className="folio">
+            <WorldlineTrace />
             <div className="masthead-slot">
               <Masthead />
             </div>
@@ -78,6 +82,7 @@ export default function RootLayout({
               </span>
             </footer>
           </div>
+          <ScrollRuler />
         </ReadingPreferences>
       </body>
     </html>

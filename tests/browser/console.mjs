@@ -18,39 +18,32 @@ try {
   for (const path of paths) {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     const messages = [];
-    let notFoundStatus;
+    const url = new URL(path, origin).href;
+    const missing = path === paths.at(-1);
     page.on("console", (message) => {
+      // The missing document must return an HTTP 404. Chromium reports
+      // that status as a network console error with the document URL.
+      if (
+        missing &&
+        message.location().url === url &&
+        message.text() ===
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      )
+        return;
       if (["warning", "error"].includes(message.type()))
         messages.push(message.text());
     });
     page.on("pageerror", (error) => messages.push(error.message));
-    if (path === paths.at(-1)) {
-      // Chromium logs expected HTTP errors on document requests. Verify the
-      // server's real 404, then give its HTML a 200 wrapper for console capture.
-      await page.route(new URL(path, origin).href, async (route) => {
-        const response = await route.fetch();
-        notFoundStatus = response.status();
-        await route.fulfill({ response, status: 200 });
-      });
-    }
-    const response = await page.goto(new URL(path, origin).href);
-    assert.equal(
-      notFoundStatus ?? response.status(),
-      path === paths.at(-1) ? 404 : 200,
-      path
-    );
+    const response = await page.goto(url);
+    assert.equal(response.status(), missing ? 404 : 200, path);
     const badge = page.getByRole("button", {
       name: "Reading settings",
       exact: true,
     });
-    if (notFoundStatus === undefined) {
-      await badge.click();
-      await page.getByRole("dialog", { name: "Reading settings" }).waitFor();
-      await page.keyboard.press("Escape");
-      await page.locator(".settings-panel").waitFor({ state: "detached" });
-    } else {
-      await page.getByRole("heading", { level: 1 }).waitFor();
-    }
+    await badge.click();
+    await page.getByRole("dialog", { name: "Reading settings" }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator(".settings-panel").waitFor({ state: "detached" });
     assert.deepEqual(messages, [], path);
     console.log("Clean console", path);
     await page.close();

@@ -46,7 +46,11 @@ export function CodeBlock({ children, ...props }: ComponentProps<"pre">) {
         ? "Copy failed"
         : "Copy code";
   return (
-    <div className={`${styles.codeBlock} scoop`} data-copy={result.status}>
+    <div
+      className={`${styles.codeBlock} scoop`}
+      data-copy={result.status}
+      data-no-trace
+    >
       <div className={styles.codeToolbar}>
         <span role="status" aria-live="polite" className="sr-only">
           {result.status !== "idle" && label}

@@ -24,7 +24,9 @@ export function WorldlineContent({ children }: { children: ReactNode }) {
       enter={reduced ? "none" : "worldline-enter"}
       exit={reduced ? "none" : "worldline-exit"}
     >
-      <div className="folio-content">{children}</div>
+      <div id="folio-scroll-content" className="folio-content">
+        {children}
+      </div>
     </ViewTransition>
   );
 }

@@ -7,6 +7,7 @@
 - GSAP animates the pointer brackets and shares a ticker with Lenis for smooth scrolling. Motion supports smaller interface animations. Lucide supplies interface icons. [GSAP](https://gsap.com/) · [Lenis](https://github.com/darkroomengineering/lenis) · [Motion](https://motion.dev/) · [Lucide](https://lucide.dev/)
 - The button and toast effects adapt Justin Finkelman's Sakuga VFX under the MIT license. The license and adaptation notes ship with the scripts. [Pinned Sakuga VFX source](https://github.com/finktheartist/sakuga-vfx/tree/58e1fae697fde98957d4bdad21e9ae8184bed7bf) · [Bundled license](public/sakuga-vfx/LICENSE) · [Adaptation notes](public/sakuga-vfx/README.md)
 - The sound generator adapts Frank Force's ZzFX under the MIT license. Presets in `lib/sfx.ts` synthesize the sounds in the browser. [ZzFX source](https://github.com/KilledByAPixel/ZzFX) · [Bundled license](lib/ZzFX-LICENSE.txt)
+- Cursify's canvas cursor inspired the worldline trace. The blog implements the drawing and motion directly. [Cursify canvas cursor](https://cursify.ui-layouts.com/components/canvas-cursor)
 
 ## Type, artwork, and inspiration
 

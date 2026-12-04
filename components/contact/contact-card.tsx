@@ -8,6 +8,7 @@ export function ContactCard(): ReactNode {
   return (
     <section
       id="d-mail"
+      data-no-trace
       data-spine="D-Mail"
       aria-labelledby="d-mail-heading"
       className="panel mt-14 p-5 sm:p-7"

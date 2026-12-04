@@ -10,9 +10,12 @@
 html {
   background: var(--bg);
   overflow-x: clip;
-  scrollbar-gutter: stable;
+  scrollbar-width: none;
   scroll-behavior: auto;
   scroll-padding-top: var(--masthead-clearance);
+}
+html::-webkit-scrollbar {
+  display: none;
 }
 body {
   position: relative;
@@ -60,7 +63,7 @@ body {
   isolation: isolate;
   overflow: clip;
   min-height: 100svh;
-  padding: 0 calc(max(100px, (100vw - 1360px) / 2) - (100vw - 100%)) 24px
+  padding: 0 max(100px, (100vw - 1360px) / 2) 24px
     max(112px, (100vw - 1360px) / 2);
 }
 .folio-head,
