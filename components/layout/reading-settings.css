@@ -26,19 +26,14 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
 }
 
 .lab-badge {
-  --badge-paper: #f3efe8;
-  --badge-amber: #ff9a2e;
-  --badge-red: #b3261e;
-  --badge-dark: #1a1511;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  background: var(--badge-dark);
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
-}
-.lab-badge:focus-visible {
-  mask: none;
 }
 .badge-gear {
   transform-origin: 0 0;

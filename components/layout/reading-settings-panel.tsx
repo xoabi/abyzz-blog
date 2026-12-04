@@ -196,7 +196,7 @@ export function ReadingSettingsPanel() {
     <>
       <button
         type="button"
-        className="lab-badge scoop"
+        className="lab-badge"
         ref={badge}
         aria-label="Reading settings"
         aria-controls="reading-settings"

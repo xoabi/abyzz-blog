@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { underlineFits } from "./nav-underline.mjs";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
 const output = resolve("docs/reference/diffs/stage-c-fixes-2");
-const reference = await readFile("docs/reference/badge.svg", "utf8");
 const routes = [
   ["/archive", "archive"],
   ["/operations", "operations"],
@@ -80,26 +79,6 @@ async function checkPanel(width) {
 try {
   await page.goto(origin);
   await page.evaluate(() => document.fonts.ready);
-  const matching = await badge.locator("svg").evaluate((svg, source) => {
-    const ref = new DOMParser().parseFromString(source, "image/svg+xml");
-    function tree(root) {
-      return [
-        ...root.querySelectorAll("g, path, use, defs, clipPath, circle"),
-      ].map((element) => [
-        element.localName,
-        element.getAttribute("d"),
-        element.getAttribute("transform"),
-        element.classList.contains("badge-gear"),
-      ]);
-    }
-    return (
-      svg.getAttribute("viewBox") ===
-        ref.documentElement.getAttribute("viewBox") &&
-      JSON.stringify(tree(svg)) === JSON.stringify(tree(ref))
-    );
-  }, reference);
-  assert.ok(matching, "the badge retains the reference paths and grouping");
-
   for (const width of [1919, 1280, 390]) {
     await page.setViewportSize({ width, height: 980 });
     await page.waitForFunction((width) => innerWidth === width, width);

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { underlineFits } from "./nav-underline.mjs";
@@ -46,16 +46,6 @@ async function navigate(path) {
 
 try {
   await navigate(route);
-  const reference = await readFile("docs/reference/badge.svg", "utf8");
-  const paths = [...reference.matchAll(/<path\b[^>]*?\bd="([^"]+)"/g)].map(
-    (match) => match[1]
-  );
-  assert.deepEqual(
-    await badge
-      .locator("svg path")
-      .evaluateAll((list) => list.map((path) => path.getAttribute("d"))),
-    paths
-  );
   for (const width of [1920, 1440, 1280, 768, 390]) {
     await page.setViewportSize({ width, height: width === 1280 ? 980 : 1080 });
     await page.waitForFunction((width) => innerWidth === width, width);

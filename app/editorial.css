@@ -1,4 +1,5 @@
 :root {
+  --accent: #ff9a2e;
   --red-art: #b3261e;
   --red-text: var(--beta);
   --perforation: #7a6f63;
@@ -602,5 +603,5 @@ html[data-reading-motion="reduce"] .masthead-slot {
 }
 
 :root {
-  --copy-orange: #ff9a2e;
+  --copy-orange: var(--accent);
 }
