@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import {
   useCallback,
@@ -69,7 +70,6 @@ export function ReadingSettingsPanel() {
   const dialog = useRef<HTMLDialogElement>(null);
   const closeKey = useRef<HTMLButtonElement>(null);
   const innerGear = useRef<SVGGElement>(null);
-  const spin = useRef<Animation>(null);
   const lastPath = useRef(pathname);
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
   const closeTimer = useRef<number>(undefined);
@@ -92,20 +92,23 @@ export function ReadingSettingsPanel() {
   useLayoutEffect(() => {
     if (!open) return;
     const panel = dialog.current;
-    const head = document.querySelector(".folio-head");
-    if (!panel || !head) return;
+    const anchor = badge.current;
+    const head = anchor?.closest(".folio-head");
+    if (!panel || !head || !anchor) return;
     function position() {
-      if (!panel || !head) return;
+      if (!panel || !head || !anchor) return;
       const rect = head.getBoundingClientRect();
-      panel.style.setProperty("--settings-top", rect.bottom + 12 + "px");
+      const button = anchor.getBoundingClientRect();
       panel.style.setProperty(
-        "--settings-right",
-        Math.max(0, innerWidth - rect.right) + "px"
+        "--settings-top",
+        Math.max(button.bottom + 8, rect.bottom + 10) + "px"
       );
+      panel.style.setProperty("--settings-anchor", button.right + "px");
     }
     position();
     const observer = new ResizeObserver(position);
     observer.observe(head);
+    observer.observe(anchor);
     window.addEventListener("resize", position);
     panel.show();
     closeKey.current?.focus({ preventScroll: true });
@@ -118,18 +121,16 @@ export function ReadingSettingsPanel() {
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
   const [turn, setTurn] = useState(0);
 
-  useEffect(() => {
-    if (!innerGear.current || reduced) return;
-    const animation = innerGear.current.animate(
-      [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
-      { duration: 24000, iterations: Infinity }
-    );
-    spin.current = animation;
-    return () => {
-      animation.cancel();
-      spin.current = null;
-    };
-  }, [reduced]);
+  function gearSpeed(faster: boolean) {
+    const animation = innerGear.current
+      ?.getAnimations()
+      .find(
+        (effect) =>
+          effect instanceof CSSAnimation &&
+          effect.animationName === "badge-idle"
+      );
+    animation?.updatePlaybackRate(faster ? 3 : 1);
+  }
 
   useEffect(() => {
     if (lastPath.current === pathname) return;
@@ -202,186 +203,192 @@ export function ReadingSettingsPanel() {
         aria-expanded={open}
         onClick={togglePanel}
         data-sfx="custom"
-        onPointerEnter={() => spin.current?.updatePlaybackRate(3)}
-        onPointerLeave={() => spin.current?.updatePlaybackRate(1)}
+        onPointerEnter={() => gearSpeed(true)}
+        onPointerLeave={() =>
+          gearSpeed(badge.current?.matches(":focus") ?? false)
+        }
+        onFocus={() => gearSpeed(true)}
+        onBlur={() => gearSpeed(badge.current?.matches(":hover") ?? false)}
       >
         <BadgeArtwork rotation={reduced ? 0 : turn} spinRef={innerGear} />
       </button>
-      {open && (
-        <dialog
-          id="reading-settings"
-          className="settings-panel scoop"
-          ref={dialog}
-          aria-labelledby="reading-settings-title"
-          data-closing={phase === "closing"}
-          inert={phase === "closing"}
-          onAnimationEnd={(event) => {
-            if (event.target === event.currentTarget && phase === "closing")
-              finishClose();
-          }}
-          onCancel={(event) => {
-            event.preventDefault();
-            dismiss();
-          }}
-        >
-          <header>
-            <h2 id="reading-settings-title">Reading settings</h2>
-            <button
-              type="button"
-              className="settings-key settings-close scoop"
-              aria-label="Close"
-              ref={closeKey}
-              onClick={dismiss}
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  d="m5 5 14 14M19 5 5 19"
-                  strokeWidth="2.4"
-                  stroke="currentColor"
-                />
-              </svg>
-            </button>
-          </header>
-          <div className="settings-label" id="settings-size">
-            Text size
-          </div>
-          <div
-            className="settings-options settings-stepper"
-            role="group"
-            aria-labelledby="settings-size"
+      {open &&
+        createPortal(
+          <dialog
+            id="reading-settings"
+            className="settings-panel scoop"
+            ref={dialog}
+            aria-labelledby="reading-settings-title"
+            data-closing={phase === "closing"}
+            inert={phase === "closing"}
+            onAnimationEnd={(event) => {
+              if (event.target === event.currentTarget && phase === "closing")
+                finishClose();
+            }}
+            onCancel={(event) => {
+              event.preventDefault();
+              dismiss();
+            }}
           >
-            <button
-              type="button"
-              className="settings-key scoop"
-              aria-label="Decrease text size"
-              disabled={settings.size <= 85}
-              onClick={() => change("size", settings.size - 5)}
-            >
-              A−
-            </button>
-            <output
-              className="index-number"
-              aria-label="Text size"
-              aria-live="polite"
-            >
-              {settings.size}%
-            </output>
-            <button
-              type="button"
-              className="settings-key scoop"
-              aria-label="Increase text size"
-              disabled={settings.size >= 140}
-              onClick={() => change("size", settings.size + 5)}
-            >
-              A+
-            </button>
-          </div>
-          <Range
-            id="line-spacing"
-            label="Line spacing"
-            value={settings.leading}
-            min={1.35}
-            max={1.9}
-            step={0.01}
-            change={(value) => change("leading", value)}
-          />
-          <Range
-            id="letter-spacing"
-            label="Letter spacing"
-            value={settings.tracking}
-            min={-0.01}
-            max={0.06}
-            step={0.001}
-            change={(value) => change("tracking", value)}
-          />
-          <div className="settings-label" id="settings-width">
-            Text width
-          </div>
-          <div
-            className="settings-options"
-            role="group"
-            aria-labelledby="settings-width"
-          >
-            {(["Narrow", "Standard", "Wide"] as const).map((width) => (
+            <header>
+              <h2 id="reading-settings-title">Reading settings</h2>
               <button
                 type="button"
-                key={width}
-                className="settings-key scoop"
-                aria-pressed={settings.width === width}
-                onClick={() => change("width", width)}
+                className="settings-key settings-close scoop"
+                aria-label="Close"
+                ref={closeKey}
+                onClick={dismiss}
               >
-                {width}
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m5 5 14 14M19 5 5 19"
+                    strokeWidth="2.4"
+                    stroke="currentColor"
+                  />
+                </svg>
               </button>
-            ))}
-          </div>
-          <div className="settings-label" id="settings-field">
-            Attractor field
-          </div>
-          <div
-            className="settings-options"
-            role="group"
-            aria-labelledby="settings-field"
-          >
-            <button
-              type="button"
-              className="settings-key scoop"
-              aria-pressed={settings.field === "Alpha"}
-              onClick={() => change("field", "Alpha")}
+            </header>
+            <div className="settings-label" id="settings-size">
+              Text size
+            </div>
+            <div
+              className="settings-options settings-stepper"
+              role="group"
+              aria-labelledby="settings-size"
             >
-              Alpha orange
-            </button>
-            <button
-              type="button"
-              className="settings-key scoop"
-              aria-pressed={settings.field === "Beta"}
-              onClick={() => change("field", "Beta")}
+              <button
+                type="button"
+                className="settings-key scoop"
+                aria-label="Decrease text size"
+                disabled={settings.size <= 85}
+                onClick={() => change("size", settings.size - 5)}
+              >
+                A−
+              </button>
+              <output
+                className="index-number"
+                aria-label="Text size"
+                aria-live="polite"
+              >
+                {settings.size}%
+              </output>
+              <button
+                type="button"
+                className="settings-key scoop"
+                aria-label="Increase text size"
+                disabled={settings.size >= 140}
+                onClick={() => change("size", settings.size + 5)}
+              >
+                A+
+              </button>
+            </div>
+            <Range
+              id="line-spacing"
+              label="Line spacing"
+              value={settings.leading}
+              min={1.35}
+              max={1.9}
+              step={0.01}
+              change={(value) => change("leading", value)}
+            />
+            <Range
+              id="letter-spacing"
+              label="Letter spacing"
+              value={settings.tracking}
+              min={-0.01}
+              max={0.06}
+              step={0.001}
+              change={(value) => change("tracking", value)}
+            />
+            <div className="settings-label" id="settings-width">
+              Text width
+            </div>
+            <div
+              className="settings-options"
+              role="group"
+              aria-labelledby="settings-width"
             >
-              Beta red
-            </button>
-          </div>
-          <div className="settings-switches">
-            {toggles.map(([key, label]) => (
-              <div className="settings-switch-row" key={key}>
-                <span id={`settings-${key}`}>{label}</span>
+              {(["Narrow", "Standard", "Wide"] as const).map((width) => (
                 <button
                   type="button"
-                  className="settings-switch"
-                  role="switch"
-                  aria-labelledby={`settings-${key}`}
-                  aria-checked={settings[key]}
-                  onClick={() => change(key, !settings[key])}
+                  key={width}
+                  className="settings-key scoop"
+                  aria-pressed={settings.width === width}
+                  onClick={() => change("width", width)}
                 >
-                  <span className="scoop" />
+                  {width}
                 </button>
-              </div>
-            ))}
-          </div>
-          <p className="settings-preview">
-            Preview: a timeline is only as good as its weakest timestamp.
-          </p>
-          <Range
-            id="paragraph-spacing"
-            label="Paragraph spacing"
-            value={settings.paragraphGap}
-            min={0.65}
-            max={2}
-            step={0.05}
-            change={(value) => change("paragraphGap", value)}
-          />
-          <button
-            type="button"
-            className="settings-key settings-reset scoop"
-            onClick={() => updateReadingSettings(READING_DEFAULTS)}
-          >
-            Reset
-          </button>
-        </dialog>
-      )}
+              ))}
+            </div>
+            <div className="settings-label" id="settings-field">
+              Attractor field
+            </div>
+            <div
+              className="settings-options"
+              role="group"
+              aria-labelledby="settings-field"
+            >
+              <button
+                type="button"
+                className="settings-key scoop"
+                aria-pressed={settings.field === "Alpha"}
+                onClick={() => change("field", "Alpha")}
+              >
+                Alpha orange
+              </button>
+              <button
+                type="button"
+                className="settings-key scoop"
+                aria-pressed={settings.field === "Beta"}
+                onClick={() => change("field", "Beta")}
+              >
+                Beta red
+              </button>
+            </div>
+            <div className="settings-switches">
+              {toggles.map(([key, label]) => (
+                <div className="settings-switch-row" key={key}>
+                  <span id={`settings-${key}`}>{label}</span>
+                  <button
+                    type="button"
+                    className="settings-switch"
+                    role="switch"
+                    aria-labelledby={`settings-${key}`}
+                    aria-checked={settings[key]}
+                    onClick={() => change(key, !settings[key])}
+                  >
+                    <span className="scoop" />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <p className="settings-preview">
+              Preview: a timeline is only as good as its weakest timestamp.
+            </p>
+            <Range
+              id="paragraph-spacing"
+              label="Paragraph spacing"
+              value={settings.paragraphGap}
+              min={0.65}
+              max={2}
+              step={0.05}
+              change={(value) => change("paragraphGap", value)}
+            />
+            <button
+              type="button"
+              className="settings-key settings-reset scoop"
+              onClick={() => updateReadingSettings(READING_DEFAULTS)}
+            >
+              Reset
+            </button>
+          </dialog>,
+          document.body
+        )}
     </>
   );
 }

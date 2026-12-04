@@ -37,7 +37,10 @@ function Masthead() {
         abyzz
       </Link>
       <FolioNavigation />
-      <AttractorFieldLabel />
+      <div className="masthead-field">
+        <AttractorFieldLabel />
+        <ReadingSettingsPanel />
+      </div>
     </header>
   );
 }
@@ -56,7 +59,6 @@ export default function RootLayout({
         <ReadingPreferences>
           <SoundInteractions />
           <SkipToContent />
-          <ReadingSettingsPanel />
           <div className="folio-wallpaper" aria-hidden="true">
             <span className="wallpaper-center" />
             <span className="wallpaper-edge" />

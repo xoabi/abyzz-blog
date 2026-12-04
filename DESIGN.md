@@ -6,7 +6,7 @@ Phase 12 supersedes the earlier retheme. The three local HTML references govern 
 
 The native scrollbar keeps a stable gutter until the overlay ruler arrives. The centre and edge wallpaper layers share one fixed transition capture so they keep their normal screen blend during navigation. The masthead, footer, and settings UI have separate stationary captures.
 
-Stage C adds a non-modal reading panel below the right side of the masthead. The preferences sync between tabs and apply through CSS variables. The reading measure defaults to 66ch, with 54ch and 80ch alternatives. Reduced motion from either the operating system or the panel disables decorative motion. The supplied lab badge retains its original SVG paths and colour values.
+Stage C adds a non-modal reading panel anchored under the masthead badge. The preferences sync between tabs and apply through CSS variables. The reading measure defaults to 66ch, with 54ch and 80ch alternatives. Reduced motion from either the operating system or the panel disables decorative motion. The supplied lab badge retains its SVG paths and colour values, and its inner gear rotates independently. The active nav underline is drawn by the link itself.
 
 Desktop entries have a table of contents, a prose column, and a margin for provenance and author-supplied annotations. Below 1100 px, the table of contents collapses and notes return to the reading flow. Entries can include an optional `annotations` list of strings and a `revision` in MDX frontmatter.
 

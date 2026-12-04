@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { sitePages } from "@/lib/site-pages";
 
 const links = [
@@ -44,40 +44,8 @@ export function FolioNavigation() {
             return pathname === "/about" && hash === "#d-mail";
           return pathname === href || pathname.startsWith(href + "/");
         })?.href;
-  const nav = useRef<HTMLElement>(null);
-  const indicator = useRef<HTMLSpanElement>(null);
-
-  useLayoutEffect(() => {
-    const container = nav.current;
-    const bar = indicator.current;
-    const link = container?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!container || !bar || !link) return;
-    let mounted = true;
-    function place() {
-      if (!mounted || !container || !bar || !link) return;
-      const box = link.getBoundingClientRect();
-      const parent = container.getBoundingClientRect();
-      bar.style.setProperty("--nav-x", box.left - parent.left + "px");
-      bar.style.setProperty("--nav-y", box.bottom - parent.top + "px");
-      bar.style.setProperty("--nav-width", String(box.width));
-    }
-    place();
-    const observer = new ResizeObserver(place);
-    observer.observe(container);
-    observer.observe(link);
-    void document.fonts.ready.then(place);
-    document.fonts.addEventListener("loadingdone", place);
-    window.addEventListener("resize", place);
-    return () => {
-      mounted = false;
-      observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", place);
-      window.removeEventListener("resize", place);
-    };
-  }, [active]);
-
   return (
-    <nav ref={nav} className="folio-nav" aria-label="Primary">
+    <nav className="folio-nav" aria-label="Primary">
       {links.map(({ href, label }, index) => (
         <Link
           href={href}
@@ -101,14 +69,6 @@ export function FolioNavigation() {
           {label}
         </Link>
       ))}
-      <span
-        ref={indicator}
-        className="nav-marker"
-        hidden={!active}
-        aria-hidden="true"
-      >
-        <span />
-      </span>
     </nav>
   );
 }

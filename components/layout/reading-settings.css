@@ -26,39 +26,34 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
 }
 
 .lab-badge {
-  position: fixed;
-  inset: max(12px, calc(50% - 60px)) auto auto 16px;
-  z-index: 3;
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  background: var(--bg-raised);
-  cursor: pointer;
-  view-transition-name: lab-badge;
-}
-.lab-badge:focus-visible {
-  mask: none;
-}
-.badge-turn,
-.badge-gear {
-  transform-origin: center;
-  transform-box: view-box;
-}
-.lab-badge {
   --badge-paper: #f3efe8;
   --badge-amber: #ff9a2e;
   --badge-red: #b3261e;
   --badge-dark: #1a1511;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   background: var(--badge-dark);
+  cursor: pointer;
+}
+.lab-badge:focus-visible {
+  mask: none;
+}
+.badge-gear {
+  transform-origin: 0 0;
+  transform-box: view-box;
+  transform: rotate(var(--badge-turn, 0deg));
 }
 
 .settings-panel {
+  --settings-width: min(360px, calc(100% - 24px));
   position: fixed;
   z-index: 12;
-  inset: var(--settings-top, 108px) var(--settings-right, 24px) auto auto;
+  inset: var(--settings-top, 108px) auto auto
+    max(0px, calc(var(--settings-anchor, 100%) - var(--settings-width)));
   transform-origin: top right;
-  width: min(360px, calc(100% - 24px));
+  width: var(--settings-width);
   max-width: none;
   max-height: calc(100svh - 140px);
   margin: 0;
@@ -209,33 +204,41 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
   margin-top: 12px;
 }
 
-::view-transition-group(lab-badge),
 ::view-transition-group(reading-settings),
-::view-transition-new(lab-badge),
 ::view-transition-new(reading-settings) {
   animation: none;
-}
-::view-transition-group(lab-badge) {
-  z-index: 3;
 }
 ::view-transition-group(reading-settings) {
   z-index: 4;
 }
-::view-transition-old(lab-badge),
 ::view-transition-old(reading-settings) {
   display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .badge-turn,
+  .badge-gear,
   .settings-switch span {
     transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .badge-gear {
+    animation: badge-idle 24s linear infinite;
   }
   .settings-panel[open] {
     animation: settings-slide 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   .settings-panel[data-closing="true"] {
     animation: settings-close 200ms ease-in both;
+  }
+}
+html[data-reading-motion="reduce"] .badge-gear {
+  animation: none;
+}
+@keyframes badge-idle {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
   }
 }
 @keyframes settings-close {
@@ -251,16 +254,11 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
   }
 }
 @media (max-width: 800px) {
-  .lab-badge {
-    inset: auto auto max(12px, env(safe-area-inset-bottom)) 12px;
-    width: 56px;
-    height: 56px;
-  }
   .settings-panel {
     inset: var(--settings-top, 108px) 0 auto;
     width: 100%;
     max-height: max(0px, calc(100svh - var(--settings-top, 108px) - 80px));
     transform-origin: top center;
-    padding-inline: clamp(14px, 5vw, 22px);
+    padding-inline: clamp(14px, 5vw, 22px) 28px;
   }
 }

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
+import { underlineFits } from "./nav-underline.mjs";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
 const output = resolve("docs/reference/diffs/stage-c-fixes");
@@ -319,20 +320,13 @@ try {
             ?.getAttribute("href") === path,
         path
       );
-      await page.waitForFunction((size) => {
-        const nav = document.querySelector(".folio-nav");
-        const a = nav
-          .querySelector("[aria-current=page]")
-          ?.getBoundingClientRect();
-        const b = nav.querySelector(".nav-marker").getBoundingClientRect();
-        return (
+      await page.waitForFunction(
+        (size) =>
           document.documentElement.style.getPropertyValue("--text-scale") ===
-            String(size / 100) &&
-          a &&
-          Math.abs(a.left - b.left) <= 1 &&
-          Math.abs(a.right - b.right) <= 1
-        );
-      }, size);
+          String(size / 100),
+        size
+      );
+      await page.waitForFunction(underlineFits, await active.elementHandle());
       await nav.screenshot({
         path: resolve(output, `nav-${name}-${size}.png`),
         animations: "disabled",
