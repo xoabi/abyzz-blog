@@ -1,11 +1,12 @@
 import type { NextConfig } from "next";
+import { assertNoDeploymentAudio } from "./scripts/local-audio.mjs";
+
+assertNoDeploymentAudio();
 
 const nextConfig: NextConfig = {
   agentRules: false,
   productionBrowserSourceMaps: false,
-  ...(process.env.NEXT_PUBLIC_PLAYER_DEMO === "1" && {
-    devIndicators: false as const,
-  }),
+  devIndicators: false,
 };
 
 export default nextConfig;

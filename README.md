@@ -58,11 +58,15 @@ when D-Mail opens the visitor's email app. An unset address opens a blank draft.
 
 ## Music player
 
-Add licensed MP3s to `public/audio/` and list them in `content/music.json`.
-Each record takes `title`, `artist`, `file` (for example `/audio/title.mp3`),
-`licence` (for example `CC0-1.0` or `CC-BY-4.0`), `source` (the original track's URL),
-and `attribution` (the credit required by the licence). Valid entries appear
-in the player and on About under Credits. An empty manifest hides the player.
+Run `npm run audio:sync` before starting the local server. The script copies
+the named MP3s from `docs/reference/` to `public/audio/local/` under ASCII
+filenames. The manifest stores only each track's title, artist, field, and slug.
+Missing destination files are skipped. The player is hidden when no tracks are
+available. These local recordings are excluded from Git and Vercel, and
+deploy builds fail if they find files in the local audio directory.
+
+Alpha and Beta are separate playlists. The player opens on Alpha after a
+reload and remembers each field's position independently.
 
 To preview it, put `NEXT_PUBLIC_PLAYER_DEMO=1` in the ignored `.env.local` or
 run `NEXT_PUBLIC_PLAYER_DEMO=1 npm run dev` in WSL. Dev mode generates three
@@ -85,6 +89,6 @@ preference sync.
 With music demo mode active, run `node tests/browser/stage-e.mjs` for playback,
 Media Session, persistence, and overlay checks. Run
 `node tests/browser/player-fidelity.mjs` for the collapsed and expanded mock
-comparisons under `docs/reference/diffs/stage-e/`.
+comparisons under `docs/reference/diffs/player-fields/`.
 
 [Design specification](DESIGN.md) Â· [Sources and credits](SOURCES_AND_CREDITS.md)

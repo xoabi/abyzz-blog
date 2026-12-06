@@ -6,33 +6,61 @@ import {
   useRef,
   useState,
   useCallback,
+  useMemo,
 } from "react";
-import type { PlayerTrack } from "@/lib/music";
+import type { MusicField, PlayerTrack } from "@/lib/music";
 
 export type PlayerSource = { track: PlayerTrack; url: string };
 
-type Selection = { index: number; position: number; volume: number };
-const initial = { index: 0, position: 0, volume: 0.65 };
+type TrackMemory = { slug?: string; position: number };
+type Memory = {
+  volume: number;
+  fields: Partial<Record<MusicField, TrackMemory>>;
+};
+type Selection = {
+  field: MusicField;
+  index: number;
+  position: number;
+  volume: number;
+};
+const initial: Selection = {
+  field: "Alpha",
+  index: 0,
+  position: 0,
+  volume: 0.65,
+};
 const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value));
 
-function readSelection(queue: PlayerSource[], key: string): Selection {
+function readMemory(key: string): Memory {
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (!saved) return initial;
-    const index = queue.findIndex(({ track }) => track.file === saved.file);
     return {
-      index: Math.max(0, index),
-      position:
-        index >= 0 && Number.isFinite(saved.position)
-          ? Math.max(0, saved.position)
-          : 0,
-      volume: Number.isFinite(saved.volume)
+      fields: saved?.fields ?? {},
+      volume: Number.isFinite(saved?.volume)
         ? clamp(saved.volume, 1)
         : initial.volume,
     };
   } catch {
-    return initial;
+    return { fields: {}, volume: initial.volume };
   }
+}
+
+function recall(
+  queue: PlayerSource[],
+  field: MusicField,
+  memory: Memory
+): Selection {
+  const last = memory.fields[field];
+  const index = queue.findIndex(({ track }) => track.slug === last?.slug);
+  return {
+    field,
+    index: Math.max(0, index),
+    position:
+      index >= 0 && last && Number.isFinite(last.position)
+        ? Math.max(0, last.position)
+        : 0,
+    volume: memory.volume,
+  };
 }
 
 export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
@@ -41,6 +69,7 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     audio.current = element;
   }, []);
   const current = useRef<Selection>(initial);
+  const memory = useRef<Memory>({ volume: initial.volume, fields: {} });
   const request = useRef(0);
   const awaitingMetadata = useRef(false);
   const [selection, setSelection] = useState(initial);
@@ -50,17 +79,28 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   const [activated, setActivated] = useState(false);
   const [error, setError] = useState("");
   const key = demo ? "abyzz:player:demo" : "abyzz:player";
+  const fields = useMemo(
+    () => ({
+      Alpha: queue.filter(({ track }) => track.field === "Alpha"),
+      Beta: queue.filter(({ track }) => track.field === "Beta"),
+    }),
+    [queue]
+  );
 
-  function save(next: Selection) {
-    try {
-      localStorage.setItem(
-        key,
-        JSON.stringify({ ...next, file: queue[next.index]?.track.file })
-      );
-    } catch {
-      // Playback remains available when storage is blocked.
-    }
-  }
+  const save = useCallback(
+    (next: Selection) => {
+      const slug = fields[next.field][next.index]?.track.slug;
+      memory.current.volume = next.volume;
+      if (slug)
+        memory.current.fields[next.field] = { slug, position: next.position };
+      try {
+        localStorage.setItem(key, JSON.stringify(memory.current));
+      } catch {
+        // Playback remains available when storage is blocked.
+      }
+    },
+    [fields, key]
+  );
 
   function update(next: Selection, persist = true) {
     current.current = next;
@@ -71,7 +111,8 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   useEffect(() => {
     const media = audio.current;
     const frame = requestAnimationFrame(() => {
-      const saved = readSelection(queue, key);
+      memory.current = readMemory(key);
+      const saved = recall(fields.Alpha, "Alpha", memory.current);
       current.current = saved;
       setSelection(saved);
       if (media) media.volume = saved.volume;
@@ -82,18 +123,7 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     }
     function storePosition() {
       if (!media?.readyState || awaitingMetadata.current) return;
-      try {
-        localStorage.setItem(
-          key,
-          JSON.stringify({
-            ...current.current,
-            position: media.currentTime,
-            file: queue[current.current.index]?.track.file,
-          })
-        );
-      } catch {
-        // Storage is optional.
-      }
+      save({ ...current.current, position: media.currentTime });
     }
     window.addEventListener("pagehide", storePosition);
     document.addEventListener("visibilitychange", flush);
@@ -102,11 +132,11 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
       window.removeEventListener("pagehide", storePosition);
       document.removeEventListener("visibilitychange", flush);
     };
-  }, [key, queue]);
+  }, [key, fields, save]);
 
   async function play() {
     const media = audio.current;
-    const source = queue[current.current.index];
+    const source = fields[current.current.field][current.current.index];
     if (!media || !source) return;
     const attempt = ++request.current;
     setActivated(true);
@@ -135,10 +165,9 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     audio.current?.pause();
   }
 
-  function step(direction: number) {
+  function loadSelection(next: Selection, start: boolean) {
     const media = audio.current;
-    if (!media || queue.length < 2) return;
-    const resume = !media.paused;
+    if (!media) return;
     pause();
     awaitingMetadata.current = true;
     if (media.hasAttribute("src")) {
@@ -148,10 +177,42 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     setPlaying(false);
     setDuration(0);
     setError("");
-    const index =
-      (current.current.index + direction + queue.length) % queue.length;
-    update({ ...current.current, index, position: 0 });
-    if (resume) void play();
+    update(next);
+    if (start) void play();
+  }
+
+  function selectTrack(index: number, explicitlyPlay = false) {
+    const media = audio.current;
+    if (!media || !fields[current.current.field][index]) return;
+    if (current.current.index === index) {
+      if (explicitlyPlay) void play();
+      return;
+    }
+    loadSelection(
+      { ...current.current, index, position: 0 },
+      explicitlyPlay || !media.paused
+    );
+  }
+
+  function step(direction: number) {
+    const { field, index } = current.current;
+    const length = fields[field].length;
+    if (length > 1) selectTrack((index + direction + length) % length);
+  }
+
+  function switchField(field: MusicField) {
+    const media = audio.current;
+    if (!media || current.current.field === field) return;
+    const resume = !media.paused;
+    const position =
+      media.readyState && !awaitingMetadata.current
+        ? media.currentTime
+        : current.current.position;
+    save({ ...current.current, position });
+    const next = resume
+      ? { ...current.current, field, index: 0, position: 0 }
+      : recall(fields[field], field, memory.current);
+    loadSelection(next, resume && fields[field].length > 0);
   }
 
   function seek(time: number) {
@@ -243,14 +304,17 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     };
   }, [activated]);
 
-  const track = queue[selection.index]!.track;
+  const fieldQueue = fields[selection.field];
+  const track = fieldQueue[selection.index]?.track;
   useEffect(() => {
     if (!activated || !("mediaSession" in navigator)) return;
     if (typeof MediaMetadata !== "undefined")
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: track.artist,
-      });
+      navigator.mediaSession.metadata = track
+        ? new MediaMetadata({
+            title: track.title,
+            artist: track.artist,
+          })
+        : null;
   }, [activated, track]);
 
   useEffect(() => {
@@ -261,6 +325,9 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   return {
     attachAudio,
     track,
+    fieldQueue,
+    switchField,
+    selectTrack,
     selection,
     duration,
     playing,

@@ -1,6 +1,5 @@
 import { ContactCard } from "@/components/contact/contact-card";
 import { createMetadata } from "@/lib/metadata";
-import { musicTracks } from "@/lib/music";
 import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -70,22 +69,6 @@ export default function AboutPage(): ReactNode {
             by Spamrakuen (CC0)
           </li>
         </ul>
-        {musicTracks.length > 0 && (
-          <>
-            <h3 className="text-body mt-6 font-semibold">Music</h3>
-            <ul className="text-body text-ink-dim mt-2 grid gap-1">
-              {musicTracks.map((track) => (
-                <li key={track.file}>
-                  <a className="text-link" href={track.source}>
-                    {track.title}
-                  </a>
-                  {" by "}
-                  {track.artist} · {track.licence} · {track.attribution}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
       </section>
     </main>
   );

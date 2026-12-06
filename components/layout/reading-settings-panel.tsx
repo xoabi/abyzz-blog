@@ -17,6 +17,7 @@ import {
   useReadingSettings,
 } from "./reading-preferences";
 import { BadgeArtwork } from "./badge-artwork";
+import { announceOverlay, overlayOpened } from "./overlay-events";
 import "./reading-settings.css";
 
 const toggles = [
@@ -73,12 +74,13 @@ export function ReadingSettingsPanel() {
   const lastPath = useRef(pathname);
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
   const closeTimer = useRef<number>(undefined);
+  const restoreBadge = useRef(true);
   const open = phase !== "closed";
   const finishClose = useCallback(() => {
     window.clearTimeout(closeTimer.current);
     closeTimer.current = undefined;
     setPhase("closed");
-    badge.current?.focus({ preventScroll: true });
+    if (restoreBadge.current) badge.current?.focus({ preventScroll: true });
   }, []);
   const dismiss = useCallback(() => {
     if (phase !== "open" || closeTimer.current !== undefined) return;
@@ -119,6 +121,15 @@ export function ReadingSettingsPanel() {
   }, [open]);
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  useEffect(() => {
+    function closeForPlayer(event: Event) {
+      if ((event as CustomEvent).detail !== "player") return;
+      restoreBadge.current = false;
+      dismiss();
+    }
+    document.addEventListener(overlayOpened, closeForPlayer);
+    return () => document.removeEventListener(overlayOpened, closeForPlayer);
+  }, [dismiss]);
   const [turn, setTurn] = useState(0);
 
   function gearSpeed(faster: boolean) {
@@ -189,7 +200,11 @@ export function ReadingSettingsPanel() {
     setTurn((value) => value + 90);
     sfx.play("press");
     if (phase === "open") dismiss();
-    else if (phase === "closed") setPhase("open");
+    else if (phase === "closed") {
+      announceOverlay("settings");
+      restoreBadge.current = true;
+      setPhase("open");
+    }
   }
 
   return (

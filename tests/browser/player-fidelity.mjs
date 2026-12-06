@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const output = resolve("docs/reference/diffs/stage-e");
+const output = resolve("docs/reference/diffs/player-fields");
 const font = (await readFile("app/fonts/garamond.woff2")).toString("base64");
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
@@ -28,7 +28,10 @@ try {
     })
   );
   await page.addInitScript((site) => {
-    if (location.origin === site) localStorage.removeItem("abyzz:player:demo");
+    if (location.origin === site) {
+      localStorage.removeItem("abyzz:player");
+      localStorage.removeItem("abyzz:player:demo");
+    }
   }, new URL(origin).origin);
   const fixtures = {};
   for (const [state, file, selector] of [
@@ -88,6 +91,21 @@ try {
         path: resolve(output, `player-${state}-${width}.png`),
         animations: "disabled",
       });
+      if (state === "expanded") {
+        await page.getByRole("button", { name: "Beta", exact: true }).click();
+        await page.getByRole("list", { name: "Beta track list" }).waitFor();
+        await page.screenshot({
+          path: resolve(output, `player-beta-${width}.png`),
+          animations: "disabled",
+        });
+        await page.getByRole("button", { name: "Alpha", exact: true }).click();
+        // Render the same saved position used in the Alpha screenshot.
+        await page.getByRole("button", { name: "Play", exact: true }).click();
+        await page.waitForFunction(
+          () => document.querySelector(".lab-player").dataset.playing === "true"
+        );
+        await page.getByRole("button", { name: "Pause", exact: true }).click();
+      }
       if (width !== 1280) continue;
       const bounds = await element.boundingBox();
       const data = (

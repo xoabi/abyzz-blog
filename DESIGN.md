@@ -12,7 +12,7 @@ Desktop entries have a table of contents, a prose column, and a margin for prove
 
 Stage D uses a fixed scroll ruler with a proportional thumb and section readout. The document keeps its native scrolling and has no reserved scrollbar gutter. The cursor trace uses one canvas and seven spring-chained lines. It fades over code, form controls, and D-Mail, and respects reading preferences, reduced motion, touch, and Save-Data.
 
-Stage E places the music player at the lower left. It remembers the chosen track, position, and volume. Audio begins on explicit play and is independent of interface sound. The player stays hidden with an empty music manifest. A local development flag enables synthetic tones generated in browser memory.
+Stage E places the music player at the lower left. Alpha and Beta are independent of the page accent and each remember a track and position. Audio begins on explicit play and is independent of interface sound. The player hides when no local files are available. The recordings are excluded from Git and deployment. A development flag enables synthetic tones generated in browser memory.
 
 Specifications below describe the previous design.
 
