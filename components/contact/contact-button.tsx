@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { StubLink } from "@/components/ui/stub-link";
 import type { ReactNode } from "react";
 
 export function ContactButton({
@@ -6,13 +6,5 @@ export function ContactButton({
 }: {
   email?: string | undefined;
 }): ReactNode {
-  return (
-    <a
-      className="button button-primary cursor-target gap-2"
-      href={`mailto:${email ?? ""}`}
-    >
-      Send D-Mail
-      <ArrowUpRight size={16} aria-hidden="true" />
-    </a>
-  );
+  return <StubLink href={`mailto:${email ?? ""}`}>Send D-Mail</StubLink>;
 }

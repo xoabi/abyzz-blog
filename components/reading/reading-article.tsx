@@ -6,12 +6,20 @@ import { EvidenceMeter } from "@/components/ui/evidence-meter";
 import { worldlineFromHash } from "@/lib/meter";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { AttractorFieldLinks } from "./attractor-field-links";
 import { CodeBlock } from "./code-block";
 import { observationTime } from "./reading-format";
 import { EntryContents } from "./entry-contents";
 import styles from "./reading.module.css";
+
+const initials = localFont({
+  src: "../../app/fonts/garamond-initials.woff2",
+  variable: "--font-initials",
+  adjustFontFallback: false,
+  preload: false,
+});
 
 export const readingComponents: MDXComponents = {
   pre: CodeBlock,
@@ -55,6 +63,7 @@ export async function ReadingArticle({
     (list.href === "/archive" ? "LN-" : "EX-") +
     String(number).padStart(3, "0");
   const revision = frontmatter.revision || "A";
+  const status = frontmatter.draft ? "Draft" : "Published";
   const annotations = Array.isArray(frontmatter.annotations)
     ? frontmatter.annotations.filter(
         (note) => typeof note === "string" && note.trim()
@@ -62,34 +71,42 @@ export async function ReadingArticle({
     : [];
 
   return (
-    <main id="main-content" tabIndex={-1} className={styles.entryPage}>
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className={`${styles.entryPage} ${initials.variable}`}
+    >
       <article data-post="">
         <header id="overview" className={styles.entryHeader}>
-          <div>
+          <div className={styles.entryHeadline}>
             <div className={styles.entryKicker}>
               <Link href={list.href}>{list.title}</Link> / {record}
             </div>
             <h1>{frontmatter.title}</h1>
-            <div className={styles.entryMeta}>
-              <span>
-                Born <time dateTime={frontmatter.date}>{frontmatter.date}</time>
-              </span>
-              <span>Rev {revision}</span>
-              <span>{frontmatter.category}</span>
-              <span>{observationTime(source)}</span>
-              {frontmatter.event && <span>{frontmatter.event}</span>}
-              {frontmatter.difficulty && <span>{frontmatter.difficulty}</span>}
-              {frontmatter.draft && <span>Draft</span>}
-            </div>
           </div>
           <EvidenceMeter
             worldline={worldlineFromHash(sha256)}
             count={count}
             builtAt={METER_RENDER_TIME}
+            record
           />
+          <div className={styles.entryMeta}>
+            <span>
+              Born <time dateTime={frontmatter.date}>{frontmatter.date}</time>
+            </span>
+            <span>Rev {revision}</span>
+            <span>Field {frontmatter.category}</span>
+            <span>{status}</span>
+            <span>{observationTime(source)}</span>
+            {frontmatter.event && <span>{frontmatter.event}</span>}
+            {frontmatter.difficulty && <span>{frontmatter.difficulty}</span>}
+          </div>
         </header>
 
-        <div className={styles.entryColumns}>
+        <div
+          className={styles.entryColumns}
+          data-annotated={annotations.length > 0}
+        >
           <EntryContents />
           <div className={styles.entryColumn} data-entry-column>
             <p className={styles.entryIntro}>{frontmatter.summary}</p>
@@ -98,11 +115,8 @@ export async function ReadingArticle({
               {children}
             </div>
           </div>
-          <aside
-            className={styles.entryMargin}
-            aria-label="Annotations and provenance"
-          >
-            {!!annotations.length && (
+          {annotations.length > 0 && (
+            <aside className={styles.entryMargin} aria-label="Annotations">
               <ol className={styles.annotations} aria-label="Annotations">
                 {annotations.map((annotation, index) => (
                   <li key={index}>
@@ -113,28 +127,30 @@ export async function ReadingArticle({
                   </li>
                 ))}
               </ol>
-            )}
-            <section
-              className={`${styles.provenance} scoop`}
-              aria-labelledby="provenance-heading"
-            >
-              <h2 className="caps" id="provenance-heading">
-                Provenance
-              </h2>
-              <dl>
-                <dt>ID</dt>
-                <dd>{record}</dd>
-                <dt>Born</dt>
-                <dd>{frontmatter.date}</dd>
-                <dt>Rev</dt>
-                <dd>{revision}</dd>
-                <dt>Status</dt>
-                <dd>{frontmatter.draft ? "Draft" : "Published"}</dd>
-                <dt>SHA-256</dt>
-                <dd>{sha256}</dd>
-              </dl>
-            </section>
-          </aside>
+            </aside>
+          )}
+          <section
+            className={`${styles.provenance} scoop`}
+            aria-labelledby="provenance-heading"
+          >
+            <h2 className="caps" id="provenance-heading">
+              Provenance
+            </h2>
+            <dl>
+              <dt>ID</dt>
+              <dd>{record}</dd>
+              <dt>Born</dt>
+              <dd>{frontmatter.date}</dd>
+              <dt>Rev</dt>
+              <dd>{revision}</dd>
+              <dt>Status</dt>
+              <dd>{status}</dd>
+              <dt>Field</dt>
+              <dd>{frontmatter.category}</dd>
+              <dt>SHA-256</dt>
+              <dd>{sha256}</dd>
+            </dl>
+          </section>
         </div>
       </article>
     </main>

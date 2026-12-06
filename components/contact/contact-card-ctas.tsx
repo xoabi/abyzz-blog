@@ -59,7 +59,7 @@ export function ContactCardCtas({
         </SakugaPress>
         {email && (
           <button
-            className="button cursor-target"
+            className="editorial-key scoop"
             type="button"
             data-sfx="feedback"
             onPointerEnter={prefetchToast}
@@ -69,15 +69,11 @@ export function ContactCardCtas({
             Copy email
           </button>
         )}
-        <a className="button cursor-target" href="https://github.com/xoabi">
+        <a className="editorial-key scoop" href="https://github.com/xoabi">
           GitHub
         </a>
       </div>
-      <p
-        ref={status}
-        role="status"
-        className="text-caption text-ink-dim mt-2 min-h-10 sm:min-h-5"
-      >
+      <p ref={status} role="status" className="ticket-status">
         {feedback}
       </p>
       <sakuga-toast ref={toast} effect-only="" hidden aria-hidden="true" />

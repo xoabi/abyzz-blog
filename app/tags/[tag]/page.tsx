@@ -69,7 +69,6 @@ export default async function TagPage({ params }: TagPageProps) {
     <ReadingList
       entries={field.entries}
       title={`Attractor field: ${field.name}`}
-      emptyMessage="No matching entries."
     />
   );
 }

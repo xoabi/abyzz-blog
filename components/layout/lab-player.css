@@ -69,6 +69,7 @@
 }
 .lab-player-panel {
   width: min(404px, calc(100vw - 60px));
+  container-type: inline-size;
   max-height: max(
     48px,
     min(
@@ -322,11 +323,19 @@
       calc(100svh - var(--settings-top, 140px) - 86px)
     );
   }
+  html:has(.lab-player[data-phase="closed"]) .settings-panel {
+    max-height: min(
+      calc(100svh - 140px),
+      calc(
+        100svh - var(--settings-top, 140px) - 86px -
+          max(0px, var(--player-lift, 0px))
+      )
+    );
+  }
 }
 @media (min-width: 1900px) {
   .lab-player-panel {
     width: min(404px, calc((100vw - 1360px) / 2 - 28px));
-    container-type: inline-size;
   }
 }
 @container (max-width: 270px) {

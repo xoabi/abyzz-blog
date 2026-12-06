@@ -1,5 +1,5 @@
 import { DivergenceMeter } from "@/components/ui/divergence-meter";
-import Link from "next/link";
+import { StubLink } from "@/components/ui/stub-link";
 
 export default function NotFound() {
   return (
@@ -7,19 +7,13 @@ export default function NotFound() {
       data-not-found
       id="main-content"
       tabIndex={-1}
-      className="page-shell lost-page"
+      className="editorial-page editorial-lost"
     >
       <DivergenceMeter value="0.000000" size="large" />
-      <h1 id="lost" data-spine="Page not found" className="page-heading">
-        This worldline doesn&apos;t exist.
-      </h1>
-      <Link
-        href="/"
-        prefetch={false}
-        className="button button-primary cursor-target"
-      >
-        Return to 1.048596
-      </Link>
+      <h1 className="editorial-title">This worldline doesn&apos;t exist.</h1>
+      <StubLink href="/" prefetch={false}>
+        Return home
+      </StubLink>
     </main>
   );
 }

@@ -21,7 +21,6 @@ export default async function OperationsPage(): Promise<ReactNode> {
       entries={numberReadingEntries(operations, sitePages.operations.href)}
       title={sitePages.operations.label}
       description="Challenge writeups, investigations, and technical breakdowns."
-      emptyMessage="No published writeups yet."
       path={sitePages.operations.href}
     />
   );

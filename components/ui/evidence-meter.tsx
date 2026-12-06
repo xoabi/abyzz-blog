@@ -42,6 +42,7 @@ type EvidenceProps = {
   count: number;
   builtAt: number;
   home?: boolean;
+  record?: boolean;
 };
 
 export function EvidenceMeter(props: EvidenceProps) {
@@ -54,6 +55,7 @@ function EvidenceReading({
   count,
   builtAt,
   home = false,
+  record = false,
 }: EvidenceProps) {
   const [{ mode, sequence, clockRolling }, setMode] = useState<
     ReturnType<typeof nextMeterMode>
@@ -124,7 +126,9 @@ function EvidenceReading({
         onSettled={clockRolling ? settleClock : undefined}
       />
       <p className="tag-caption" aria-live="polite">
-        Mode: {captions[mode]}
+        {record && mode === "Worldline"
+          ? "Worldline of this record"
+          : "Mode: " + captions[mode]}
       </p>
       {home && (
         <p>

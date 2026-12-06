@@ -177,6 +177,7 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
     const player = root.current;
     const footer = document.querySelector(".folio-footer");
     if (!player || !footer) return;
+    const page = document.documentElement;
     let frame = 0;
     function align() {
       frame = 0;
@@ -195,7 +196,7 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
           ? -lower
           : Math.max(0, floor - rect.top + 8)
         : 0;
-      player!.style.setProperty("--player-lift", lift + "px");
+      page.style.setProperty("--player-lift", lift + "px");
     }
     function queueAlignment() {
       if (!frame) frame = requestAnimationFrame(align);
@@ -210,6 +211,7 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      page.style.removeProperty("--player-lift");
       window.removeEventListener("scroll", queueAlignment);
       window.removeEventListener("resize", queueAlignment);
     };

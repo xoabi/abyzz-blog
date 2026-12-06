@@ -14,6 +14,8 @@ Stage D uses a fixed scroll ruler with a proportional thumb and section readout.
 
 Stage E places the music player at the lower left. Alpha and Beta are independent of the page accent and each remember a track and position. Audio begins on explicit play and is independent of interface sound. The player hides when no local files are available. The recordings are excluded from Git and deployment. A development flag enables synthetic tones generated in browser memory.
 
+Stage F uses the same belt index for Home, the catalogues, tag pages, and results on the profile. Entries retain navigation and annotations at the sides on desktop, with provenance at the end of the reading column. The foreground layer of EB Garamond Initials supplies drop capitals. About uses a dossier and a D-Mail ticket. Gadgets displays an empty index until there are real projects to publish.
+
 Specifications below describe the previous design.
 
 Status: v1 · Stack: Next.js 16 (App Router), React 19, Tailwind 4, TypeScript, MDX

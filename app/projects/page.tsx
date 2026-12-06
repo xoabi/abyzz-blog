@@ -1,4 +1,4 @@
-import { Projects } from "@/components/projects/projects";
+import { BeltIndex } from "@/components/reading/belt-index";
 import { createMetadata } from "@/lib/metadata";
 import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
@@ -12,16 +12,14 @@ export const metadata: Metadata = createMetadata({
 
 export default function ProjectsPage(): ReactNode {
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
-      <header id="gadgets" data-spine="Gadgets">
-        <h1 className="page-heading">{sitePages.projects.label}</h1>
-        <p className="text-body text-ink-dim mt-6">
+    <main id="main-content" tabIndex={-1} className="editorial-page">
+      <header>
+        <h1 className="editorial-title">{sitePages.projects.label}</h1>
+        <p className="editorial-lead reading-measure">
           Interface and product design concepts.
         </p>
       </header>
-      <div className="mt-10">
-        <Projects />
-      </div>
+      <BeltIndex items={[]} />
     </main>
   );
 }

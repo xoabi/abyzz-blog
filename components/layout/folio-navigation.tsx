@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { sitePages } from "@/lib/site-pages";
 
 const links = [
@@ -32,6 +32,7 @@ function readLocation() {
 }
 
 export function FolioNavigation() {
+  const nav = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const hash = useSyncExternalStore(subscribe, readLocation, () => "");
   const active =
@@ -44,8 +45,26 @@ export function FolioNavigation() {
             return pathname === "/about" && hash === "#d-mail";
           return pathname === href || pathname.startsWith(href + "/");
         })?.href;
+  useLayoutEffect(() => {
+    const masthead = nav.current?.closest<HTMLElement>(".folio-head");
+    if (!masthead) return;
+    const root = document.documentElement;
+    const measure = () => {
+      root.style.setProperty(
+        "--masthead-clearance",
+        Math.ceil(masthead.getBoundingClientRect().height + 9) + "px"
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(masthead);
+    measure();
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--masthead-clearance");
+    };
+  }, []);
   return (
-    <nav className="folio-nav" aria-label="Primary">
+    <nav ref={nav} className="folio-nav" aria-label="Primary">
       {links.map(({ href, label }, index) => (
         <Link
           href={href}

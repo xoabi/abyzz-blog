@@ -12,6 +12,7 @@
 ## Type, artwork, and inspiration
 
 - EB Garamond, DotGothic16, and Doto supply editorial text, controls, and index numbers. Their SIL Open Font Licenses ship beside the local font files. [EB Garamond](https://github.com/google/fonts/tree/main/ofl/ebgaramond) · [DotGothic16](https://github.com/google/fonts/tree/main/ofl/dotgothic16) · [Doto](https://github.com/google/fonts/tree/main/ofl/doto)
+- Drop capitals use the foreground glyphs from EB Garamond Initials F2, subset and packaged as WOFF2. [EB Garamond Initials](https://github.com/georgd/EB-Garamond-Initials) · [Bundled OFL](app/fonts/garamond-initials-LICENSE.txt)
 - Schematic wallpaper: source unknown, uploaded by the author; will be removed or replaced on request.
 - Divergence meter lettering: BO NX by Black Ore Design, copyright 5pb./Nitroplus. Unlicensed fan font used on a non-commercial personal site; will be removed on request. [Max's Divergence Meter credits](https://github.com/zyf722/Max-s-Divergence-Meter#credit)
 - The static grain uses Spamrakuen's dissolve noise texture, released under CC0. Gadget placeholders are drawn locally in CSS. [Dissolve Noise Texture](https://commons.wikimedia.org/wiki/File:256x256_Dissolve_Noise_Texture.png)

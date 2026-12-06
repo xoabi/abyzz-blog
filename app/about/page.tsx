@@ -1,8 +1,8 @@
 import { ContactCard } from "@/components/contact/contact-card";
+import { StubLink } from "@/components/ui/stub-link";
 import { createMetadata } from "@/lib/metadata";
 import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
@@ -13,17 +13,21 @@ export const metadata: Metadata = createMetadata({
 
 export default function AboutPage(): ReactNode {
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
-      <header id="member" data-spine="About">
-        <p className="micro-label">{sitePages.about.label}</p>
-        <h1 className="page-heading mt-3">Abijith Anna</h1>
-        <p className="text-body text-ink-dim mt-6 max-w-prose leading-relaxed">
+    <main id="main-content" tabIndex={-1} className="editorial-page">
+      <header id="member" data-spine="About" className="dossier-sheet scoop">
+        <p className="caps dossier-label">{sitePages.about.label}</p>
+        <h1 className="editorial-title">Abijith Anna</h1>
+        <dl className="dossier-fields">
+          <dt className="caps">Focus</dt>
+          <dd>Digital forensics, incident response, security tooling</dd>
+          <dt className="caps">Records</dt>
+          <dd>Lab notes, experiments, CTF writeups</dd>
+        </dl>
+        <p className="editorial-lead reading-measure">
           I work on digital forensics, incident response, and security tooling.
           This blog collects my technical notes, experiments, and CTF writeups.
         </p>
-        <Link href="/license" className="button cursor-target mt-6">
-          View profile <span aria-hidden="true">↗</span>
-        </Link>
+        <StubLink href="/license">View profile</StubLink>
       </header>
 
       <ContactCard />
@@ -32,19 +36,14 @@ export default function AboutPage(): ReactNode {
         id="credits"
         data-spine="Credits"
         aria-labelledby="credits-heading"
-        className="border-line mt-16 border-t pt-6"
+        className="editorial-credits"
       >
-        <h2
-          id="credits-heading"
-          className="text-section font-semibold tracking-tight"
-        >
-          Credits
-        </h2>
-        <ul className="text-body text-ink-dim mt-3 grid gap-1">
+        <h2 id="credits-heading">Credits</h2>
+        <ul className="reading-measure">
           <li>
             Portfolio template by{" "}
             <a
-              className="text-link inline-flex min-h-11 items-center"
+              className="folio-link"
               href="https://pro.reactbits.dev/docs/templates/portfolio-template"
             >
               React Bits Pro
@@ -53,7 +52,7 @@ export default function AboutPage(): ReactNode {
           <li>
             Target Cursor by{" "}
             <a
-              className="text-link inline-flex min-h-11 items-center"
+              className="folio-link"
               href="https://reactbits.dev/animations/target-cursor"
             >
               React Bits
@@ -61,7 +60,7 @@ export default function AboutPage(): ReactNode {
           </li>
           <li>
             <a
-              className="text-link inline-flex min-h-11 items-center"
+              className="folio-link"
               href="https://commons.wikimedia.org/wiki/File:256x256_Dissolve_Noise_Texture.png"
             >
               Grain texture

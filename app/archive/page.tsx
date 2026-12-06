@@ -21,7 +21,6 @@ export default async function ArchivePage(): Promise<ReactNode> {
       entries={numberReadingEntries(entries, sitePages.archive.href)}
       title={sitePages.archive.label}
       description="Technical notes, research, and references worth keeping."
-      emptyMessage="No published notes yet."
       path={sitePages.archive.href}
     />
   );

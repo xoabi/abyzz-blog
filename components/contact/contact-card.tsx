@@ -11,27 +11,16 @@ export function ContactCard(): ReactNode {
       data-no-trace
       data-spine="D-Mail"
       aria-labelledby="d-mail-heading"
-      className="panel mt-14 p-5 sm:p-7"
+      className="d-mail-ticket scoop"
     >
-      <h2
-        id="d-mail-heading"
-        className="text-section font-semibold tracking-tight"
-      >
-        D-Mail
-      </h2>
-      <p className="text-body text-ink-dim mt-3 max-w-prose leading-relaxed">
+      <h2 id="d-mail-heading">D-Mail</h2>
+      <p className="editorial-lead reading-measure">
         {email
           ? "Open a draft in your email app."
           : "The email action opens a blank draft. You can find me on GitHub."}
       </p>
-      {email && (
-        <p className="text-caption text-ink-dim mt-3 font-mono break-all">
-          {email}
-        </p>
-      )}
-      <div className="mt-5">
-        <ContactCardCtas email={email} />
-      </div>
+      {email && <p className="ticket-address">{email}</p>}
+      <ContactCardCtas email={email} />
     </section>
   );
 }

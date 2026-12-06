@@ -58,7 +58,10 @@ try {
         .querySelector("[data-entry-column]")
         .getBoundingClientRect();
       const margin = document
-        .querySelector("[aria-label='Annotations and provenance']")
+        .querySelector("aside[aria-label='Annotations']")
+        ?.getBoundingClientRect();
+      const provenance = document
+        .querySelector("[aria-labelledby='provenance-heading']")
         .getBoundingClientRect();
       const toc = document
         .querySelector("[aria-label='On this page']")
@@ -71,13 +74,18 @@ try {
         .getBoundingClientRect();
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
-        three: toc.right <= prose.left && prose.right <= margin.left,
-        inline: margin.top >= prose.bottom,
+        three:
+          toc.right <= prose.left && (!margin || prose.right <= margin.left),
+        inline: !margin || margin.top >= prose.bottom,
+        provenance:
+          Math.abs(provenance.left - prose.left) < 1 &&
+          provenance.top >= prose.bottom,
         meterRight: meter.left >= title.right,
       };
     });
     assert.equal(info.overflow, false, width);
     assert.equal(width >= 1100 ? info.three : info.inline, true, width);
+    assert.equal(info.provenance, true, width);
     assert.ok(
       info.meterRight,
       "the meter stays to the right of the title at " + width

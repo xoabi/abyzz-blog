@@ -1,37 +1,3 @@
-.listHeader > h1 {
-  font-size: min(var(--text-display), 14.5vw);
-}
-
-.list {
-  border-block: 1px solid var(--line);
-}
-
-.entry {
-  position: relative;
-  display: grid;
-  min-width: 0;
-  gap: 8px;
-  padding-block: 20px;
-  overflow-wrap: anywhere;
-}
-
-.entry + .entry {
-  border-top: 1px solid var(--line);
-}
-
-.entry::after {
-  position: absolute;
-  top: 6px;
-  right: 0;
-  width: 5px;
-  height: 5px;
-  border-top: 1px solid var(--ink-faint);
-  border-right: 1px solid var(--ink-faint);
-  content: "";
-  pointer-events: none;
-}
-
-.recordMeta,
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -40,7 +6,7 @@
   margin-top: 16px;
   color: var(--ink-dim);
   font-family: var(--font-machine), monospace;
-  font-size: 0.75rem;
+  font-size: calc(16px * var(--text-scale));
   line-height: 1.5;
 }
 
@@ -113,13 +79,14 @@
 }
 
 .prose blockquote {
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 3px dotted var(--perforation);
   padding-inline-start: 16px;
   color: var(--ink-dim);
 }
 
 .prose hr {
-  border-color: var(--line);
+  border: 0;
+  border-top: 3px dotted var(--perforation);
 }
 
 .prose img {
@@ -137,9 +104,7 @@
 }
 
 .prose :not(pre) > code {
-  border-radius: var(--radius-control, 2px);
-  background: var(--bg-raised);
-  padding: 2px 4px;
+  color: var(--ink-dim);
 }
 
 .codeBlock,
@@ -168,10 +133,10 @@
 }
 
 .codeBlock pre {
-  padding: 16px;
+  padding: 10px 22px 18px;
   font-family: var(--font-machine), monospace;
-  font-size: 0.875rem;
-  line-height: 1.65;
+  font-size: calc(17px * var(--text-scale));
+  line-height: 1.7;
 }
 
 .codeBlock pre code {
@@ -225,55 +190,56 @@
 }
 
 .table :is(th, td) {
-  border: 1px solid var(--line);
   padding: 8px 12px;
 }
 
 .table th {
-  background: var(--bg-raised);
   text-align: start;
 }
-
-@media (min-width: 640px) {
-  .entry {
-    grid-template-columns: 96px minmax(0, 1fr);
-    gap: 16px;
-    padding-block: 24px;
-  }
-
-  .entry > p {
-    padding-top: 14px;
-  }
+.table tr + tr,
+.table tbody {
+  border-top: 2px dotted var(--perforation);
 }
 
 .entryPage {
   width: 100%;
   max-inline-size: 1360px;
   margin-inline: auto;
-  padding-block: 30px 24px;
+  padding-block: 20px 24px;
   overflow-wrap: anywhere;
 }
 .entryHeader {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
+  grid-template-areas: "title meter" "details meter";
   align-items: end;
-  gap: 18px 30px;
+  column-gap: 30px;
+}
+.entryHeadline {
+  grid-area: title;
 }
 .entryHeader h1 {
   margin: 10px 0 12px;
   font:
-    800 clamp(50px, 8.75vw, 112px)/0.9 var(--font-garamond),
+    800 calc(clamp(50px, 8.75vw, 112px) * var(--text-scale))/0.9
+      var(--font-garamond),
     serif;
   letter-spacing: -0.03em;
 }
 .entryHeader :global(.record-meter) {
+  grid-area: meter;
   margin: 0 0 6px;
 }
 .entryHeader :global(.divergence-meter) {
   --tube-size: 48px;
 }
+.entryHeader :global(.tag-caption) {
+  margin-top: 8px;
+  color: var(--ink-dim);
+}
 .entryKicker,
 .entryMeta {
+  grid-area: details;
   font:
     calc(16px * var(--text-scale))/1.5 var(--font-machine),
     monospace;
@@ -295,9 +261,9 @@
       168px,
       1.2fr
     );
-  grid-template-areas: "contents article margin";
+  grid-template-areas: "contents article margin" "contents record margin";
   align-items: start;
-  gap: clamp(18px, 2.3vw, 40px);
+  gap: 26px clamp(18px, 2.3vw, 40px);
   margin-block-start: 36px;
   font-family: var(--font-garamond), serif;
   font-size: calc(21px * var(--text-scale));
@@ -315,10 +281,11 @@
 }
 .prose > p:first-of-type::first-letter {
   float: left;
-  margin: 0.06em 0.13em 0 0;
+  margin: 0.071em 0.107em 0 0;
   color: var(--nixie);
-  font-size: 3.35em;
-  line-height: 0.82;
+  font-family: var(--font-initials), var(--font-garamond), serif;
+  font-size: 5.333em;
+  line-height: 0.78;
   font-weight: 800;
 }
 .contents {
@@ -362,6 +329,12 @@
 .annotations {
   margin-block-end: 20px;
 }
+.annotations::after {
+  display: block;
+  width: 60px;
+  border-top: 2px dotted var(--red-art);
+  content: "";
+}
 .annotations li {
   display: flex;
   gap: 10px;
@@ -369,20 +342,29 @@
 }
 .annotations li span {
   color: var(--red-text);
+  font-size: calc(20px * var(--text-scale));
 }
 .provenance {
-  padding: 18px;
+  grid-area: record;
+  min-width: 0;
+  padding: 22px 26px;
   background: var(--bg-raised);
 }
 .provenance h2 {
   font-family: var(--font-garamond), serif;
   font-size: 22px;
 }
+.provenance dl {
+  display: grid;
+  grid-template-columns: minmax(78px, 110px) minmax(0, 1fr);
+  font:
+    calc(16px * var(--text-scale))/1.9 var(--font-machine),
+    monospace;
+}
 .provenance dt {
   color: var(--ink-dim);
 }
 .provenance dd {
-  margin-block-end: 8px;
   overflow-wrap: anywhere;
 }
 
@@ -485,7 +467,10 @@
 @media (max-width: 1099px) {
   .entryColumns {
     grid-template-columns: minmax(0, var(--measure));
-    grid-template-areas: "contents" "article" "margin";
+    grid-template-areas: "contents" "article" "record";
+  }
+  .entryColumns[data-annotated="true"] {
+    grid-template-areas: "contents" "article" "margin" "record";
   }
   .contents {
     position: static;
@@ -508,10 +493,11 @@
 @media (max-width: 640px) {
   .entryHeader {
     grid-template-columns: minmax(0, 1fr) max(100px, 34%);
+    grid-template-areas: "title meter" "details details";
     column-gap: 12px;
   }
   .entryHeader h1 {
-    font-size: clamp(34px, 10vw, 54px);
+    font-size: calc(clamp(34px, 10vw, 54px) * var(--text-scale));
   }
   .entryHeader :global(.record-meter) {
     width: 100%;
@@ -522,5 +508,14 @@
   }
   .entryHeader :global(.tag-caption) {
     font-size: calc(12px * var(--text-scale));
+  }
+  .provenance {
+    padding-inline: 18px;
+  }
+  .provenance dl {
+    grid-template-columns: minmax(66px, 30%) minmax(0, 1fr);
+  }
+  .prose > p:first-of-type::first-letter {
+    font-size: 3.6em;
   }
 }

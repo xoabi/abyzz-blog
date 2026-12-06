@@ -12,6 +12,16 @@ const paths = [
   "/operations/example-operation",
   "/about",
   "/projects",
+  "/license",
+  ...(process.env.PHASE12_PUBLISHED_FIXTURE
+    ? [
+        "/archive/example-note",
+        ...["windows", "dfir", "artifacts", "forensics", "testing"].map(
+          (tag) => "/tags/" + tag
+        ),
+      ]
+    : []),
+  "/about#d-mail",
   "/missing-console-check",
 ];
 try {

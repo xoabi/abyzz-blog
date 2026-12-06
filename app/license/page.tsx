@@ -1,4 +1,5 @@
 import { createMetadata } from "@/lib/metadata";
+import { BeltIndex } from "@/components/reading/belt-index";
 import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -39,11 +40,11 @@ const results = [
 
 export default function LicensePage(): ReactNode {
   return (
-    <main id="main-content" tabIndex={-1} className="page-shell">
+    <main id="main-content" tabIndex={-1} className="editorial-page">
       <header id="profile" data-spine="Profile">
-        <p className="micro-label">{sitePages.profile.label}</p>
-        <h1 className="page-heading mt-3">Abijith Anna</h1>
-        <p className="text-body text-ink-dim mt-6">
+        <p className="caps dossier-label">{sitePages.profile.label}</p>
+        <h1 className="editorial-title">Abijith Anna</h1>
+        <p className="editorial-lead reading-measure">
           Cybersecurity · DFIR · CTF
         </p>
       </header>
@@ -52,12 +53,16 @@ export default function LicensePage(): ReactNode {
         <section
           id="current-work"
           data-spine="Current work"
-          className="panel min-w-0 p-5 sm:p-7"
+          className="dossier-sheet scoop"
         >
-          <h2 className="micro-label">Current work</h2>
-          <p className="text-lead mt-4 font-semibold">Cybersecurity Intern</p>
-          <p className="text-body text-ink-dim mt-1">Cyber Secured India</p>
-          <p className="text-body text-ink-dim mt-4 max-w-prose leading-relaxed">
+          <h2 className="caps dossier-label">Current work</h2>
+          <dl className="dossier-fields">
+            <dt className="caps">Role</dt>
+            <dd>Cybersecurity Intern</dd>
+            <dt className="caps">Organisation</dt>
+            <dd>Cyber Secured India</dd>
+          </dl>
+          <p className="editorial-lead reading-measure">
             Working across offensive and defensive security research, with a
             focus on OSINT, Linux, digital forensics, and cybersecurity
             methodology.
@@ -65,13 +70,10 @@ export default function LicensePage(): ReactNode {
         </section>
 
         <section id="focus" data-spine="Focus">
-          <h2 className="micro-label">Focus</h2>
+          <h2 className="caps dossier-label">Focus</h2>
           <ul className="mt-4 flex flex-wrap gap-2">
             {focusAreas.map((area) => (
-              <li
-                key={area}
-                className="rounded-control border-line text-caption text-ink-dim border px-3 py-2"
-              >
+              <li key={area} className="editorial-key scoop">
                 {area}
               </li>
             ))}
@@ -79,31 +81,19 @@ export default function LicensePage(): ReactNode {
         </section>
       </div>
 
-      <section id="ctf-results" data-spine="CTF results" className="mt-12">
-        <h2 className="text-section font-semibold tracking-tight">
-          CTF results
-        </h2>
-        <ul className="divide-line border-line mt-4 divide-y border-y">
-          {results.map(({ name, organizer, placement }) => (
-            <li
-              key={name}
-              className="grid grid-cols-[1fr_auto] items-baseline gap-4 py-4"
-            >
-              <div>
-                <p className="font-medium">{name}</p>
-                <p className="text-caption text-ink-dim mt-1">{organizer}</p>
-              </div>
-              <p className="text-caption font-mono">{placement}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <BeltIndex
+        heading="CTF results"
+        items={results.map(({ name, organizer, placement }) => ({
+          title: name,
+          meta: placement + " · " + organizer,
+        }))}
+      />
 
       <nav aria-label="Related pages" className="mt-8 flex flex-wrap gap-3">
-        <Link href="/operations" className="button cursor-target">
+        <Link href="/operations" className="editorial-key scoop">
           Experiments
         </Link>
-        <Link href="/projects" className="button cursor-target">
+        <Link href="/projects" className="editorial-key scoop">
           Gadgets
         </Link>
       </nav>

@@ -11,7 +11,7 @@
   view-transition-name: scroll-ruler;
 }
 .scroll-ruler[data-scrollable="false"],
-.folio:has(.settings-panel) + .scroll-ruler {
+html:has(.settings-panel[open]) .scroll-ruler {
   visibility: hidden;
 }
 .scroll-ruler[aria-hidden="true"] {

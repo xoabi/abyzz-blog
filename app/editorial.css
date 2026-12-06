@@ -110,6 +110,9 @@ body {
     animation-timeline: scroll(root block);
     animation-range: 0px 160px;
   }
+  html:not([data-page-scrolled]) .masthead-slot {
+    animation-name: none;
+  }
 }
 @keyframes condense-masthead {
   to {
@@ -313,9 +316,15 @@ body {
   position: absolute;
   left: 21px;
   inset-block: 0;
-  border-left: 3px dotted var(--red-art);
+  width: 3px;
+  background: repeating-linear-gradient(
+    var(--perforation) 0 24px,
+    var(--red-art) 24px 30px
+  );
+  mask: radial-gradient(circle closest-side, black 92%, transparent) center
+    top / 3px 6px repeat-y;
 }
-.entry-index li a {
+.entry-index li > :is(a, .belt-static) {
   position: relative;
   display: flex;
   align-items: baseline;
@@ -325,6 +334,8 @@ body {
 .entry-index strong {
   font-size: calc(32px * var(--text-scale));
   font-weight: 700;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
 }
 .pulley {
   position: absolute;
@@ -347,9 +358,11 @@ body {
 }
 .entry-meta {
   font:
-    16px var(--font-machine),
+    calc(16px * var(--text-scale)) var(--font-machine),
     monospace;
   color: var(--ink-dim);
+  max-width: 38%;
+  overflow-wrap: anywhere;
 }
 .entry-index > p {
   padding: 16px 0;
@@ -450,12 +463,13 @@ body {
     height: 320px;
     right: -180px;
   }
-  .entry-index li a {
+  .entry-index li > :is(a, .belt-static) {
     flex-wrap: wrap;
     padding-left: 58px;
   }
   .entry-meta {
     width: 100%;
+    max-width: 100%;
   }
   .folio-footer {
     gap: 10px;
@@ -607,4 +621,176 @@ html[data-reading-motion="reduce"] .masthead-slot {
 
 :root {
   --copy-orange: var(--accent);
+}
+
+.editorial-page {
+  padding-block: 20px 12px;
+  min-width: 0;
+}
+.editorial-title {
+  font:
+    800 calc(clamp(48px, 8.75vw, 112px) * var(--text-scale)) / 0.9
+      var(--font-garamond),
+    serif;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.editorial-lead,
+.editorial-credits ul,
+.entry-index > p {
+  font-size: calc(21px * var(--text-scale));
+  font-weight: var(--prose-weight);
+  line-height: var(--leading);
+  letter-spacing: var(--tracking);
+  color: var(--ink-dim);
+}
+.editorial-lead {
+  margin-block: var(--paragraph-gap);
+}
+.catalog-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: end;
+  gap: 18px 30px;
+}
+.catalog-header .editorial-lead {
+  margin-bottom: 0;
+}
+.catalog-header .record-meter {
+  margin-block: 0 5px;
+}
+.catalog-header .divergence-meter {
+  --tube-size: 48px;
+}
+.dossier-sheet,
+.d-mail-ticket {
+  --sheet-gutter: clamp(18px, 2.6vw, 32px);
+  width: min(100%, calc(var(--measure) + 2 * var(--sheet-gutter)));
+  padding: var(--sheet-gutter);
+  background: var(--bg-raised);
+}
+.dossier-sheet h1 {
+  margin-block: 6px 22px;
+}
+.dossier-label {
+  font-size: calc(22px * var(--text-scale));
+  font-weight: 700;
+  color: var(--ink-dim);
+}
+.dossier-fields {
+  display: grid;
+  grid-template-columns: 6.7em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px 14px;
+  font-size: calc(17px * var(--text-scale));
+  line-height: var(--leading);
+  overflow-wrap: anywhere;
+}
+.dossier-fields dt {
+  font-weight: 700;
+  color: var(--ink-dim);
+}
+.dossier-fields dd,
+.editorial-key,
+.ticket-address,
+.ticket-status {
+  font-family: var(--font-machine), monospace;
+}
+.d-mail-ticket {
+  margin-top: 36px;
+}
+.d-mail-ticket h2,
+.editorial-credits h2 {
+  font-size: calc(34px * var(--text-scale));
+  font-weight: 700;
+}
+.d-mail-ticket::before {
+  display: block;
+  height: 4px;
+  border-top: 4px dotted var(--perforation);
+  margin-bottom: 12px;
+  content: "";
+}
+.editorial-key {
+  --corner: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  min-height: 44px;
+  background: var(--key-fill);
+  color: var(--ink);
+  font-size: calc(16px * var(--text-scale));
+  text-align: center;
+}
+.editorial-key:is(button, a) {
+  cursor: pointer;
+}
+.editorial-key:is(button, a):is(:hover, :focus-visible) {
+  color: var(--nixie);
+}
+.editorial-key:focus-visible {
+  mask: none;
+  outline-offset: -3px;
+}
+.ticket-address,
+.ticket-status {
+  font-size: calc(16px * var(--text-scale));
+  color: var(--ink-dim);
+  overflow-wrap: anywhere;
+}
+.ticket-address {
+  margin-bottom: 16px;
+}
+.ticket-status {
+  margin-top: 12px;
+  min-height: 1.5em;
+}
+.editorial-credits {
+  margin-top: 36px;
+}
+.folio-link {
+  font-weight: 700;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+.folio-link:is(:hover, :focus-visible) {
+  text-decoration-style: solid;
+  color: var(--nixie);
+}
+.editorial-lost {
+  container-type: inline-size;
+  min-height: 55svh;
+  display: grid;
+  gap: 28px;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+.editorial-lost .editorial-title {
+  font-size: calc(clamp(38px, 5.2vw, 66px) * var(--text-scale));
+}
+.editorial-lost .divergence-meter {
+  --tube-size: min(88px, 100cqw / (var(--tube-cells) * 0.58 + 0.14));
+}
+
+@media (max-width: 640px) {
+  .catalog-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog-header .record-meter {
+    justify-self: start;
+  }
+  .dossier-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .dossier-fields dd + dt {
+    margin-top: 9px;
+  }
+}
+@media (max-width: 800px) and (hover: hover) and (pointer: fine) {
+  .folio {
+    padding-inline-end: max(42px, 6vw);
+  }
 }

@@ -136,12 +136,13 @@ try {
               return (
                 content &&
                 parseFloat(getComputedStyle(content).fontSize).toFixed(2) ===
-                  expected
+                  expected &&
+                getComputedStyle(content).fontWeight === "700"
               );
             },
             ((21 * size) / 100).toFixed(2)
           );
-          const prose = page.locator(".prose-content");
+          const prose = page.locator(".prose-content:visible");
           assert.equal(
             await prose.evaluate((el) =>
               parseFloat(getComputedStyle(el).fontSize).toFixed(2)
