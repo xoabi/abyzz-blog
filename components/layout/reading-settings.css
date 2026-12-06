@@ -36,8 +36,6 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
   cursor: pointer;
 }
 .badge-gear {
-  transform-origin: 0 0;
-  transform-box: view-box;
   transform: rotate(var(--badge-turn, 0deg));
 }
 
