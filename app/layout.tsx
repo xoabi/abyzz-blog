@@ -13,6 +13,8 @@ import { FolioNavigation } from "@/components/layout/folio-navigation";
 import { WorldlineContent } from "@/components/layout/worldline-motion";
 import { ScrollRuler } from "@/components/layout/scroll-ruler";
 import { WorldlineTrace } from "@/components/layout/worldline-trace";
+import { LabPlayer } from "@/components/layout/lab-player";
+import { musicTracks } from "@/lib/music";
 import "./globals.css";
 import "./editorial.css";
 import "@/components/layout/scroll-effects.css";
@@ -33,6 +35,9 @@ const display = localFont({
 });
 export const metadata = baseMetadata;
 export const viewport = { colorScheme: "dark", themeColor: "#0c0a09" };
+const playerDemo =
+  process.env.NODE_ENV === "development" &&
+  process.env.NEXT_PUBLIC_PLAYER_DEMO === "1";
 function Masthead() {
   return (
     <header className="folio-head">
@@ -83,6 +88,9 @@ export default function RootLayout({
             </footer>
           </div>
           <ScrollRuler />
+          {(musicTracks.length > 0 || playerDemo) && (
+            <LabPlayer tracks={musicTracks} demo={playerDemo} />
+          )}
         </ReadingPreferences>
       </body>
     </html>

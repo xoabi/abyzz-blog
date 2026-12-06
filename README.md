@@ -56,6 +56,18 @@ canonical URLs, sharing metadata, and the sitemap. Set
 `NEXT_PUBLIC_CONTACT_EMAIL` to show the contact address and fill the recipient
 when D-Mail opens the visitor's email app. An unset address opens a blank draft.
 
+## Music player
+
+Add licensed MP3s to `public/audio/` and list them in `content/music.json`.
+Each record takes `title`, `artist`, `file` (for example `/audio/title.mp3`),
+`licence` (for example `CC0-1.0` or `CC-BY-4.0`), `source` (the original track's URL),
+and `attribution` (the credit required by the licence). Valid entries appear
+in the player and on About under Credits. An empty manifest hides the player.
+
+To preview it, put `NEXT_PUBLIC_PLAYER_DEMO=1` in the ignored `.env.local` or
+run `NEXT_PUBLIC_PLAYER_DEMO=1 npm run dev` in WSL. Dev mode generates three
+short tones in browser memory. Production builds exclude the demo.
+
 ## Browser checks
 
 `npm run test:browser` compares the production home page and evidence tag
@@ -69,5 +81,10 @@ compare the open panel with the panel mock and save the images under the exclude
 check route geometry, `node tests/browser/meter.mjs` for meter modes and sound,
 and `node tests/browser/reading-settings.mjs` for the maximum-spacing matrix and
 preference sync.
+
+With music demo mode active, run `node tests/browser/stage-e.mjs` for playback,
+Media Session, persistence, and overlay checks. Run
+`node tests/browser/player-fidelity.mjs` for the collapsed and expanded mock
+comparisons under `docs/reference/diffs/stage-e/`.
 
 [Design specification](DESIGN.md) Â· [Sources and credits](SOURCES_AND_CREDITS.md)
