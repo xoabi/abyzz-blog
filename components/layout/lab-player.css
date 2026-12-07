@@ -84,7 +84,7 @@
   background: var(--bg-raised);
   padding: 18px 20px 12px;
   font:
-    15px/1.3 var(--font-machine),
+    calc(15px * var(--text-scale)) / 1.3 var(--font-machine),
     sans-serif;
   transform-origin: bottom left;
 }
@@ -125,11 +125,18 @@
   flex-wrap: nowrap;
   color: var(--ink-dim);
 }
-.lab-player-field-caption {
-  margin: 5px 0 12px;
+.lab-player-cut-text {
+  line-height: 1.3;
+  padding-block: 0.12em;
+  margin-block: -0.12em;
   overflow: hidden;
+}
+.lab-player-cut-text:not(.lab-player-track-title) {
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.lab-player-field-caption {
+  margin-block: calc(5px - 0.12em) calc(12px - 0.12em);
   color: var(--ink-dim);
 }
 .lab-player-fields .lab-player-key:not(.lab-player-close) {
@@ -168,21 +175,17 @@
   overflow-wrap: anywhere;
   color: var(--ink-dim);
 }
-.lab-player-credit strong {
+.lab-player-track-title {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  overflow: hidden;
   color: var(--ink);
   font:
-    700 21px/1.3 var(--font-garamond),
+    700 calc(21px * var(--text-scale)) / 1.3 var(--font-garamond),
     serif;
 }
 .lab-player-credit > span {
   display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .lab-player-key {
   --corner: 7px;
@@ -331,10 +334,8 @@
   white-space: nowrap;
 }
 .lab-player-queue button span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
   font:
-    700 18px/1.15 var(--font-garamond),
+    700 calc(18px * var(--text-scale)) / 1.3 var(--font-garamond),
     serif;
 }
 .lab-player-queue button:is([aria-current], :hover, :focus-visible) {
@@ -382,10 +383,10 @@
     position: relative;
   }
   .lab-player-credit {
-    font-size: 13px;
+    font-size: calc(13px * var(--text-scale));
   }
   .lab-player-credit strong {
-    font-size: 18px;
+    font-size: calc(18px * var(--text-scale));
   }
   .lab-player-transport {
     gap: 5px;

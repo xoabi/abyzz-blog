@@ -315,7 +315,7 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
                 <Glyph name="close" />
               </button>
             </div>
-            <p className="lab-player-field-caption">
+            <p className="lab-player-field-caption lab-player-cut-text">
               {selection.field === "Alpha" ? "my songs" : "Steins;Gate"}
             </p>
             <div className="lab-player-title">
@@ -326,8 +326,12 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
                 {track ? String(selection.index + 1).padStart(2, "0") : "–"}
               </span>
               <div className="lab-player-credit">
-                <strong>{track?.title ?? "No tracks in this field."}</strong>
-                {track && <span>{track.artist}</span>}
+                <strong className="lab-player-cut-text lab-player-track-title">
+                  {track?.title ?? "No tracks in this field."}
+                </strong>
+                {track && (
+                  <span className="lab-player-cut-text">{track.artist}</span>
+                )}
               </div>
             </div>
             <div className="lab-player-transport">
@@ -455,7 +459,9 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
                       <span className="index-number" aria-hidden="true">
                         {String(index + 1).padStart(2, "0")}
                       </span>
-                      <span title={item.title}>{item.title}</span>
+                      <span className="lab-player-cut-text" title={item.title}>
+                        {item.title}
+                      </span>
                     </button>
                     {unavailable.has(item.videoId) && (
                       <span className="lab-track-unavailable">Unavailable</span>
