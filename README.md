@@ -11,7 +11,11 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Run the release checks as follows.
+Open [http://localhost:3000](http://localhost:3000).
+
+Use `npm run dev:warm` in place of `npm run dev` to compile the pages, entries and tag routes at startup. Wait for the warmup summary before opening the site. Pass `-- --port 3001` to use a different port.
+
+Run the release checks as follows.
 
 ```bash
 npm run lint

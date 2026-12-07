@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import matter from "gray-matter";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { cache } from "react";
 
 export type OperationFrontmatter = {
   id?: string;
@@ -36,34 +37,38 @@ export async function getOperationSlugs(): Promise<string[]> {
   }
 }
 
-export async function getOperationBySlug(slug: string): Promise<{
-  frontmatter: OperationFrontmatter;
-  source: string;
-  sha256: string;
-} | null> {
-  if (!slug || slug === "." || slug === ".." || /[/\\\0]/.test(slug)) {
-    return null;
+export const getOperationBySlug = cache(
+  async (
+    slug: string
+  ): Promise<{
+    frontmatter: OperationFrontmatter;
+    source: string;
+    sha256: string;
+  } | null> => {
+    if (!slug || slug === "." || slug === ".." || /[/\\\0]/.test(slug)) {
+      return null;
+    }
+
+    try {
+      const filePath = path.join(operationsDirectory, `${slug}.mdx`);
+
+      const raw = await fs.readFile(filePath, "utf8");
+      const { data, content } = matter(raw);
+
+      if (process.env.NODE_ENV === "production" && data.draft) return null;
+
+      return {
+        frontmatter: data as OperationFrontmatter,
+        source: content,
+        sha256: createHash("sha256").update(raw, "utf8").digest("hex"),
+      };
+    } catch {
+      return null;
+    }
   }
+);
 
-  try {
-    const filePath = path.join(operationsDirectory, `${slug}.mdx`);
-
-    const raw = await fs.readFile(filePath, "utf8");
-    const { data, content } = matter(raw);
-
-    if (process.env.NODE_ENV === "production" && data.draft) return null;
-
-    return {
-      frontmatter: data as OperationFrontmatter,
-      source: content,
-      sha256: createHash("sha256").update(raw, "utf8").digest("hex"),
-    };
-  } catch {
-    return null;
-  }
-}
-
-export async function getAllOperations(): Promise<Operation[]> {
+export const getAllOperations = cache(async (): Promise<Operation[]> => {
   const slugs = await getOperationSlugs();
 
   const operations = await Promise.all(
@@ -88,4 +93,4 @@ export async function getAllOperations(): Promise<Operation[]> {
       (operation) => process.env.NODE_ENV !== "production" || !operation.draft
     )
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-}
+});

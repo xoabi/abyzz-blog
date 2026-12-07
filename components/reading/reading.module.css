@@ -208,6 +208,38 @@
   padding-block: 20px 24px;
   overflow-wrap: anywhere;
 }
+.loadingEntry {
+  pointer-events: none;
+}
+.loadingLine,
+.loadingTitle,
+.loadingProse,
+.loadingMeter {
+  display: block;
+  background: var(--bg-raised);
+}
+.loadingLine {
+  inline-size: min(12em, 90%);
+  block-size: 0.68em;
+}
+.loadingTitle {
+  inline-size: min(19em, 94%);
+  block-size: 2.1em;
+  margin-block-start: 0.4em;
+}
+.loadingProse {
+  inline-size: 100%;
+  block-size: 0.85em;
+  margin-block-end: 0.7em;
+}
+.loadingProse:nth-child(2) {
+  inline-size: 85%;
+}
+.loadingMeter {
+  grid-area: meter;
+  inline-size: min(8em, 31vw);
+  block-size: 2.8em;
+}
 .entryHeader {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;

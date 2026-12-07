@@ -25,17 +25,22 @@ export function ScrollRuler() {
     const rail = track.current;
     if (!rail) return;
     const media = matchMedia("(hover: hover) and (pointer: fine)");
-    const headings = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        "[data-entry-prose] :is(h2,h3,h4,h5,h6)"
-      )
-    );
+    const entryRoute = /^\/(archive|operations)\//.test(path);
+    let prose: Element | null = null;
+    let headings: HTMLElement[] = [];
     const masthead = document.querySelector(".folio-head");
     let idle: ReturnType<typeof setTimeout>;
     let frame = 0;
 
     function measure() {
       frame = 0;
+      if (entryRoute && !prose?.isConnected) {
+        // A loading boundary can be present when the pathname first changes.
+        prose = document.querySelector("[data-entry-prose]");
+        headings = Array.from(
+          prose?.querySelectorAll<HTMLElement>("h2,h3,h4,h5,h6") ?? []
+        );
+      }
       const root = document.documentElement;
       const viewport = root.clientHeight;
       const maximum = Math.max(0, root.scrollHeight - viewport);
