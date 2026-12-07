@@ -156,14 +156,17 @@ export function createYouTubeEngine(
       url.search = new URLSearchParams({
         enablejsapi: "1",
         origin: location.origin,
-        controls: "1",
+        controls: "0",
         playsinline: "1",
         rel: "0",
+        disablekb: "1",
         autoplay: "0",
       }).toString();
       frame = document.createElement("iframe");
       frame.src = url.href;
-      frame.title = "YouTube music video";
+      frame.title = "Music playback";
+      frame.tabIndex = -1;
+      frame.setAttribute("aria-hidden", "true");
       frame.referrerPolicy = "strict-origin-when-cross-origin";
       frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       container.append(frame);
@@ -188,7 +191,10 @@ export function createYouTubeEngine(
             if (unavailableCodes.has(data)) {
               const unavailable =
                 target.getVideoData().video_id || activeVideo || videoId;
-              if (!player) stopLoading?.();
+              if (!player) {
+                stopLoading?.();
+                loading = undefined;
+              }
               notify({ state: "unavailable", videoId: unavailable });
             } else {
               notify({ state: "blocked" });
@@ -210,12 +216,16 @@ export function createYouTubeEngine(
     async play(source, position) {
       const request = ++generation;
       const videoId = source.track.videoId;
-      const embed =
-        player ??
-        (await (loading ??= connect(videoId).catch((error: unknown) => {
-          loading = undefined;
+      let embed = player;
+      if (!embed) {
+        const pending = (loading ??= connect(videoId));
+        try {
+          embed = await pending;
+        } catch (error) {
+          if (loading === pending) loading = undefined;
           throw error;
-        })));
+        }
+      }
       if (request !== generation || disposed || document.hidden) return;
       if (videoId === activeVideo) {
         if (Math.abs(embed.getCurrentTime() - position) > 0.5)

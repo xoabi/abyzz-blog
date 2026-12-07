@@ -58,8 +58,13 @@ function installStub() {
         } else this.playVideo();
       }
       playVideo() {
-        stub.playing = true;
         stub.calls.push(["play"]);
+        if (window.blockFirstPlayerStart) {
+          window.blockFirstPlayerStart = false;
+          queueMicrotask(() => this.events.onAutoplayBlocked());
+          return;
+        }
+        stub.playing = true;
         queueMicrotask(() => this.events.onStateChange({ data: 1 }));
       }
       pauseVideo() {
@@ -119,7 +124,7 @@ async function prepare(page) {
   await page.route("https://www.youtube-nocookie.com/**", (route) =>
     route.fulfill({
       contentType: "text/html",
-      body: '<title>Embed fixture</title><body style="background:#15120e;color:#f1eee6;font:16px system-ui;margin:0;display:grid;place-items:center;height:100vh">YouTube embed fixture</body>',
+      body: "<title>Embed fixture</title>",
     })
   );
   await page.addInitScript(() => {
@@ -183,6 +188,48 @@ async function awaitValue(page, expression) {
   await page.waitForFunction(expression);
 }
 
+async function assertHiddenEmbed(page) {
+  assert.deepEqual(
+    await page.locator(".lab-player-embed iframe").evaluate((frame) => {
+      const box = frame.getBoundingClientRect();
+      return {
+        x: box.x,
+        y: box.y,
+        width: box.width,
+        height: box.height,
+        intersects:
+          box.right > 0 &&
+          box.left < innerWidth &&
+          box.bottom > 0 &&
+          box.top < innerHeight,
+        visibility: getComputedStyle(frame).visibility,
+        pointerEvents: getComputedStyle(frame).pointerEvents,
+        tabIndex: frame.tabIndex,
+        hiddenFromAccessibility: frame.getAttribute("aria-hidden"),
+      };
+    }),
+    {
+      x: -10000,
+      y: 0,
+      width: 200,
+      height: 200,
+      intersects: false,
+      visibility: "visible",
+      pointerEvents: "none",
+      tabIndex: -1,
+      hiddenFromAccessibility: "true",
+    }
+  );
+  assert.equal(
+    await page.getByTitle("YouTube video", { exact: true }).count(),
+    0
+  );
+  assert.equal(
+    await page.getByText("YouTube video", { exact: true }).count(),
+    0
+  );
+}
+
 async function testInteractions() {
   const page = await browser.newPage({
     viewport: { width: 1280, height: 980 },
@@ -196,7 +243,7 @@ async function testInteractions() {
     exact: true,
   });
   const settings = page.getByRole("dialog", { name: "Reading settings" });
-  const frame = page.locator(".lab-video-mount iframe");
+  const frame = page.locator(".lab-player-embed iframe");
   await page.goto(origin);
   if (empty) {
     assert.equal(await key.count(), 0);
@@ -229,15 +276,13 @@ async function testInteractions() {
   await button("Play").press("Space");
   await playing(true);
   if (!demo) {
-    const box = await frame.boundingBox();
-    assert.ok(
-      box.x >= 0 && box.y >= 0 && box.width >= 200 && box.height === 200
-    );
+    await assertHiddenEmbed(page);
     assert.equal(await frame.count(), 1);
     const src = new URL(await frame.getAttribute("src"));
     assert.equal(src.host, "www.youtube-nocookie.com");
     assert.equal(src.searchParams.get("enablejsapi"), "1");
-    assert.equal(src.searchParams.get("controls"), "1");
+    assert.equal(src.searchParams.get("controls"), "0");
+    assert.equal(src.searchParams.get("disablekb"), "1");
     assert.equal(src.searchParams.get("origin"), new URL(origin).origin);
     assert.equal(
       await frame.getAttribute("referrerpolicy"),
@@ -330,14 +375,9 @@ async function testInteractions() {
     "Beta"
   );
   await list.click();
-  if (!demo) {
-    const link = panel.getByRole("link", { name: "I WISH on YouTube" });
-    assert.equal(
-      await link.getAttribute("href"),
-      "https://www.youtube.com/watch?v=keG9jjsyZFs"
-    );
-    assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
-  }
+  const queue = panel.getByRole("list", { name: "Alpha track list" });
+  assert.equal(await queue.getByRole("link").count(), 0);
+  assert.doesNotMatch(await panel.innerText(), /YouTube/i);
   await page.keyboard.press("Escape");
   await page
     .locator('.lab-player-panel[data-closing="true"]')
@@ -420,7 +460,10 @@ async function testUnavailable() {
   await player.button("Play").click();
   await player.title(labels[1]);
   await player.playing(true);
-  assert.equal(await player.panel.getByText("Unavailable in embed").count(), 1);
+  assert.equal(
+    await player.panel.getByText("Unavailable", { exact: true }).count(),
+    1
+  );
   assert.equal(
     await player.panel
       .getByRole("button", { name: "I WISH", exact: true })
@@ -433,18 +476,103 @@ async function testUnavailable() {
   await player.button("Next").click();
   await player.panel
     .getByRole("status")
-    .getByText("No tracks in this field are available in the embed.")
+    .getByText("No tracks in this field are available.")
     .waitFor();
   assert.equal(await player.button("Play").isDisabled(), true);
   await player.button("Beta").click();
   await player.title(labels[2]);
   await player.button("Play").click();
   await player.playing(true);
-  assert.equal(await page.locator(".lab-video-mount iframe").count(), 1);
+  assert.equal(await page.locator(".lab-player-embed iframe").count(), 1);
   assert.deepEqual(errors, []);
   await page.close();
   console.log(
     "Early iframe error, skipped tracks, and unavailable field recovery passed"
+  );
+}
+
+async function testVisibility() {
+  const page = await browser.newPage({ viewport: { width: 480, height: 238 } });
+  const { requests, errors } = await prepare(page);
+  await page.addInitScript((demo) => {
+    let hidden = false;
+    Object.defineProperty(document, "hidden", { get: () => hidden });
+    window.setTestVisibility = (value, event = "visibilitychange") => {
+      hidden = value;
+      (event === "focus" ? window : document).dispatchEvent(new Event(event));
+    };
+    window.blockFirstPlayerStart = !demo;
+  }, demo);
+  const { playing, open, button, panel, key, closed, slider } = controls(page);
+  const visibility = (hidden, event) =>
+    page.evaluate(
+      ([hidden, event]) => window.setTestVisibility(hidden, event),
+      [hidden, event]
+    );
+  await page.goto(origin);
+  await open();
+  await visibility(true);
+  await visibility(false);
+  assert.equal(requests.length, 0, "Returning to a fresh tab must stay silent");
+
+  await button("Play").click();
+  if (!demo) {
+    await page.waitForFunction(() =>
+      window.embedStub?.calls.some(([call]) => call === "play")
+    );
+    await button("Play").waitFor();
+    await playing(false);
+    assert.equal(await panel.getByRole("status").count(), 0);
+    await button("Play").click();
+  }
+  await playing(true);
+  if (!demo) await assertHiddenEmbed(page);
+  await slider("Seek").press("ArrowRight");
+  await visibility(true);
+  await playing(false);
+  await visibility(true);
+  await visibility(false);
+  await playing(true);
+  assert.ok(Number(await slider("Seek").inputValue()) > 0);
+
+  await button("Pause").click();
+  await playing(false);
+  await visibility(true);
+  await visibility(false, "focus");
+  await button("Play").waitFor();
+  await playing(false);
+  if (!demo)
+    assert.equal(await page.evaluate(() => window.embedStub.playing), false);
+
+  await button("Play").click();
+  await playing(true);
+  await visibility(true);
+  await playing(false);
+  await page
+    .locator(".folio-nav")
+    .getByRole("link", { name: /Lab Notes/ })
+    .press("Enter");
+  await page.waitForURL("**/archive");
+  await closed();
+  await visibility(false, "focus");
+  await playing(true);
+  await key.waitFor();
+  if (!demo) {
+    await assertHiddenEmbed(page);
+    assert.equal(await page.evaluate(() => window.embedStub.instances), 1);
+  }
+
+  await visibility(true);
+  await playing(false);
+  await page.evaluate(() => window.playerActions.stop({ action: "stop" }));
+  await visibility(false);
+  await open();
+  await button("Play").waitFor();
+  await playing(false);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log(
+    "Hidden tab, focus return, manual pause, hardware stop, and route resume passed"
   );
 }
 
@@ -589,6 +717,7 @@ async function testZoom() {
 
 try {
   await testInteractions();
+  if (!empty) await testVisibility();
   if (!demo && !empty) {
     await testUnavailable();
     await mkdir(output, { recursive: true });

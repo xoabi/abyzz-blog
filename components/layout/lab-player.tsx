@@ -3,7 +3,6 @@
 import {
   useCallback,
   useEffect,
-  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -108,8 +107,6 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
     step,
     seek,
     changeVolume,
-    videoVisible,
-    closeVideo,
     unavailable,
     tracksExpanded,
     toggleTracks,
@@ -130,7 +127,6 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
   }, [phase, reduced, finishClose]);
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
-  const closeVideoForSettings = useEffectEvent(() => closeVideo());
   useEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
@@ -166,15 +162,6 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
       window.removeEventListener("hashchange", dismiss);
     };
   }, [dismiss, phase]);
-
-  useEffect(() => {
-    if (!videoVisible) return;
-    function settingsOpened(event: Event) {
-      if ((event as CustomEvent).detail === "settings") closeVideoForSettings();
-    }
-    document.addEventListener(overlayOpened, settingsOpened);
-    return () => document.removeEventListener(overlayOpened, settingsOpened);
-  }, [videoVisible]);
 
   useLayoutEffect(() => {
     if (expanded) {
@@ -251,258 +238,235 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
   const percent = duration ? (selection.position / duration) * 100 : 0;
 
   return (
-    <aside
-      ref={root}
-      className="lab-player"
-      aria-label="Music player"
-      data-playing={playing}
-      data-expanded={expanded}
-      data-phase={phase}
-      data-no-trace
-    >
+    <>
       {!demo && (
-        <section
-          className="lab-player-video"
-          aria-label="YouTube video"
-          hidden={!videoVisible}
-        >
-          <div className="lab-video-heading">
-            <span>YouTube video</span>
-            <button
-              type="button"
-              className="lab-player-key scoop"
-              aria-label="Close video"
-              onClick={closeVideo}
-            >
-              <Glyph name="close" />
-            </button>
-          </div>
-          <div ref={attachEmbed} className="lab-video-mount" />
-        </section>
-      )}
-      {!expanded && (
-        <button
-          ref={trigger}
-          type="button"
-          className="lab-player-toggle scoop"
-          aria-label="Open music player"
-          aria-controls="lab-player-controls"
-          aria-expanded="false"
-          onClick={() => {
-            announceOverlay("player");
-            restoreKey.current = true;
-            setPhase("open");
-          }}
-        >
-          <span className="lab-player-equaliser" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-        </button>
-      )}
-      {expanded && (
         <div
-          id="lab-player-controls"
-          className="lab-player-panel scoop"
-          data-closing={phase === "closing"}
-          inert={phase === "closing"}
-          onAnimationEnd={(event) => {
-            if (
-              event.target === event.currentTarget &&
-              event.animationName === "player-close"
-            )
-              finishClose();
-          }}
-        >
-          <div
-            className="lab-player-fields"
-            role="group"
-            aria-label="Playlist field"
+          ref={attachEmbed}
+          className="lab-player-embed"
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        ref={root}
+        className="lab-player"
+        aria-label="Music player"
+        data-playing={playing}
+        data-expanded={expanded}
+        data-phase={phase}
+        data-no-trace
+      >
+        {!expanded && (
+          <button
+            ref={trigger}
+            type="button"
+            className="lab-player-toggle scoop"
+            aria-label="Open music player"
+            aria-controls="lab-player-controls"
+            aria-expanded="false"
+            onClick={() => {
+              announceOverlay("player");
+              restoreKey.current = true;
+              setPhase("open");
+            }}
           >
-            {(["Alpha", "Beta"] as const).map((field) => (
+            <span className="lab-player-equaliser" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </button>
+        )}
+        {expanded && (
+          <div
+            id="lab-player-controls"
+            className="lab-player-panel scoop"
+            data-closing={phase === "closing"}
+            inert={phase === "closing"}
+            onAnimationEnd={(event) => {
+              if (
+                event.target === event.currentTarget &&
+                event.animationName === "player-close"
+              )
+                finishClose();
+            }}
+          >
+            <div
+              className="lab-player-fields"
+              role="group"
+              aria-label="Playlist field"
+            >
+              {(["Alpha", "Beta"] as const).map((field) => (
+                <button
+                  key={field}
+                  className="lab-player-key scoop"
+                  type="button"
+                  aria-pressed={selection.field === field}
+                  onClick={() => switchField(field)}
+                >
+                  {field}
+                </button>
+              ))}
               <button
-                key={field}
+                type="button"
+                className="lab-player-key lab-player-close scoop"
+                aria-label="Close music player"
+                onClick={dismiss}
+              >
+                <Glyph name="close" />
+              </button>
+            </div>
+            <p className="lab-player-field-caption">
+              {selection.field === "Alpha" ? "my songs" : "Steins;Gate"}
+            </p>
+            <div className="lab-player-title">
+              <span
+                className="lab-player-number scoop"
+                aria-label={"Track " + (selection.index + 1)}
+              >
+                {track ? String(selection.index + 1).padStart(2, "0") : "–"}
+              </span>
+              <div className="lab-player-credit">
+                <strong>{track?.title ?? "No tracks in this field."}</strong>
+                {track && <span>{track.artist}</span>}
+              </div>
+            </div>
+            <div className="lab-player-transport">
+              <button
+                type="button"
+                className="lab-player-key scoop"
+                aria-label="Previous"
+                onClick={() => step(-1)}
+                disabled={fieldQueue.length < 2}
+              >
+                <Glyph name="previous" />
+              </button>
+              <button
+                type="button"
+                className="lab-player-key lab-player-play scoop"
+                aria-label={engaged ? "Pause" : "Play"}
+                disabled={!track || unavailable.has(track.videoId)}
+                onClick={engaged ? pause : () => void play()}
+              >
+                <Glyph name={engaged ? "pause" : "play"} />
+              </button>
+              <button
+                type="button"
+                className="lab-player-key scoop"
+                aria-label="Next"
+                onClick={() => step(1)}
+                disabled={fieldQueue.length < 2}
+              >
+                <Glyph name="next" />
+              </button>
+              <span className="lab-player-time">
+                {time(selection.position)} / {duration ? time(duration) : "–:–"}
+              </span>
+            </div>
+            <div className="lab-player-seek">
+              <span className="lab-player-perforation" aria-hidden="true">
+                <i style={{ width: percent + "%" }} />
+              </span>
+              <input
+                type="range"
+                aria-label="Seek"
+                aria-valuetext={time(selection.position)}
+                min="0"
+                max={duration}
+                step="any"
+                value={duration ? selection.position : 0}
+                disabled={!duration}
+                onChange={(event) => seek(event.currentTarget.valueAsNumber)}
+              />
+            </div>
+            <div className="lab-player-volume">
+              <button
                 className="lab-player-key scoop"
                 type="button"
-                aria-pressed={selection.field === field}
-                onClick={() => switchField(field)}
+                aria-label={selection.volume ? "Mute" : "Unmute"}
+                onClick={() => changeVolume(selection.volume ? 0 : 0.65)}
               >
-                {field}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="lab-player-key lab-player-close scoop"
-              aria-label="Close music player"
-              onClick={dismiss}
-            >
-              <Glyph name="close" />
-            </button>
-          </div>
-          <p className="lab-player-field-caption">
-            {selection.field === "Alpha" ? "my songs" : "Steins;Gate"}
-          </p>
-          <div className="lab-player-title">
-            <span
-              className="lab-player-number scoop"
-              aria-label={"Track " + (selection.index + 1)}
-            >
-              {track ? String(selection.index + 1).padStart(2, "0") : "–"}
-            </span>
-            <div className="lab-player-credit">
-              <strong>{track?.title ?? "No tracks in this field."}</strong>
-              {track && <span>{track.artist}</span>}
-            </div>
-          </div>
-          <div className="lab-player-transport">
-            <button
-              type="button"
-              className="lab-player-key scoop"
-              aria-label="Previous"
-              onClick={() => step(-1)}
-              disabled={fieldQueue.length < 2}
-            >
-              <Glyph name="previous" />
-            </button>
-            <button
-              type="button"
-              className="lab-player-key lab-player-play scoop"
-              aria-label={engaged ? "Pause" : "Play"}
-              disabled={!track || unavailable.has(track.videoId)}
-              onClick={engaged ? pause : () => void play()}
-            >
-              <Glyph name={engaged ? "pause" : "play"} />
-            </button>
-            <button
-              type="button"
-              className="lab-player-key scoop"
-              aria-label="Next"
-              onClick={() => step(1)}
-              disabled={fieldQueue.length < 2}
-            >
-              <Glyph name="next" />
-            </button>
-            <span className="lab-player-time">
-              {time(selection.position)} / {duration ? time(duration) : "–:–"}
-            </span>
-          </div>
-          <div className="lab-player-seek">
-            <span className="lab-player-perforation" aria-hidden="true">
-              <i style={{ width: percent + "%" }} />
-            </span>
-            <input
-              type="range"
-              aria-label="Seek"
-              aria-valuetext={time(selection.position)}
-              min="0"
-              max={duration}
-              step="any"
-              value={duration ? selection.position : 0}
-              disabled={!duration}
-              onChange={(event) => seek(event.currentTarget.valueAsNumber)}
-            />
-          </div>
-          <div className="lab-player-volume">
-            <button
-              className="lab-player-key scoop"
-              type="button"
-              aria-label={selection.volume ? "Mute" : "Unmute"}
-              onClick={() => changeVolume(selection.volume ? 0 : 0.65)}
-            >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M4 9h4l5-4v14l-5-4H4z" />
-                <path
-                  d={
-                    selection.volume
-                      ? "M16 9q3 3 0 6m3-8q5 5 0 10"
-                      : "m16 10 4 4m0-4-4 4"
-                  }
-                />
-              </svg>
-            </button>
-            <input
-              type="range"
-              aria-label="Volume"
-              min="0"
-              max="1"
-              step="0.05"
-              value={selection.volume}
-              aria-valuetext={Math.round(selection.volume * 100) + "%"}
-              onChange={(event) =>
-                changeVolume(event.currentTarget.valueAsNumber)
-              }
-            />
-          </div>
-          {error && (
-            <p className="lab-player-error" role="status">
-              {error}
-            </p>
-          )}
-          {fieldQueue.length > 0 && (
-            <button
-              className="lab-player-key lab-player-tracks scoop"
-              type="button"
-              aria-expanded={tracksExpanded}
-              aria-controls="lab-player-track-list"
-              onClick={() => {
-                revealTracks.current = !tracksExpanded;
-                toggleTracks();
-              }}
-            >
-              Tracks ({fieldQueue.length})
-            </button>
-          )}
-          {tracksExpanded && fieldQueue.length > 0 && (
-            <ol
-              id="lab-player-track-list"
-              className="lab-player-queue"
-              aria-label={selection.field + " track list"}
-            >
-              {fieldQueue.map(({ track: item }, index) => (
-                <li key={item.videoId}>
-                  <button
-                    type="button"
-                    aria-current={
-                      index === selection.index ? "true" : undefined
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M4 9h4l5-4v14l-5-4H4z" />
+                  <path
+                    d={
+                      selection.volume
+                        ? "M16 9q3 3 0 6m3-8q5 5 0 10"
+                        : "m16 10 4 4m0-4-4 4"
                     }
-                    disabled={unavailable.has(item.videoId)}
-                    onClick={() => selectTrack(index)}
-                  >
-                    <span className="index-number" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span title={item.title}>{item.title}</span>
-                  </button>
-                  {unavailable.has(item.videoId) && (
-                    <span className="lab-track-unavailable">
-                      Unavailable in embed
-                    </span>
-                  )}
-                  {!demo && (
-                    <a
-                      href={`https://www.youtube.com/watch?v=${item.videoId}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={item.title + " on YouTube"}
+                  />
+                </svg>
+              </button>
+              <input
+                type="range"
+                aria-label="Volume"
+                min="0"
+                max="1"
+                step="0.05"
+                value={selection.volume}
+                aria-valuetext={Math.round(selection.volume * 100) + "%"}
+                onChange={(event) =>
+                  changeVolume(event.currentTarget.valueAsNumber)
+                }
+              />
+            </div>
+            {error && (
+              <p className="lab-player-error" role="status">
+                {error}
+              </p>
+            )}
+            {fieldQueue.length > 0 && (
+              <button
+                className="lab-player-key lab-player-tracks scoop"
+                type="button"
+                aria-expanded={tracksExpanded}
+                aria-controls="lab-player-track-list"
+                onClick={() => {
+                  revealTracks.current = !tracksExpanded;
+                  toggleTracks();
+                }}
+              >
+                Tracks ({fieldQueue.length})
+              </button>
+            )}
+            {tracksExpanded && fieldQueue.length > 0 && (
+              <ol
+                id="lab-player-track-list"
+                className="lab-player-queue"
+                aria-label={selection.field + " track list"}
+              >
+                {fieldQueue.map(({ track: item }, index) => (
+                  <li key={item.videoId}>
+                    <button
+                      type="button"
+                      aria-current={
+                        index === selection.index ? "true" : undefined
+                      }
+                      disabled={unavailable.has(item.videoId)}
+                      onClick={() => selectTrack(index)}
                     >
-                      YouTube
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      )}
-    </aside>
+                      <span className="index-number" aria-hidden="true">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span title={item.title}>{item.title}</span>
+                    </button>
+                    {unavailable.has(item.videoId) && (
+                      <span className="lab-track-unavailable">Unavailable</span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        )}
+      </aside>
+    </>
   );
 }

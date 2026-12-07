@@ -12,7 +12,7 @@ Desktop entries have a table of contents, a prose column, and a margin for prove
 
 Stage D uses a fixed scroll ruler with a proportional thumb and section readout. The document keeps its native scrolling and has no reserved scrollbar gutter. The cursor trace uses one canvas and seven spring-chained lines. It fades over code, form controls, and D-Mail, and respects reading preferences, reduced motion, touch, and Save-Data.
 
-The lower-left music panel has independent Alpha and Beta playlists. It remembers each field's track and position, along with the volume and track-list disclosure. On explicit Play, a visible YouTube embed loads beside the panel. The panel can close while the video stays visible. A development flag enables synthetic tones generated in browser memory.
+The lower-left music panel has independent Alpha and Beta playlists. It remembers each field's track and position, along with the volume and track-list disclosure. The off-screen playback engine loads on explicit Play and persists across routes. It pauses in a hidden tab and resumes on return if the music was playing. A development flag enables synthetic tones generated in browser memory.
 
 Stage F uses the same belt index for Home, the catalogues, tag pages, and results on the profile. Entries retain navigation and annotations at the sides on desktop, with provenance at the end of the reading column. The foreground layer of EB Garamond Initials supplies drop capitals. About uses a dossier and a D-Mail ticket. Gadgets displays an empty index until there are real projects to publish.
 

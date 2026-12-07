@@ -306,24 +306,9 @@
   scrollbar-width: thin;
   scrollbar-color: var(--perforation) var(--bg-raised);
 }
-.lab-player-queue li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content;
-  align-items: center;
-  column-gap: 8px;
-}
-.lab-player-queue li > a {
-  grid-column: 2;
-  grid-row: 1;
-  padding-inline-end: 4px;
-  white-space: nowrap;
-  color: var(--ink-dim);
-}
-.lab-player-queue li > a:is(:hover, :focus-visible) {
-  color: var(--accent);
-}
 .lab-track-unavailable {
-  grid-column: 1 / -1;
+  display: block;
+  padding-inline-start: 40px;
   color: var(--ink-dim);
   font-size: 12px;
 }
@@ -416,47 +401,19 @@
     font-size: 13px;
   }
 }
-.lab-player-video {
+.lab-player-embed {
   position: fixed;
-  right: 46px;
-  bottom: 92px;
-  width: 260px;
-  background: var(--bg-raised);
+  top: 0;
+  left: -10000px;
+  width: 200px;
+  height: 200px;
+  pointer-events: none;
 }
-.lab-video-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-inline-start: 12px;
-  font:
-    15px var(--font-machine),
-    sans-serif;
-}
-.lab-video-mount iframe {
+.lab-player-embed iframe {
   display: block;
   width: 100%;
   height: 200px;
   border: 0;
-}
-@media (max-width: 800px) {
-  .lab-player-video {
-    width: 200px;
-  }
-}
-@media (max-width: 639px) {
-  .lab-player-video {
-    top: calc(var(--masthead-clearance) + 14px);
-    bottom: auto;
-  }
-  .lab-player:has(.lab-player-video:not([hidden])) .lab-player-panel {
-    max-height: min(
-      560px,
-      calc(
-        100dvh - var(--masthead-clearance) - 282px -
-          max(0px, var(--player-lift, 0px))
-      )
-    );
-  }
 }
 ::view-transition-group(lab-player),
 ::view-transition-new(lab-player) {

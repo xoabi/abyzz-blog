@@ -58,10 +58,9 @@ when D-Mail opens the visitor's email app. An unset address opens a blank draft.
 
 ## Music player
 
-The player loads the playlist metadata from `content/music.json` and connects
-to YouTube on Play. The privacy-enhanced embed stays visible while streaming.
-The track list links directly to each video, including tracks unavailable in an
-embed. An empty manifest hides the player.
+The player loads playlist metadata from `content/music.json` and starts its
+off-screen playback engine on Play. It pauses in a hidden tab and resumes on
+return if it was playing before you left. An empty manifest hides the player.
 
 Alpha and Beta are separate playlists. The player opens on Alpha after a
 reload and remembers each field's position independently.

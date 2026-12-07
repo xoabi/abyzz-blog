@@ -78,10 +78,6 @@ function recall(
   };
 }
 
-function videoFits() {
-  return innerHeight >= 405 && (innerWidth >= 640 || innerHeight >= 730);
-}
-
 export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   const embedHost = useRef<HTMLDivElement>(null);
   const attachEmbed = useCallback((element: HTMLDivElement | null) => {
@@ -91,6 +87,8 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   const current = useRef(initial);
   const memory = useRef<Memory>({ ...defaults, fields: {} });
   const intent = useRef(false);
+  const playingNow = useRef(false);
+  const resumeOnReturn = useRef(false);
   const generation = useRef(0);
   const loaded = useRef("");
   const failures = useRef(new Set<string>());
@@ -103,7 +101,6 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   const [engaged, setEngaged] = useState(false);
   const [activated, setActivated] = useState(false);
   const [tracksExpanded, setTracksExpanded] = useState(false);
-  const [videoVisible, setVideoVisible] = useState(false);
   const [error, setError] = useState("");
   const key = demo ? "abyzz:player:demo" : "abyzz:player";
   const fields = useMemo(
@@ -156,56 +153,51 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     );
   }
 
-  function pause() {
+  function setPlaybackActive(active: boolean) {
+    playingNow.current = active;
+    setPlaying(active);
+  }
+
+  function suspendPlayback() {
     generation.current++;
     intent.current = false;
     sampleClock(true);
     engine.current?.pause();
     setEngaged(false);
-    setPlaying(false);
+    setPlaybackActive(false);
   }
 
-  function closeVideo() {
-    pause();
-    setVideoVisible(false);
+  function pause() {
+    resumeOnReturn.current = false;
+    suspendPlayback();
   }
 
   async function play() {
     const chosen = current.current;
     const source = fields[chosen.field][chosen.index];
     if (
+      document.hidden ||
       !engine.current ||
       !source ||
       failures.current.has(source.track.videoId)
     )
       return;
-    if (!demo && (document.hidden || !videoFits())) {
-      setError(
-        "Open the track on YouTube when there is no room for the video."
-      );
-      return;
-    }
     const attempt = ++generation.current;
     intent.current = true;
     setEngaged(true);
     setActivated(true);
     setError("");
-    if (!demo) setVideoVisible(true);
     try {
-      if (!demo) await new Promise(requestAnimationFrame);
-      if (attempt !== generation.current) return;
       loaded.current = source.track.videoId;
       await engine.current?.play(source, chosen.position);
     } catch (reason) {
       if (attempt !== generation.current) return;
       intent.current = false;
       setEngaged(false);
-      setPlaying(false);
-      setVideoVisible(false);
-      if ((reason as Error)?.name !== "AbortError")
-        setError(
-          "Playback could not start. Try again or open the track on YouTube."
-        );
+      setPlaybackActive(false);
+      const name = (reason as Error)?.name;
+      if (name !== "AbortError" && name !== "NotAllowedError")
+        setError("Playback could not start. Try again.");
     }
   }
 
@@ -273,34 +265,35 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   const handleEngine = useEffectEvent((event: PlaybackEvent) => {
     switch (event.state) {
       case "playing":
-        intent.current = true;
-        setPlaying(true);
+        if (!intent.current || document.hidden) break;
+        setPlaybackActive(true);
         setEngaged(true);
         sampleClock();
         break;
       case "waiting":
-        setPlaying(false);
+        setPlaybackActive(false);
         break;
       case "paused":
-        if (loaded.current) {
+        // A pause from the previous track can arrive while the new one loads.
+        if (loaded.current && playingNow.current) {
+          if (document.hidden) resumeOnReturn.current = true;
           intent.current = false;
-          setPlaying(false);
+          setPlaybackActive(false);
           setEngaged(false);
           sampleClock(true);
         }
         break;
       case "ended":
         intent.current = false;
-        setPlaying(false);
+        setPlaybackActive(false);
         setEngaged(false);
         engine.current?.seek(0);
         update({ ...current.current, position: 0 });
         break;
       case "blocked":
         intent.current = false;
-        setPlaying(false);
+        setPlaybackActive(false);
         setEngaged(false);
-        setError("Press Play in the YouTube player to continue.");
         break;
       case "unavailable": {
         const selected = current.current;
@@ -316,17 +309,20 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
           index >= 0 ? { ...selected, index, position: 0 } : selected,
           index >= 0 && intent.current
         );
-        if (index < 0) setVideoVisible(false);
         break;
       }
     }
   });
 
-  const pauseIfHidden = useEffectEvent(() => {
-    if (!demo && document.hidden) pause();
-  });
-  const fitVideo = useEffectEvent(() => {
-    if (videoVisible && !videoFits()) closeVideo();
+  const syncVisibility = useEffectEvent(() => {
+    if (document.hidden) {
+      if (!intent.current) return;
+      resumeOnReturn.current = playingNow.current;
+      suspendPlayback();
+    } else if (resumeOnReturn.current) {
+      resumeOnReturn.current = false;
+      void play();
+    }
   });
   useEffect(() => {
     const notify = (event: PlaybackEvent) => handleEngine(event);
@@ -343,16 +339,15 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
       playback.setVolume(saved.volume);
     });
     const flush = () => save(current.current);
-    const visibility = () => pauseIfHidden();
-    const resize = () => fitVideo();
+    const visibility = () => syncVisibility();
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", visibility);
-    window.addEventListener("resize", resize);
+    window.addEventListener("focus", visibility);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", visibility);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("focus", visibility);
       playback.destroy();
       engine.current = null;
     };
@@ -372,6 +367,7 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
           void play();
           break;
         case "pause":
+        case "stop":
           pause();
           break;
         case "previoustrack":
@@ -399,6 +395,7 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     const actions: MediaSessionAction[] = [
       "play",
       "pause",
+      "stop",
       "previoustrack",
       "nexttrack",
       "seekto",
@@ -446,16 +443,12 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     duration,
     playing,
     engaged,
-    error: emptyField
-      ? "No tracks in this field are available in the embed."
-      : error,
+    error: emptyField ? "No tracks in this field are available." : error,
     play,
     pause,
     step,
     seek,
     changeVolume,
-    videoVisible,
-    closeVideo,
     unavailable,
     tracksExpanded,
     toggleTracks,
