@@ -6,6 +6,8 @@
   --prose-weight: 500;
   --tag-caption-ink: #3a332c;
   --masthead-clearance: 72px;
+  --folio-width: 1360px;
+  --folio-type: clamp(20px, calc(15px + 0.260417vw), 25px);
 }
 html {
   background: var(--bg);
@@ -23,14 +25,12 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    var(--prose-weight) 20px/normal var(--font-garamond),
+    var(--prose-weight) var(--folio-type)/normal var(--font-garamond),
     serif;
 }
 .folio-wallpaper {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100lvh;
   background: var(--bg);
   pointer-events: none;
   view-transition-name: schematic-wallpaper;
@@ -62,9 +62,15 @@ body {
   z-index: 1;
   isolation: isolate;
   overflow: clip;
-  min-height: 100svh;
-  padding: 0 max(100px, (100vw - 1360px) / 2) 24px
-    max(112px, (100vw - 1360px) / 2);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding-inline: max(112px, (100vw - var(--folio-width)) / 2)
+    max(100px, (100vw - var(--folio-width)) / 2);
+}
+.folio-content {
+  flex: 1 0 auto;
+  min-inline-size: 0;
 }
 .folio-head,
 .folio-footer,
@@ -179,6 +185,7 @@ body {
   margin-top: 30px;
   border-top: 7px dotted var(--perforation);
   padding-top: 14px;
+  padding-bottom: 24px;
 }
 .folio-footer .caps,
 .entry-index h2 {
@@ -428,7 +435,7 @@ body {
 }
 @media (max-width: 800px) {
   .folio {
-    padding: 0 6vw 80px;
+    padding-inline: 6vw;
   }
   :root {
     --masthead-clearance: 134px;
@@ -474,6 +481,36 @@ body {
   .folio-footer {
     gap: 10px;
     flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --folio-width: clamp(1360px, calc(820px + 28.125vw), 1900px);
+  }
+  .folio-hero {
+    --wordmark-size: calc(var(--folio-type) * 15);
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr) calc(var(--folio-type) * 21);
+  }
+  .folio-brand {
+    font-size: calc(var(--folio-type) * 1.5);
+  }
+  .folio-head nav a {
+    font-size: calc(var(--folio-type) * 0.85 * var(--text-scale));
+  }
+  .folio-lead {
+    font-size: calc(var(--folio-type) * 1.35 * var(--text-scale));
+  }
+  .editorial-lead,
+  .entry-index > p {
+    font-size: calc(var(--folio-type) * 1.05 * var(--text-scale));
+  }
+  .editorial-title {
+    font-size: calc(var(--folio-type) * 5.6 * var(--text-scale));
+  }
+  .entry-index strong {
+    font-size: calc(var(--folio-type) * 1.6 * var(--text-scale));
   }
 }
 
