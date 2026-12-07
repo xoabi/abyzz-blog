@@ -14,6 +14,8 @@ type ArchivePageProps = {
   }>;
 };
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const entries = await getAllArchiveEntries();
 

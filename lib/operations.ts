@@ -4,6 +4,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 export type OperationFrontmatter = {
+  id?: string;
+  revision?: string;
+  revisions?: string[];
   title: string;
   event: string;
   date: string;
@@ -74,7 +77,7 @@ export async function getAllOperations(): Promise<Operation[]> {
       return {
         slug,
         ...operation.frontmatter,
-      sha256: operation.sha256,
+        sha256: operation.sha256,
       };
     })
   );

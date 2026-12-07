@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "clean:artifacts": "node scripts/clean-artifacts.mjs",
+    "new:entry": "node scripts/new-entry.mjs",
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx,.mjs",
     "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx,.mjs --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,json,css,md}\"",

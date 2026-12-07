@@ -3,11 +3,17 @@ import { getAllArchiveEntries } from "@/lib/archive";
 import { EvidenceMeter } from "@/components/ui/evidence-meter";
 import { BeltIndex } from "@/components/reading/belt-index";
 import { StubLink } from "@/components/ui/stub-link";
+import { createMetadata, siteConfig } from "@/lib/metadata";
 import {
   catalogWorldline,
   getPublishedMeterRecords,
   METER_RENDER_TIME,
 } from "@/lib/meter-catalog";
+
+export const metadata = createMetadata({
+  description: siteConfig.description,
+  path: "/",
+});
 
 function OutlineGear() {
   const teeth = 26;

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
+import { resolveSiteOrigin } from "./site-origin";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") ||
-  "https://example.com";
+const siteUrl = resolveSiteOrigin(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const siteConfig = {
   name: ".abyzz",
@@ -51,9 +50,6 @@ export const baseMetadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -78,6 +74,9 @@ export const baseMetadata: Metadata = {
     creator: siteConfig.creator,
   },
   manifest: "/site.webmanifest",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
 };
 
 export function createMetadata({

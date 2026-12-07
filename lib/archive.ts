@@ -4,6 +4,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 export type ArchiveFrontmatter = {
+  id?: string;
+  revision?: string;
+  revisions?: string[];
   title: string;
   date: string;
   category: string;

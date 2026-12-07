@@ -14,6 +14,8 @@ type OperationPageProps = {
   }>;
 };
 
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const operations = await getAllOperations();
 

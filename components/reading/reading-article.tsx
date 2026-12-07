@@ -36,6 +36,7 @@ type ReadingArticleProps = {
   source: string;
   sha256: string;
   frontmatter: {
+    id?: string;
     title: string;
     summary: string;
     date: string;
@@ -46,6 +47,7 @@ type ReadingArticleProps = {
     draft?: boolean;
     annotations?: string[];
     revision?: string;
+    revisions?: string[];
   };
   children: ReactNode;
 };
@@ -60,9 +62,13 @@ export async function ReadingArticle({
 }: ReadingArticleProps) {
   const count = (await getPublishedMeterRecords()).length;
   const record =
+    frontmatter.id?.trim() ||
     (list.href === "/archive" ? "LN-" : "EX-") +
-    String(number).padStart(3, "0");
-  const revision = frontmatter.revision || "A";
+      String(number).padStart(3, "0");
+  const revision =
+    frontmatter.revision ||
+    (Array.isArray(frontmatter.revisions) && frontmatter.revisions.at(-1)) ||
+    "A";
   const status = frontmatter.draft ? "Draft" : "Published";
   const annotations = Array.isArray(frontmatter.annotations)
     ? frontmatter.annotations.filter(
