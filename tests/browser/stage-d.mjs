@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
+import { browserArtifacts } from "./artifacts.mjs";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
 const entry = "/operations/example-operation";
-const output = resolve("docs/reference/diffs/stage-d");
-await mkdir(output, { recursive: true });
+
+const output = browserArtifacts("stage-d");
 
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,

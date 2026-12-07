@@ -1,12 +1,9 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
 import { chromium } from "playwright";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
 const demo = process.env.PHASE12_DEMO === "1";
 const empty = process.env.PHASE12_EMPTY_MUSIC === "1";
-const output = resolve("docs/reference/diffs/player-v2");
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
@@ -651,45 +648,27 @@ async function testZoom() {
     const page = await browser.newPage({ viewport: { width, height } });
     const { requests, errors } = await prepare(page);
     const { key, open, button, list, title, playing, closed } = controls(page);
-    const sample = async (state) => {
-      if ([50, 100, 200].includes(zoom)) {
-        await page.evaluate(() => document.fonts.ready);
-        await page.screenshot({
-          path: resolve(output, zoom + "-" + state + ".png"),
-        });
-      }
-    };
     await page.goto(origin);
     await key.waitFor();
     assert.equal((await key.boundingBox()).width, 56);
     await checkLayout(page);
     await open();
     await checkLayout(page);
-    await sample("alpha");
     await button("Beta").click();
     await title(labels[2]);
     await checkLayout(page);
-    await sample("beta");
     await list.click();
     await checkLayout(page);
-    if (zoom === 200) {
-      await page.locator(".lab-player-panel").evaluate((panel) => {
-        panel.scrollTop = panel.scrollHeight;
-      });
-    }
-    await sample("tracks");
     assert.equal(requests.length, 0);
     if ([50, 100, 200].includes(zoom)) {
       await button("Play").click();
       await playing(true);
       await button("Close music player").click();
       await closed();
-      await sample("key-playing");
       await page.evaluate(() =>
         window.playerActions.pause({ action: "pause" })
       );
       await playing(false);
-      await sample("key-paused");
     }
     await page.goto(new URL("/operations/example-operation", origin).href);
     await open();
@@ -720,7 +699,6 @@ try {
   if (!empty) await testVisibility();
   if (!demo && !empty) {
     await testUnavailable();
-    await mkdir(output, { recursive: true });
     await testZoom();
   }
 } finally {

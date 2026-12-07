@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
+import { browserArtifacts } from "./artifacts.mjs";
 import { underlineFits } from "./nav-underline.mjs";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const output = resolve("docs/reference/diffs/stage-c-fixes-2");
+
+const output = browserArtifacts("stage-c-fixes-2");
 const routes = [
   ["/archive", "archive"],
   ["/operations", "operations"],
@@ -13,7 +14,6 @@ const routes = [
   ["/about", "about"],
   ["/about#d-mail", "d-mail"],
 ];
-await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });

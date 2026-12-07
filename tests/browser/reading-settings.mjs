@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
 import { chromium } from "playwright";
 import {
   READING_DEFAULTS,
@@ -8,8 +6,6 @@ import {
 } from "../../lib/reading-settings.ts";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const output = resolve("docs/reference/diffs/stage-c/matrix");
-await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
@@ -160,10 +156,6 @@ try {
           .click();
         await page.locator(".settings-panel[open]").waitFor();
         await checkGeometry(page);
-        await page.screenshot({
-          path: resolve(output, `${name}-${width}-${size}.png`),
-          animations: "disabled",
-        });
       }
       await page.close();
       console.log(

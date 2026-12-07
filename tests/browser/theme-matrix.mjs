@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { browserArtifacts, writeArtifactPng } from "./artifacts.mjs";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
 const stage = process.env.PHASE12_STAGE || "stage-a-fixes";
 const settings = stage === "stage-c";
 const reference = settings ? "panel-and-player.html" : "home.html";
-const output = resolve("docs/reference/diffs", stage);
-await mkdir(output, { recursive: true });
+
+const output = browserArtifacts("theme-matrix");
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
@@ -136,12 +137,13 @@ try {
     { captures, tag: tagArea }
   );
   for (const name of ["pair", "diff", "tagPair"])
-    await writeFile(
+    await writeArtifactPng(
+      page,
       resolve(
         output,
         (settings && name === "tagPair" ? "panelPair" : name) + ".png"
       ),
-      Buffer.from(result[name].split(",")[1], "base64")
+      result[name]
     );
   console.log(
     result.different +
@@ -214,10 +216,6 @@ try {
       assert.equal(geometry.leadWeight, "500");
       assert.equal(geometry.center, "0.05");
       assert.equal(geometry.edge, "0.13");
-      await page.screenshot({
-        path: resolve(output, "home-" + width + ".png"),
-        animations: "disabled",
-      });
       assert.ok(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth

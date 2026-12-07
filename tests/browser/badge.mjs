@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
+import { browserArtifacts } from "./artifacts.mjs";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
 const reference = await readFile("docs/reference/badge.svg", "utf8");
-const output = resolve("docs/reference/diffs/badge-final");
+
+const output = browserArtifacts("badge");
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
-await mkdir(output, { recursive: true });
 
 try {
   for (const dpr of [1, 2]) {

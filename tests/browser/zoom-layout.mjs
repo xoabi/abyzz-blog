@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
 import { chromium } from "playwright";
 
 export const zoomSizes = [
@@ -18,7 +16,6 @@ export const zoomSizes = [
 ];
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const output = resolve("docs/reference/diffs/zoom-layout");
 const routes = [
   "/",
   "/archive",
@@ -34,7 +31,6 @@ const routes = [
   ),
   "/missing-zoom-check",
 ];
-await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
@@ -94,13 +90,6 @@ try {
         { heading, width, height }
       );
       assert.deepEqual(failures, [], percent + "% " + route);
-      if ([50, 100, 200].includes(percent)) {
-        const name =
-          route === "/" ? "home" : route.slice(1).replaceAll(/[/#]/g, "-");
-        await page.screenshot({
-          path: resolve(output, percent + "-" + name + ".png"),
-        });
-      }
     }
     console.log(
       percent +

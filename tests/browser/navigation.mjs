@@ -1,14 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
 import { chromium } from "playwright";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const output = resolve(
-  "docs/reference/diffs",
-  process.env.PHASE12_STAGE || "stage-ab-fixes"
-);
-await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
@@ -41,7 +34,7 @@ await page.addInitScript(() => {
     window.routeFrames.push(frames);
     let finished = false;
     function sample() {
-      frames.push({ rects: rects(), scroll: scrollY });
+      if (frames.length < 120) frames.push(rects().slice(2));
       if (!finished) requestAnimationFrame(sample);
     }
     requestAnimationFrame(sample);
@@ -57,7 +50,6 @@ await page.addInitScript(() => {
 try {
   await page.goto(origin);
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: resolve(output, "stationary-wallpaper.png") });
   const nav = page.getByRole("navigation", { name: "Primary" });
   assert.equal(await nav.locator("[aria-current]").count(), 0);
   const fixture = Boolean(process.env.PHASE12_PUBLISHED_FIXTURE);
@@ -95,14 +87,11 @@ try {
         window.routeFrames.at(-1).length >= 2,
       previous
     );
-    await page.screenshot({
-      path: resolve(output, "transition-" + (path.slice(1) || "home") + ".png"),
-    });
     await page.waitForFunction(() => scrollY === 0);
     await page.waitForTimeout(340);
     const actual = await page.evaluate(() => ({
       rects: window.readRects(),
-      frames: window.routeFrames.at(-1),
+      frames: window.routeFrames.splice(0).at(-1),
       scroll: scrollY,
     }));
     assert.deepEqual(
@@ -113,7 +102,7 @@ try {
     assert.equal(actual.scroll, 0);
     for (const frame of actual.frames)
       assert.deepEqual(
-        frame.rects.slice(2),
+        frame,
         previous.rects.slice(2),
         path + " moved the wallpaper during the transition"
       );

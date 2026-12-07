@@ -1,13 +1,14 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
+import { browserArtifacts, writeArtifactPng } from "./artifacts.mjs";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const output = resolve("docs/reference/diffs/stage-f");
+
+const output = browserArtifacts("entry-fidelity");
 const width = 1280;
 const height = 980;
-await mkdir(output, { recursive: true });
 const font = (await readFile("app/fonts/garamond.woff2")).toString("base64");
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
@@ -90,9 +91,10 @@ try {
     ["pair", result.pair],
     ["diff", result.differences],
   ])
-    await writeFile(
+    await writeArtifactPng(
+      page,
       resolve(output, "entry-" + title + ".png"),
-      Buffer.from(png.split(",")[1], "base64")
+      png
     );
   console.log(
     `Entry exact RGB diff: ${result.count}/${width * height} (${((result.count * 100) / (width * height)).toFixed(3)}%)`

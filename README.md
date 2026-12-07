@@ -77,16 +77,24 @@ wordmark clearance from 320 to 1920 pixels.
 Set `PHASE12_URL` to the local preview origin. The default is
 `http://localhost:3000`. Install Chromium with `npx playwright install chromium`
 or set `PHASE12_BROWSER=msedge` to use Edge. Set `PHASE12_STAGE=stage-c` to
-compare the open panel with the panel mock and save the images under the excluded
-`docs/reference/diffs/stage-c/`. Run `node tests/browser/navigation.mjs` to
+compare the open panel with the panel mock. Run `node tests/browser/navigation.mjs` to
 check route geometry, `node tests/browser/meter.mjs` for meter modes and sound,
 and `node tests/browser/reading-settings.mjs` for the maximum-spacing matrix and
 preference sync.
 
 Run `node tests/browser/stage-e.mjs` against a preview with the regular music
-manifest. It stubs the YouTube API and saves player screenshots under
-`docs/reference/diffs/player-v2/`. Set `PHASE12_DEMO=1` when testing the
+manifest. It stubs the embed API. Set `PHASE12_DEMO=1` when testing the
 development preview with demo tones. The separate `zoom-layout.mjs` script
 checks the page shell across eleven viewport sizes.
+
+Build in this checkout. Browser comparison files go to
+`abyzz-blog-browser-artifacts` inside the OS temporary directory. Passed suites
+delete their outputs on exit. Failed suites retain up to 20 files in total,
+with comparison images at most 1920 px wide. Video and tracing are disabled
+by default.
+
+After stopping the preview and browser checks, run
+`npm run clean:artifacts -- --dry-run` to preview cleanup and
+`npm run clean:artifacts` to remove the listed generated paths.
 
 [Design specification](DESIGN.md) Â· [Sources and credits](SOURCES_AND_CREDITS.md)

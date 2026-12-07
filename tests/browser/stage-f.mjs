@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
 import { chromium } from "playwright";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const output = resolve("docs/reference/diffs/stage-f/routes");
-await mkdir(output, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
@@ -159,12 +155,6 @@ try {
         );
       await page.evaluate(() => document.fonts.ready);
       await check(page, width + " " + label, label === "d-mail");
-      if (width === 1919 || width === 390)
-        await page.screenshot({
-          path: resolve(output, label + "-" + width + ".png"),
-          fullPage: true,
-          animations: "disabled",
-        });
       await overlays(page, width + " " + label);
     }
     console.log(
@@ -314,24 +304,6 @@ try {
   }
   console.log("Tells scan passed on all content routes");
   await utility.close();
-  const gallery = routes
-    .map(
-      ([name, route]) => `
-    <section><h2>${route}</h2>
-      ${[1919, 390].map((width) => `<figure><a href="${name}-${width}.png"><img src="${name}-${width}.png" alt="" loading="lazy"></a><figcaption>${width} px</figcaption></figure>`).join("")}
-    </section>`
-    )
-    .join("");
-  await writeFile(
-    resolve(output, "index.html"),
-    `<!doctype html>
-    <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Stage F route screenshots</title><style>
-      body{font:16px system-ui;margin:24px;background:#0c0a09;color:#f3efe8}
-      section{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1fr);gap:12px;max-width:1300px;margin-block:24px}
-      h2{grid-column:1/-1;margin:0}figure{min-width:0;margin:0}img{width:100%;height:280px;object-fit:contain;object-position:left top}
-    </style><h1>Stage F route screenshots</h1>${gallery}</html>`
-  );
 } finally {
   await browser.close();
 }
