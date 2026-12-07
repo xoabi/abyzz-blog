@@ -1,6 +1,7 @@
 "use client";
 
 import { LAUNCH_DATE } from "@/lib/config";
+import { afterPaint } from "@/lib/after-paint";
 import {
   formatLabTime,
   formatLog,
@@ -14,7 +15,6 @@ import {
   useContext,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -75,7 +75,7 @@ function EvidenceReading({
         : worldline;
   const [initialValue] = useState(value);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const previous = previousReadingRef?.current;
     if (previous === undefined) return;
     // A route still rolls when its reading happens to match the previous one.
@@ -83,8 +83,7 @@ function EvidenceReading({
       previous === initialValue
         ? previous.replace(/\d$/, (digit) => (digit === "0" ? "1" : "0"))
         : previous;
-    const frame = window.requestAnimationFrame(() => setFrom(start));
-    return () => window.cancelAnimationFrame(frame);
+    return afterPaint(() => setFrom(start));
   }, [previousReadingRef, initialValue]);
 
   useEffect(() => {

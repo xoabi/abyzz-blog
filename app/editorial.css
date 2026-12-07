@@ -32,6 +32,7 @@ body {
   position: fixed;
   inset: 0;
   overflow: clip;
+  contain: paint;
   background: var(--bg);
   pointer-events: none;
 }
@@ -49,8 +50,13 @@ body {
   background: url("/schematic.webp") center/cover;
   background-image: image-set(
     url("/schematic.webp") 1x,
-    url("/schematic-2x.webp") 2x
+    url("/schematic-wide.webp") 2x
   );
+}
+@media (max-width: 768px) {
+  .folio-wallpaper span::before {
+    background-image: url("/schematic-small.webp");
+  }
 }
 .folio-wallpaper .wallpaper-edge {
   opacity: 0.13;

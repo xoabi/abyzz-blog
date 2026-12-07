@@ -26,15 +26,19 @@ const serif = localFont({
   src: "./fonts/garamond.woff2",
   weight: "400 800",
   variable: "--font-garamond",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 const machine = localFont({
   src: "./fonts/dg16.woff2",
   variable: "--font-machine",
+  preload: false,
 });
 const display = localFont({
   src: "./fonts/doto.woff2",
   weight: "100 900",
   variable: "--font-display",
+  preload: false,
 });
 export const metadata = baseMetadata;
 export const viewport = { colorScheme: "dark", themeColor: "#0c0a09" };

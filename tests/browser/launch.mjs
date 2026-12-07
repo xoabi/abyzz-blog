@@ -18,9 +18,22 @@ try {
   ]) {
     const response = await page.goto(new URL(route, origin).href);
     assert.equal(response.status(), 200, route);
+    assert.doesNotMatch(response.headers()["x-robots-tag"] ?? "", /noindex/i);
+    assert.equal(await page.locator("html").getAttribute("lang"), "en", route);
     assert.ok(
       (await page.title()).trim().length > 0,
       route + " document title"
+    );
+    assert.ok(
+      (
+        await page.locator('meta[name="description"]').getAttribute("content")
+      )?.trim(),
+      route + " meta description"
+    );
+    assert.doesNotMatch(
+      (await page.locator('meta[name="robots"]').getAttribute("content")) ?? "",
+      /noindex/i,
+      route
     );
     const link = await page
       .locator('link[rel="canonical"]')
@@ -64,9 +77,9 @@ try {
   );
   const robots = await page.request.get(new URL("/robots.txt", origin).href);
   assert.equal(robots.status(), 200);
-  assert.ok(
-    (await robots.text()).includes(new URL("/sitemap.xml", canonical).href)
-  );
+  const rules = await robots.text();
+  assert.doesNotMatch(rules, /^Disallow:\s*\/\s*$/m);
+  assert.ok(rules.includes(new URL("/sitemap.xml", canonical).href));
   const manifest = await (
     await page.request.get(new URL("/site.webmanifest", origin).href)
   ).json();

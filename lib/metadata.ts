@@ -94,16 +94,17 @@ export function createMetadata({
 }): Metadata {
   const url = `${siteConfig.url}${path}`;
   const ogImage = image ?? siteConfig.ogImage;
+  const summary = description?.trim() || siteConfig.description;
 
   return {
     title,
-    description,
+    description: summary,
     alternates: {
       canonical: path,
     },
     openGraph: {
       title: title ?? siteConfig.name,
-      description: description ?? siteConfig.description,
+      description: summary,
       url,
       images: [
         {
@@ -116,7 +117,7 @@ export function createMetadata({
     },
     twitter: {
       title: title ?? siteConfig.name,
-      description: description ?? siteConfig.description,
+      description: summary,
       images: [ogImage],
     },
     ...(noIndex && {

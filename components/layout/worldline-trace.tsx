@@ -1,6 +1,7 @@
 "use client";
 
 import { useReducedMotion } from "@/lib/reduced-motion";
+import { afterPaint } from "@/lib/after-paint";
 import { useEffect, useRef } from "react";
 import { useReadingSettings } from "./reading-preferences";
 
@@ -20,6 +21,7 @@ export function WorldlineTrace() {
     let loading = false;
     let disposed = false;
     let disconnect: VoidFunction | undefined;
+    let cancelStart: VoidFunction | undefined;
 
     function start(event: PointerEvent) {
       if (
@@ -32,16 +34,18 @@ export function WorldlineTrace() {
       last = event;
       if (loading) return;
       loading = true;
-      void import("./worldline-trace-runtime")
-        .then(({ connectTrace }) => {
-          if (disposed) return;
-          window.removeEventListener("pointermove", start);
-          window.removeEventListener("pointerdown", reset);
-          disconnect = connectTrace(canvas!, last);
-        })
-        .catch(() => {
-          loading = false;
-        });
+      cancelStart = afterPaint(() => {
+        void import("./worldline-trace-runtime")
+          .then(({ connectTrace }) => {
+            if (disposed) return;
+            window.removeEventListener("pointermove", start);
+            window.removeEventListener("pointerdown", reset);
+            disconnect = connectTrace(canvas!, last);
+          })
+          .catch(() => {
+            loading = false;
+          });
+      });
     }
     function reset() {
       last = undefined;
@@ -50,6 +54,7 @@ export function WorldlineTrace() {
     window.addEventListener("pointerdown", reset, { passive: true });
     return () => {
       disposed = true;
+      cancelStart?.();
       window.removeEventListener("pointermove", start);
       window.removeEventListener("pointerdown", reset);
       disconnect?.();

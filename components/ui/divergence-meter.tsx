@@ -10,16 +10,19 @@ const medium = localFont({
   src: "../../app/fonts/bonx/bonx-medium.woff2",
   variable: "--bonx-medium",
   adjustFontFallback: false,
+  preload: false,
 });
 const silhouette = localFont({
   src: "../../app/fonts/bonx/bonx-silhouette.woff2",
   variable: "--bonx-silhouette",
   adjustFontFallback: false,
+  preload: false,
 });
 const frame = localFont({
   src: "../../app/fonts/bonx/bonx-frame.woff2",
   variable: "--bonx-frame",
   adjustFontFallback: false,
+  preload: false,
 });
 
 function playDigitLock() {

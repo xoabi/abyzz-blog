@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { afterPaint } from "@/lib/after-paint";
 import { useReadingSettings } from "./reading-preferences";
 
 const key = "abyzz:boot-seen";
@@ -12,12 +13,12 @@ export function FolioMotion() {
     const signal = listeners.signal;
     let timer: number | undefined;
     const stop = () => {
-      window.cancelAnimationFrame(frame);
+      cancelStart();
       window.clearTimeout(timer);
       delete root.dataset.folioBoot;
       listeners.abort();
     };
-    const frame = window.requestAnimationFrame(() => {
+    const cancelStart = afterPaint(() => {
       try {
         if (sessionStorage.getItem(key)) return stop();
         sessionStorage.setItem(key, "1");
