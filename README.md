@@ -18,21 +18,20 @@ Use `npm run dev:warm` in place of `npm run dev` to compile the pages, entries a
 Run the release checks as follows.
 
 ```bash
+export NEXT_PUBLIC_SITE_URL=http://localhost:3000
 npm run lint
 npx --no-install next typegen
 npm run typecheck
 npm test
-NEXT_PUBLIC_SITE_URL=http://localhost:3000 npm run build
+npm run build
 npm run start
 ```
-
-npm uses `package-lock.json`. The older `pnpm-lock.yaml` remains for reference.
 
 ## Environment and deployment
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Public origin for canonical URLs, the sitemap, robots and social metadata. Development defaults to `http://localhost:3000`. Production builds require a valid origin and reject the example.com placeholder. |
+| `NEXT_PUBLIC_SITE_URL` | Public origin for canonical URLs, the sitemap, robots and social metadata. Development defaults to `http://localhost:3000`. Production builds require a valid origin and reject `example.com`. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional address for D-Mail. Visitors can copy it or open their email client. |
 | `NEXT_PUBLIC_PLAYER_DEMO` | Set to `1` in development to replace the playlists with three synthetic tones. |
 

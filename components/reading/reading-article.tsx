@@ -4,10 +4,9 @@ import {
 } from "@/lib/meter-catalog";
 import { EvidenceMeter } from "@/components/ui/evidence-meter";
 import { worldlineFromHash } from "@/lib/meter";
-import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import localFont from "next/font/local";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { AttractorFieldLinks } from "./attractor-field-links";
 import { CodeBlock } from "./code-block";
 import { observationTime } from "./reading-format";
@@ -21,9 +20,9 @@ const initials = localFont({
   preload: false,
 });
 
-export const readingComponents: MDXComponents = {
+export const readingComponents = {
   pre: CodeBlock,
-  table: (props) => (
+  table: (props: ComponentProps<"table">) => (
     <div className={styles.table} role="region" aria-label="Table" tabIndex={0}>
       <table {...props} />
     </div>

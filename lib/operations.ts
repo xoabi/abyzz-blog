@@ -25,7 +25,7 @@ export type Operation = OperationFrontmatter & {
 
 const operationsDirectory = path.join(process.cwd(), "content", "operations");
 
-export async function getOperationSlugs(): Promise<string[]> {
+async function getOperationSlugs(): Promise<string[]> {
   try {
     const files = await fs.readdir(operationsDirectory);
 

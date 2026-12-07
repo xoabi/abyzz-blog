@@ -30,9 +30,11 @@ try {
       )?.trim(),
       route + " meta description"
     );
-    assert.doesNotMatch(
-      (await page.locator('meta[name="robots"]').getAttribute("content")) ?? "",
-      /noindex/i,
+    const robotDirectives = await page
+      .locator('meta[name="robots"], meta[name="googlebot"]')
+      .evaluateAll((nodes) => nodes.map((node) => node.content));
+    assert.ok(
+      robotDirectives.every((value) => !/noindex/i.test(value)),
       route
     );
     const link = await page
@@ -59,12 +61,16 @@ try {
   ]) {
     const response = await page.goto(new URL(route, origin).href);
     assert.equal(response.status(), 404, route);
+    const directives = await page
+      .locator('meta[name="robots"]')
+      .evaluateAll((nodes) => nodes.map((node) => node.content));
     assert.ok(
-      (
-        await page
-          .locator('meta[name="robots"]')
-          .evaluateAll((nodes) => nodes.map((node) => node.content))
-      ).some((content) => /noindex/.test(content))
+      directives.some((content) => /\bnoindex\b/i.test(content)),
+      route
+    );
+    assert.ok(
+      directives.every((content) => !/\bindex\b/i.test(content)),
+      route
     );
   }
   const sitemap = await page.request.get(new URL("/sitemap.xml", origin).href);

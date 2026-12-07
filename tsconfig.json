@@ -33,8 +33,7 @@
     "paths": {
       "@/*": ["./*"],
       "@/components/*": ["./components/*"],
-      "@/lib/*": ["./lib/*"],
-      "@/styles/*": ["./styles/*"]
+      "@/lib/*": ["./lib/*"]
     }
   },
   "include": [

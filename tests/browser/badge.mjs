@@ -15,6 +15,9 @@ const browser = await chromium.launch({
 try {
   for (const dpr of [1, 2]) {
     const page = await browser.newPage({ deviceScaleFactor: dpr });
+    await page.addInitScript(() =>
+      sessionStorage.setItem("abyzz:boot-seen", "1")
+    );
     await page.goto(origin);
     const badge = page.getByRole("button", {
       name: "Reading settings",

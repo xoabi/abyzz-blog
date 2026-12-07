@@ -1,34 +1,10 @@
 "use client";
 
 import { sfx } from "@/lib/sfx";
-import { Volume2, VolumeX } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
 
 function useSoundEnabled() {
   return useSyncExternalStore(sfx.subscribe, sfx.isEnabled, () => false);
-}
-
-export function SoundToggle() {
-  const enabled = useSoundEnabled();
-  const Icon = enabled ? Volume2 : VolumeX;
-
-  return (
-    <button
-      type="button"
-      className="button header-sound cursor-target"
-      data-sfx="custom"
-      aria-label="Sound effects"
-      aria-pressed={enabled}
-      title={enabled ? "Mute sound effects" : "Enable sound effects"}
-      onClick={() => {
-        const next = !sfx.isEnabled();
-        sfx.setEnabled(next);
-        if (next) sfx.play("confirm");
-      }}
-    >
-      <Icon size={16} aria-hidden="true" />
-    </button>
-  );
 }
 
 function soundControl(event: MouseEvent) {

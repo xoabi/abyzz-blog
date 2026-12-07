@@ -191,7 +191,7 @@ try {
     scrollTo(0, 0);
   });
   await page.waitForFunction(() => scrollY === 0);
-  const expanded = await page
+  const headHeight = await page
     .locator(".folio-head")
     .evaluate((el) => el.getBoundingClientRect().height);
   for (const top of [600, 1200, "bottom"]) {
@@ -210,11 +210,12 @@ try {
           : scrollY + innerHeight >= document.documentElement.scrollHeight - 2,
       top
     );
-    await page.waitForFunction(
-      (expanded) =>
-        document.querySelector(".folio-head").getBoundingClientRect().height <
-        expanded - 12,
-      expanded
+    const currentHeight = await page
+      .locator(".folio-head")
+      .evaluate((head) => head.getBoundingClientRect().height);
+    assert.ok(
+      Math.abs(currentHeight - headHeight) <= 1,
+      "stable masthead height"
     );
     const leaks = await page.evaluate(() => {
       const head = document.querySelector(".folio-head");
@@ -246,7 +247,7 @@ try {
     });
     assert.deepEqual(leaks.painting, []);
     assert.equal(leaks.background, "rgb(12, 10, 9)");
-    console.log("Opaque condensed masthead at scroll", top);
+    console.log("Opaque sticky masthead at scroll", top);
   }
   assert.equal(
     await page
@@ -259,13 +260,6 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => scrollTo(0, 0));
   await page.waitForFunction(() => innerWidth === 390 && scrollY === 0);
-  await page.waitForFunction(() => {
-    const slot = document.querySelector(".masthead-slot");
-    return (
-      Number(getComputedStyle(slot).getPropertyValue("--masthead-progress")) ===
-      0
-    );
-  });
   const mobile = await page.evaluate(() => ({
     masthead: document.querySelector(".folio-head").getBoundingClientRect()
       .height,
@@ -273,18 +267,17 @@ try {
       .top,
   }));
   await page.evaluate(() => scrollTo(0, 600));
-  await page.waitForFunction(
-    (height) =>
-      document.querySelector(".folio-head").getBoundingClientRect().height <
-      height - 10,
-    mobile.masthead
-  );
+  await page.waitForFunction(() => scrollY === 600);
+  const mobileHeight = await page
+    .locator(".folio-head")
+    .evaluate((head) => head.getBoundingClientRect().height);
+  assert.ok(Math.abs(mobileHeight - mobile.masthead) < 1);
   const articleTop = await page
     .locator("#main-content")
     .evaluate((el) => el.getBoundingClientRect().top + scrollY);
   assert.ok(
     Math.abs(articleTop - mobile.article) < 1,
-    "mobile condensation shifted the article"
+    "mobile scrolling shifted the article"
   );
 
   await page.setViewportSize({ width: 1280, height: 980 });

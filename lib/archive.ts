@@ -23,7 +23,7 @@ export type ArchiveEntry = ArchiveFrontmatter & {
 
 const archiveDirectory = path.join(process.cwd(), "content", "archive");
 
-export async function getArchiveSlugs(): Promise<string[]> {
+async function getArchiveSlugs(): Promise<string[]> {
   try {
     const files = await fs.readdir(archiveDirectory);
 

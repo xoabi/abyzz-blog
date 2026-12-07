@@ -20,10 +20,6 @@ export function numberReadingEntries(
   }));
 }
 
-export function logLabel(number: number): string {
-  return `Log ${String(number).padStart(3, "0")}`;
-}
-
 export function observationTime(source: string): string {
   const words = source
     .split(/\s+/)

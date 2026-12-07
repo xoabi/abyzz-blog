@@ -647,7 +647,6 @@ html {
   }
 }
 
-.max-w-prose,
 .reading-measure {
   max-inline-size: var(--measure);
 }

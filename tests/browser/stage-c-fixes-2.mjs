@@ -132,6 +132,9 @@ try {
     viewport: { width: 1280, height: 980 },
     reducedMotion: "no-preference",
   });
+  await angles.addInitScript(() =>
+    sessionStorage.setItem("abyzz:boot-seen", "1")
+  );
   await angles.goto(origin);
   const angleBadge = angles.locator(".lab-badge");
   const gear = angleBadge.locator(".badge-gear");
@@ -192,9 +195,9 @@ try {
   await angleBadge.click();
   await angles.waitForFunction(
     () =>
-      document
-        .querySelector(".badge-gear")
-        .style.getPropertyValue("--badge-turn") === "90deg"
+      getComputedStyle(document.querySelector(".badge-gear")).getPropertyValue(
+        "--badge-turn"
+      ) === "90deg"
   );
   await angles.keyboard.press("Escape");
   await angles.locator(".settings-panel").waitFor({ state: "detached" });
@@ -212,9 +215,9 @@ try {
   await angles.waitForURL("**/operations");
   await angles.waitForFunction(
     () =>
-      document
-        .querySelector(".badge-gear")
-        .style.getPropertyValue("--badge-turn") === "135deg"
+      getComputedStyle(document.querySelector(".badge-gear")).getPropertyValue(
+        "--badge-turn"
+      ) === "135deg"
   );
   await angles.emulateMedia({ reducedMotion: "reduce" });
   await angles.waitForFunction(

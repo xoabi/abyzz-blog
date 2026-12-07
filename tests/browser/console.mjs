@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
+const fixture = Boolean(process.env.PHASE12_PUBLISHED_FIXTURE);
+const samples = ["/archive/example-note", "/operations/example-operation"];
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
@@ -9,17 +11,14 @@ const paths = [
   "/",
   "/archive",
   "/operations",
-  "/operations/example-operation",
+  ...samples,
   "/about",
   "/projects",
   "/license",
-  ...(process.env.PHASE12_PUBLISHED_FIXTURE
-    ? [
-        "/archive/example-note",
-        ...["windows", "dfir", "artifacts", "forensics", "testing"].map(
-          (tag) => "/tags/" + tag
-        ),
-      ]
+  ...(fixture
+    ? ["windows", "dfir", "artifacts", "forensics", "testing"].map(
+        (tag) => "/tags/" + tag
+      )
     : []),
   "/about#d-mail",
   "/missing-console-check",
@@ -29,7 +28,8 @@ try {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     const messages = [];
     const url = new URL(path, origin).href;
-    const missing = path === paths.at(-1);
+    const missing =
+      path === paths.at(-1) || (!fixture && samples.includes(path));
     page.on("console", (message) => {
       // The missing document must return an HTTP 404. Chromium reports
       // that status as a network console error with the document URL.
