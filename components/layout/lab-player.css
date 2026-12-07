@@ -88,6 +88,9 @@
     sans-serif;
   transform-origin: bottom left;
 }
+html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
+  width: min(372px, calc(100vw - 58px));
+}
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-reading-motion="reduce"]) .lab-player-panel {
     animation: player-open 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;

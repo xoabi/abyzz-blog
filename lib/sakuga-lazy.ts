@@ -4,6 +4,7 @@ export function withSakuga(
   if (
     typeof window === "undefined" ||
     document.hidden ||
+    document.documentElement.dataset.readingMotion === "reduce" ||
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
     return;

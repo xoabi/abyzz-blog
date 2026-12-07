@@ -18,7 +18,13 @@ try {
   ]) {
     const response = await page.goto(new URL(route, origin).href);
     assert.equal(response.status(), 200, route);
-    const link = await page.locator('link[rel="canonical"]').getAttribute("href");
+    assert.ok(
+      (await page.title()).trim().length > 0,
+      route + " document title"
+    );
+    const link = await page
+      .locator('link[rel="canonical"]')
+      .getAttribute("href");
     assert.equal(new URL(link).href, new URL(route, canonical).href);
     assert.equal(
       await page.locator('meta[property="og:image"]').getAttribute("content"),
@@ -41,9 +47,11 @@ try {
     const response = await page.goto(new URL(route, origin).href);
     assert.equal(response.status(), 404, route);
     assert.ok(
-      (await page.locator('meta[name="robots"]').evaluateAll((nodes) =>
-        nodes.map((node) => node.content)
-      )).some((content) => /noindex/.test(content))
+      (
+        await page
+          .locator('meta[name="robots"]')
+          .evaluateAll((nodes) => nodes.map((node) => node.content))
+      ).some((content) => /noindex/.test(content))
     );
   }
   const sitemap = await page.request.get(new URL("/sitemap.xml", origin).href);

@@ -3,6 +3,8 @@
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -12,60 +14,13 @@ import {
   type ReactNode,
 } from "react";
 import { useReducedMotion } from "@/lib/reduced-motion";
-import { READING_DEFAULTS, type ReadingSettings } from "@/lib/reading-settings";
 import { sfx } from "@/lib/sfx";
-import {
-  updateReadingSettings,
-  useReadingSettings,
-} from "./reading-preferences";
 import { announceOverlay, overlayOpened } from "./overlay-events";
 import "./reading-settings.css";
 
-const toggles = [
-  ["bold", "Bold prose"],
-  ["reduced", "Reduced motion"],
-  ["background", "Background art"],
-  ["cursor", "Cursor trace"],
-  ["sound", "Sound"],
-] as const;
-
-function Range({
-  id,
-  label,
-  value,
-  min,
-  max,
-  step,
-  change,
-}: {
-  id: string;
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  change: (value: number) => void;
-}) {
-  return (
-    <div className="settings-range">
-      <label className="settings-label" htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        type="range"
-        value={value}
-        min={min}
-        max={max}
-        step={step}
-        onChange={(event) => change(event.currentTarget.valueAsNumber)}
-      />
-    </div>
-  );
-}
+const ReadingControls = lazy(() => import("./reading-controls"));
 
 export function ReadingSettingsPanel({ artwork }: { artwork: ReactNode }) {
-  const settings = useReadingSettings();
   const pathname = usePathname();
   const reduced = useReducedMotion();
   const badge = useRef<HTMLButtonElement>(null);
@@ -190,13 +145,6 @@ export function ReadingSettingsPanel({ artwork }: { artwork: ReactNode }) {
     };
   }, [phase, dismiss]);
 
-  function change<K extends keyof ReadingSettings>(
-    key: K,
-    value: ReadingSettings[K]
-  ) {
-    updateReadingSettings({ ...settings, [key]: value });
-  }
-
   function togglePanel() {
     setTurn((value) => value + 90);
     sfx.play("press");
@@ -272,139 +220,9 @@ export function ReadingSettingsPanel({ artwork }: { artwork: ReactNode }) {
                 </svg>
               </button>
             </div>
-            <div className="settings-label" id="settings-size">
-              Text size
-            </div>
-            <div
-              className="settings-options settings-stepper"
-              role="group"
-              aria-labelledby="settings-size"
-            >
-              <button
-                type="button"
-                className="settings-key scoop"
-                aria-label="A− Decrease text size"
-                disabled={settings.size <= 85}
-                onClick={() => change("size", settings.size - 5)}
-              >
-                A−
-              </button>
-              <output
-                className="index-number"
-                aria-label="Text size"
-                aria-live="polite"
-              >
-                <span key={settings.size}>{settings.size}%</span>
-              </output>
-              <button
-                type="button"
-                className="settings-key scoop"
-                aria-label="A+ Increase text size"
-                disabled={settings.size >= 140}
-                onClick={() => change("size", settings.size + 5)}
-              >
-                A+
-              </button>
-            </div>
-            <Range
-              id="line-spacing"
-              label="Line spacing"
-              value={settings.leading}
-              min={1.35}
-              max={1.9}
-              step={0.01}
-              change={(value) => change("leading", value)}
-            />
-            <Range
-              id="letter-spacing"
-              label="Letter spacing"
-              value={settings.tracking}
-              min={-0.01}
-              max={0.06}
-              step={0.001}
-              change={(value) => change("tracking", value)}
-            />
-            <div className="settings-label" id="settings-width">
-              Text width
-            </div>
-            <div
-              className="settings-options"
-              role="group"
-              aria-labelledby="settings-width"
-            >
-              {(["Narrow", "Standard", "Wide"] as const).map((width) => (
-                <button
-                  type="button"
-                  key={width}
-                  className="settings-key scoop"
-                  aria-pressed={settings.width === width}
-                  onClick={() => change("width", width)}
-                >
-                  {width}
-                </button>
-              ))}
-            </div>
-            <div className="settings-label" id="settings-field">
-              Attractor field
-            </div>
-            <div
-              className="settings-options"
-              role="group"
-              aria-labelledby="settings-field"
-            >
-              <button
-                type="button"
-                className="settings-key scoop"
-                aria-pressed={settings.field === "Alpha"}
-                onClick={() => change("field", "Alpha")}
-              >
-                Alpha orange
-              </button>
-              <button
-                type="button"
-                className="settings-key scoop"
-                aria-pressed={settings.field === "Beta"}
-                onClick={() => change("field", "Beta")}
-              >
-                Beta red
-              </button>
-            </div>
-            <div className="settings-switches">
-              {toggles.map(([key, label]) => (
-                <div className="settings-switch-row" key={key}>
-                  <span id={`settings-${key}`}>{label}</span>
-                  <button
-                    type="button"
-                    className="settings-switch"
-                    role="switch"
-                    aria-labelledby={`settings-${key}`}
-                    aria-checked={settings[key]}
-                    onClick={() => change(key, !settings[key])}
-                  >
-                    <span className="scoop" />
-                  </button>
-                </div>
-              ))}
-            </div>
-            <p className="settings-preview">
-              Preview: a timeline is only as good as its weakest timestamp.
-            </p>
-            <Range
-              id="paragraph-spacing"
-              label="Paragraph spacing"
-              value={settings.paragraphGap}
-              min={0.65}
-              max={2}
-              step={0.05}
-              change={(value) => change("paragraphGap", value)}
-            />
-            <button
-              type="button"
-              className="settings-key settings-reset scoop"
-              onClick={() => updateReadingSettings(READING_DEFAULTS)}
-            >
-              Reset
-            </button>
+            <Suspense fallback={<p role="status">Loading settings…</p>}>
+              <ReadingControls />
+            </Suspense>
           </dialog>,
           document.body
         )}

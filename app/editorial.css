@@ -34,7 +34,6 @@ body {
   overflow: clip;
   background: var(--bg);
   pointer-events: none;
-  view-transition-name: schematic-wallpaper;
 }
 .folio-wallpaper span {
   position: absolute;
@@ -531,22 +530,16 @@ html {
 ::view-transition {
   pointer-events: none;
 }
-::view-transition-group(schematic-wallpaper),
 ::view-transition-group(editorial-masthead),
 ::view-transition-group(editorial-footer),
-::view-transition-new(schematic-wallpaper),
 ::view-transition-new(editorial-masthead),
 ::view-transition-new(editorial-footer) {
   animation: none;
   mix-blend-mode: normal;
 }
-::view-transition-old(schematic-wallpaper),
 ::view-transition-old(editorial-masthead),
 ::view-transition-old(editorial-footer) {
   display: none;
-}
-::view-transition-group(schematic-wallpaper) {
-  z-index: -4;
 }
 ::view-transition-group(editorial-masthead) {
   z-index: 2;
@@ -565,6 +558,24 @@ html {
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;
+  }
+}
+@media (pointer: coarse) and (max-width: 800px) and (min-height: 301px) {
+  .folio-head nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 8px;
+  }
+  .folio-head nav a {
+    justify-self: start;
+  }
+}
+@media (pointer: coarse) and (max-width: 540px) and (min-height: 301px) {
+  .folio-head nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .folio-head nav a {
+    font-size: min(calc(17px * var(--text-scale)), max(18px, 4.8vw));
   }
 }
 .folio-nav a::before,

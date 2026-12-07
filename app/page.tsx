@@ -10,10 +10,13 @@ import {
   METER_RENDER_TIME,
 } from "@/lib/meter-catalog";
 
-export const metadata = createMetadata({
-  description: siteConfig.description,
-  path: "/",
-});
+export const metadata = {
+  ...createMetadata({
+    description: siteConfig.description,
+    path: "/",
+  }),
+  title: { absolute: siteConfig.name },
+};
 
 function OutlineGear() {
   const teeth = 26;

@@ -44,7 +44,9 @@ const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value));
 
 function readMemory(key: string): Memory {
   try {
-    const data = JSON.parse(localStorage.getItem(key) ?? "null");
+    const raw =
+      typeof window === "undefined" ? null : localStorage.getItem(key);
+    const data = JSON.parse(raw ?? "null");
     return {
       volume: Number.isFinite(data?.volume)
         ? clamp(data.volume, 1)
@@ -77,14 +79,26 @@ function recall(
 }
 
 export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
+  const key = demo ? "abyzz:player:demo" : "abyzz:player";
+  const fields = useMemo(
+    () => ({
+      Alpha: queue.filter(({ track }) => track.field === "alpha"),
+      Beta: queue.filter(({ track }) => track.field === "beta"),
+    }),
+    [queue]
+  );
+  const [saved] = useState(() => readMemory(key));
+  const [selection, setSelection] = useState(() =>
+    recall(fields.Alpha, "Alpha", saved)
+  );
+  const current = useRef(selection);
+  const memory = useRef<Memory>({ ...saved, fields: { ...saved.fields } });
   const embedHost = useRef<HTMLDivElement>(null);
   const attachEmbed = useCallback((element: HTMLDivElement | null) => {
     embedHost.current = element;
   }, []);
   const engine = useRef<PlaybackEngine>(null);
   const pendingEngine = useRef<Promise<PlaybackEngine | null>>(null);
-  const current = useRef(initial);
-  const memory = useRef<Memory>({ ...defaults, fields: {} });
   const intent = useRef(false);
   const playingNow = useRef(false);
   const resumeOnReturn = useRef(false);
@@ -94,21 +108,12 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   const [unavailable, setUnavailable] = useState<ReadonlySet<string>>(
     new Set()
   );
-  const [selection, setSelection] = useState(initial);
   const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [engaged, setEngaged] = useState(false);
   const [activated, setActivated] = useState(false);
-  const [tracksExpanded, setTracksExpanded] = useState(false);
+  const [tracksExpanded, setTracksExpanded] = useState(saved.expanded);
   const [error, setError] = useState("");
-  const key = demo ? "abyzz:player:demo" : "abyzz:player";
-  const fields = useMemo(
-    () => ({
-      Alpha: queue.filter(({ track }) => track.field === "alpha"),
-      Beta: queue.filter(({ track }) => track.field === "beta"),
-    }),
-    [queue]
-  );
 
   const save = useCallback(
     (next: Selection) => {
@@ -352,26 +357,17 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   }, [demo]);
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      memory.current = readMemory(key);
-      const saved = recall(fields.Alpha, "Alpha", memory.current);
-      current.current = saved;
-      setSelection(saved);
-      setTracksExpanded(memory.current.expanded);
-      engine.current?.setVolume(saved.volume);
-    });
     const flush = () => save(current.current);
     const visibility = () => syncVisibility();
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("focus", visibility);
     return () => {
-      cancelAnimationFrame(frame);
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("focus", visibility);
     };
-  }, [fields, key, save]);
+  }, [save]);
 
   const poll = useEffectEvent(() => sampleClock());
   useEffect(() => {

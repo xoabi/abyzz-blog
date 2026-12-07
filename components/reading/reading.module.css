@@ -399,9 +399,9 @@
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
+  transform-origin: left center;
 }
 .copyButton path {
-  stroke-dasharray: 1;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -417,7 +417,7 @@
   .codeBlock[data-copy="failed"] .copyButton {
     animation: copyError 280ms ease-out both;
   }
-  .copyButton path {
+  .copyButton svg {
     animation: drawCheck 260ms ease-out both;
   }
   .codeWipe {
@@ -444,10 +444,12 @@
 }
 @keyframes drawCheck {
   from {
-    stroke-dashoffset: 1;
+    opacity: 0;
+    transform: scaleX(0);
   }
   to {
-    stroke-dashoffset: 0;
+    opacity: 1;
+    transform: scaleX(1);
   }
 }
 @keyframes copyWipe {

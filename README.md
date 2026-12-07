@@ -1,100 +1,70 @@
 # abyzz blog
 
-A personal cybersecurity blog by Abijith Anna, with lab notes, investigation
-writeups, and interface concepts. Built with Next.js, React, Tailwind CSS, and MDX.
+Personal notes on digital forensics, incident response, security tooling and experiments by Abijith Anna. The site uses Next.js, React, TypeScript, Tailwind CSS and MDX. Reading settings and playback preferences are saved in the browser.
 
-The editorial shell uses a dark palette, a schematic background, and local fonts.
-The home index lists published Lab Notes. The gear badge opens Reading Settings
-for type size, spacing, accent, motion, background art, and sound. Settings are
-saved in the browser and sync between tabs.
+## Run and verify
 
-## Run locally
-
-Use Node.js 22.18 or later in the 22.x series and npm. The release checks ran
-with Node.js 22.23.1 in Ubuntu on WSL.
+Use Node.js 22.18 or later in the 22.x series and npm. Run the commands in this checkout.
 
 ```bash
 npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
-
-Run the checks before starting the production server.
+Open [http://localhost:3000](http://localhost:3000). Run the release checks as follows.
 
 ```bash
 npm run lint
-npx next typegen
+npx --no-install next typegen
 npm run typecheck
 npm test
-npm run build
+NEXT_PUBLIC_SITE_URL=http://localhost:3000 npm run build
 npm run start
 ```
 
-`package-lock.json` is the lockfile for npm installs. The repository also retains
-the earlier `pnpm-lock.yaml`.
+npm uses `package-lock.json`. The older `pnpm-lock.yaml` remains for reference.
 
-## Pages and publishing
+## Environment and deployment
 
-| Page | Route | Source |
-| --- | --- | --- |
-| Home | `/` | `app/page.tsx` |
-| Lab Notes | `/archive`, `/archive/[slug]` | `content/archive/` |
-| Experiments | `/operations`, `/operations/[slug]` | `content/operations/` |
-| Attractor fields | `/tags/[tag]` | Tags on published articles |
-| About | `/about` | `app/about/page.tsx` |
-| D-Mail | `/about#d-mail` | `components/contact/` |
-| Gadgets | `/projects` | `components/projects/projects.tsx` |
-| Profile | `/license` | `app/license/page.tsx` |
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Public origin for canonical URLs, the sitemap, robots and social metadata. Development defaults to `http://localhost:3000`. Production builds require a valid origin and reject the example.com placeholder. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Optional address for D-Mail. Visitors can copy it or open their email client. |
+| `NEXT_PUBLIC_PLAYER_DEMO` | Set to `1` in development to replace the playlists with three synthetic tones. |
 
-Use the example MDX files in the two content directories as starting points.
-The filename determines the slug. Entries marked `draft: true` are available
-in development and excluded from production. Both examples are drafts.
+On Vercel set the public site origin and optional contact address before building. GitHub Actions runs the install, lint, typecheck, unit tests and production build using a local origin. The build and preview run from the checkout. Ignored reference assets stay local.
 
-Set `NEXT_PUBLIC_SITE_URL` to the public origin before building to configure
-canonical URLs, sharing metadata, and the sitemap. Set
-`NEXT_PUBLIC_CONTACT_EMAIL` to show the contact address and fill the recipient
-when D-Mail opens the visitor's email app. An unset address opens a blank draft.
+## Author content
 
-## Music player
+```bash
+npm run new:entry -- archive "Recovering a timeline"
+npm run new:entry -- operations "Testing a parser"
+```
 
-The player loads playlist metadata from `content/music.json` and starts its
-off-screen playback engine on Play. It pauses in a hidden tab and resumes on
-return if it was playing before you left. An empty manifest hides the player.
+The command writes an MDX draft with a stable ID, today's date, a revision list and an empty tag list. It refuses to overwrite an existing slug. Add the summary, tags and article body. The filename determines the URL. Set `draft: false` to publish and redeploy. Production routes, indexes and sitemap omit drafts. Optional `annotations` appear in the article margin on wide screens and inline on narrow screens.
 
-Alpha and Beta are separate playlists. The player opens on Alpha after a
-reload and remembers each field's position independently.
-
-To preview it, put `NEXT_PUBLIC_PLAYER_DEMO=1` in the ignored `.env.local` or
-run `NEXT_PUBLIC_PLAYER_DEMO=1 npm run dev` in WSL. Dev mode generates three
-short tones in browser memory. Production builds exclude the demo.
+| Folder | Contents |
+| --- | --- |
+| `app/` | Route pages, metadata, crawler files, typography and shell CSS |
+| `components/` | Editorial layout, reader controls, the meter, playback and D-Mail |
+| `content/archive/` and `content/operations/` | Lab Notes and Experiments in MDX |
+| `content/music.json` | Alpha and Beta track metadata |
+| `lib/` | Content loaders, settings, rendering and shared domain logic |
+| `public/` | App icons, share image and served visual assets |
+| `scripts/` and `tests/` | Authoring commands and automated verification |
 
 ## Browser checks
 
-`npm run test:browser` compares the production home page and evidence tag
-to the local Phase 12 HTML reference at 1280 × 980. It checks for overflow and
-wordmark clearance from 320 to 1920 pixels.
-Set `PHASE12_URL` to the local preview origin. The default is
-`http://localhost:3000`. Install Chromium with `npx playwright install chromium`
-or set `PHASE12_BROWSER=msedge` to use Edge. Set `PHASE12_STAGE=stage-c` to
-compare the open panel with the panel mock. Run `node tests/browser/navigation.mjs` to
-check route geometry, `node tests/browser/meter.mjs` for meter modes and sound,
-and `node tests/browser/reading-settings.mjs` for the maximum-spacing matrix and
-preference sync.
+Set `PHASE12_URL` to the running preview. Install Chromium with `npx playwright install chromium` or set `PHASE12_BROWSER=msedge` to use an existing Edge installation. Run individual suites with `node tests/browser/<suite>.mjs`.
 
-Run `node tests/browser/stage-e.mjs` against a preview with the regular music
-manifest. It stubs the embed API. Set `PHASE12_DEMO=1` when testing the
-development preview with demo tones. The separate `zoom-layout.mjs` script
-checks the page shell across eleven viewport sizes.
+- `launch` checks production canonical links, icons, the manifest, sitemap, robots and draft exclusion.
+- `stage-g-accessibility` checks both accents in default, settings-open and player-open states with axe-core.
+- `stage-g-matrix` and `zoom-layout` check responsive geometry. `stage-f` includes the editorial tells scan.
+- `stage-g-motion`, `navigation`, `transition-visibility` and `stage-e` cover motion, playback and route changes. `PHASE12_PRODUCTION=1` enables the player network-order check.
+- `test:browser` compares against the local Phase 12 mock. The mock files live under `docs/design-reference/`.
 
-Build in this checkout. Browser comparison files go to
-`abyzz-blog-browser-artifacts` inside the OS temporary directory. Passed suites
-delete their outputs on exit. Failed suites retain up to 20 files in total,
-with comparison images at most 1920 px wide. Video and tracing are disabled
-by default.
+The published-entry sweeps use a local QA build built with the two example entries temporarily published. Run those sweeps with `PHASE12_PUBLISHED_FIXTURE=1` and restore the examples to drafts for the real release build.
 
-After stopping the preview and browser checks, run
-`npm run clean:artifacts -- --dry-run` to preview cleanup and
-`npm run clean:artifacts` to remove the listed generated paths.
+Playwright output goes to `abyzz-blog-browser-artifacts` inside the OS temporary directory. Passed suites delete their output. Failed suites keep up to 20 files in total. Run `npm run clean:artifacts -- --dry-run` to preview the allowlist and `npm run clean:artifacts` after stopping the preview to clear generated artifacts.
 
-[Design specification](DESIGN.md) Â· [Sources and credits](SOURCES_AND_CREDITS.md)
+[Design record](DESIGN.md) · [Sources and credits](SOURCES_AND_CREDITS.md)

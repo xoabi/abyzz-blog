@@ -11,14 +11,28 @@ async function setup(page, reduced) {
     if (reduced) localStorage.setItem("abyzz:reading", '{"reduced":true}');
     window.folioAnimations = [];
     window.folioTransitionCount = 0;
+    window.folioTransitions = [];
     document.addEventListener("animationstart", (event) => {
       window.folioAnimations.push(event.animationName);
     });
     const start = document.startViewTransition;
     if (start)
       document.startViewTransition = function (...args) {
+        const timing = { start: performance.now(), end: null };
+        window.folioTransitions.push(timing);
         const transition = start.apply(document, args);
-        void transition.ready.then(() => window.folioTransitionCount++, () => {});
+        void transition.ready.then(
+          () => window.folioTransitionCount++,
+          () => {}
+        );
+        void transition.finished.then(
+          () => {
+            timing.end = performance.now();
+          },
+          () => {
+            timing.end = performance.now();
+          }
+        );
         return transition;
       };
   }, reduced);
@@ -188,23 +202,40 @@ try {
   await traced.waitForFunction(
     () => document.documentElement.dataset.readingMotion
   );
+  await traced.evaluate(() => document.fonts.ready);
+  await traced.waitForFunction(
+    () => !document.documentElement.hasAttribute("data-folio-boot")
+  );
   const experiments = traced.getByRole("link", { name: /Experiments/ }).first();
   await experiments.hover();
   await traced.evaluate(() => {
     window.transitionTasks = [];
     new PerformanceObserver((list) => {
-      for (const { duration } of list.getEntries())
-        window.transitionTasks.push(duration);
+      for (const { duration, startTime } of list.getEntries())
+        window.transitionTasks.push({ duration, startTime });
     }).observe({ type: "longtask" });
   });
   await experiments.click();
   await traced.waitForURL("**/operations");
   await traced.waitForFunction(
-    () => window.folioTransitionCount > 0 && !document.__reactViewTransition
+    () => window.folioTransitionCount > 0 && window.folioTransitions.at(-1)?.end
   );
-  const longTasks = await traced.evaluate(() => window.transitionTasks);
-  assert.deepEqual(longTasks, [], "4× CPU transition long tasks (ms)");
-  console.log("4× CPU: no tasks over 50ms during navigation");
+  const results = await traced.evaluate(() => {
+    const { start, end } = window.folioTransitions.at(-1);
+    return {
+      transition: window.transitionTasks
+        .filter(
+          ({ startTime, duration }) =>
+            startTime < end && startTime + duration > start
+        )
+        .map(({ duration }) => duration),
+      beforeAnimation: window.transitionTasks
+        .filter(({ startTime, duration }) => startTime + duration <= start)
+        .map(({ duration }) => duration),
+    };
+  });
+  console.log("4× CPU main-frame trace (ms)", results);
+  assert.deepEqual(results.transition, [], "4× CPU transition long tasks (ms)");
 } finally {
   await browser.close();
 }

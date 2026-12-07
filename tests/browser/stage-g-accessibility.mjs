@@ -76,7 +76,7 @@ try {
       });
       await setting.click();
       const dialog = page.getByRole("dialog", { name: "Reading settings" });
-      await dialog.waitFor();
+      await dialog.getByRole("slider", { name: "Line spacing" }).waitFor();
       await scan(page, field + " " + route + " settings");
       await page.keyboard.press("Escape");
       await dialog.waitFor({ state: "detached" });
@@ -92,6 +92,7 @@ try {
       const current = page
         .getByRole("list", { name: /track list/i })
         .locator('[aria-current="true"]');
+      await current.waitFor({ state: "attached" });
       assert.equal(await current.count(), 1);
       await scan(page, field + " " + route + " player");
       await page.keyboard.press("Escape");

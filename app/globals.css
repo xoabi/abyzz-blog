@@ -161,25 +161,13 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(.worldline-enter),
-  ::view-transition-group(.worldline-exit) {
+  ::view-transition-group(.worldline-enter) {
     animation: none;
   }
 
-  ::view-transition-old(.worldline-exit) {
-    animation: worldline-out var(--dur-fast) var(--ease-snap) both;
-    mix-blend-mode: normal;
-  }
   ::view-transition-new(.worldline-enter) {
-    animation: worldline-in var(--dur-base) var(--ease-snap) 100ms both;
+    animation: worldline-in var(--dur-base) var(--ease-snap) both;
     mix-blend-mode: normal;
-  }
-}
-
-@keyframes worldline-out {
-  to {
-    opacity: 0;
-    transform: translateY(-6px);
   }
 }
 

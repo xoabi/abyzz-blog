@@ -61,14 +61,22 @@ export async function ReadingArticle({
   children,
 }: ReadingArticleProps) {
   const count = (await getPublishedMeterRecords()).length;
+  const suppliedId =
+    typeof frontmatter.id === "string" ? frontmatter.id.trim() : "";
   const record =
-    frontmatter.id?.trim() ||
+    suppliedId ||
     (list.href === "/archive" ? "LN-" : "EX-") +
       String(number).padStart(3, "0");
+  const revisions = Array.isArray(frontmatter.revisions)
+    ? frontmatter.revisions
+    : [];
+  const lastRevision = revisions.findLast(
+    (value) => typeof value === "string" && value.trim()
+  );
   const revision =
-    frontmatter.revision ||
-    (Array.isArray(frontmatter.revisions) && frontmatter.revisions.at(-1)) ||
-    "A";
+    typeof frontmatter.revision === "string" && frontmatter.revision.trim()
+      ? frontmatter.revision
+      : lastRevision || "A";
   const status = frontmatter.draft ? "Draft" : "Published";
   const annotations = Array.isArray(frontmatter.annotations)
     ? frontmatter.annotations.filter(
