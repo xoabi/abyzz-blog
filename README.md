@@ -58,12 +58,10 @@ when D-Mail opens the visitor's email app. An unset address opens a blank draft.
 
 ## Music player
 
-Run `npm run audio:sync` before starting the local server. The script copies
-the named MP3s from `docs/reference/` to `public/audio/local/` under ASCII
-filenames. The manifest stores only each track's title, artist, field, and slug.
-Missing destination files are skipped. The player is hidden when no tracks are
-available. These local recordings are excluded from Git and Vercel, and
-deploy builds fail if they find files in the local audio directory.
+The player loads the playlist metadata from `content/music.json` and connects
+to YouTube on Play. The privacy-enhanced embed stays visible while streaming.
+The track list links directly to each video, including tracks unavailable in an
+embed. An empty manifest hides the player.
 
 Alpha and Beta are separate playlists. The player opens on Alpha after a
 reload and remembers each field's position independently.
@@ -86,9 +84,10 @@ check route geometry, `node tests/browser/meter.mjs` for meter modes and sound,
 and `node tests/browser/reading-settings.mjs` for the maximum-spacing matrix and
 preference sync.
 
-With music demo mode active, run `node tests/browser/stage-e.mjs` for playback,
-Media Session, persistence, and overlay checks. Run
-`node tests/browser/player-fidelity.mjs` for the collapsed and expanded mock
-comparisons under `docs/reference/diffs/player-fields/`.
+Run `node tests/browser/stage-e.mjs` against a preview with the regular music
+manifest. It stubs the YouTube API and saves player screenshots under
+`docs/reference/diffs/player-v2/`. Set `PHASE12_DEMO=1` when testing the
+development preview with demo tones. The separate `zoom-layout.mjs` script
+checks the page shell across eleven viewport sizes.
 
 [Design specification](DESIGN.md) Â· [Sources and credits](SOURCES_AND_CREDITS.md)

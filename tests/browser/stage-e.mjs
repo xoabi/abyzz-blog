@@ -1,316 +1,598 @@
 import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
 import { chromium } from "playwright";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
+const demo = process.env.PHASE12_DEMO === "1";
 const empty = process.env.PHASE12_EMPTY_MUSIC === "1";
-const local = process.env.PHASE12_REAL_MEDIA === "1";
-const alpha = local
-  ? ["I WISH", "Distant Strangers"]
-  : ["Signal A", "Signal B"];
-const beta = local ? "Hacking to the Gate" : "Signal C";
-const key = local ? "abyzz:player" : "abyzz:player:demo";
+const output = resolve("docs/reference/diffs/player-v2");
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
+const labels = demo
+  ? ["Signal A", "Signal B", "Signal C"]
+  : ["I WISH", "Distant Strangers", "Hacking to the Gate"];
+const sizes = [
+  [50, 3838, 1900],
+  [67, 2864, 1418],
+  [80, 2399, 1188],
+  [90, 2132, 1056],
+  [100, 1919, 950],
+  [110, 1745, 864],
+  [125, 1535, 760],
+  [150, 1279, 633],
+  [200, 960, 475],
+  [300, 640, 317],
+  [400, 480, 238],
+];
 
-async function open(page) {
-  await page.getByRole("button", { name: "Open music player" }).click();
-  await page.waitForFunction(() =>
-    document
-      .querySelector(".lab-player-panel")
-      ?.getAnimations()
-      .every((animation) => animation.playState === "finished")
-  );
+function installStub() {
+  const stub = (window.embedStub = {
+    blocked: [],
+    instances: 0,
+    calls: [],
+    video: "",
+    time: 0,
+    playing: false,
+  });
+  window.YT = {
+    Player: class {
+      constructor(frame, { events }) {
+        this.events = events;
+        this.frame = frame;
+        stub.instances++;
+        stub.video = new URL(frame.src).pathname.split("/").at(-1);
+        if (window.failBeforeReady && stub.instances === 1) {
+          queueMicrotask(() => events.onError({ target: this, data: 150 }));
+        } else queueMicrotask(() => events.onReady({ target: this }));
+      }
+      loadVideoById({ videoId, startSeconds }) {
+        stub.video = videoId;
+        stub.time = startSeconds;
+        stub.calls.push(["load", videoId, startSeconds]);
+        if (stub.blocked.includes(videoId)) {
+          queueMicrotask(() =>
+            this.events.onError({ target: this, data: 150 })
+          );
+        } else this.playVideo();
+      }
+      playVideo() {
+        stub.playing = true;
+        stub.calls.push(["play"]);
+        queueMicrotask(() => this.events.onStateChange({ data: 1 }));
+      }
+      pauseVideo() {
+        if (!stub.playing) return;
+        stub.playing = false;
+        stub.calls.push(["pause"]);
+        queueMicrotask(() => this.events.onStateChange({ data: 2 }));
+      }
+      seekTo(time) {
+        stub.time = time;
+        stub.calls.push(["seek", time]);
+      }
+      setVolume(volume) {
+        stub.calls.push(["volume", volume]);
+      }
+      mute() {
+        stub.calls.push(["mute"]);
+      }
+      unMute() {
+        stub.calls.push(["unmute"]);
+      }
+      getCurrentTime() {
+        return stub.time;
+      }
+      getDuration() {
+        return 180;
+      }
+      getVideoData() {
+        return { video_id: stub.video };
+      }
+      destroy() {
+        this.frame.remove();
+      }
+    },
+  };
+  window.onYouTubeIframeAPIReady();
 }
 
-try {
-  const page = await browser.newPage({
-    viewport: { width: 1280, height: 980 },
-  });
-  const media = [];
+async function prepare(page) {
+  const requests = [];
+  const errors = [];
   page.on("request", (request) => {
-    if (request.resourceType() === "media" || /\/audio\//.test(request.url()))
-      media.push(request.url());
+    const url = new URL(request.url());
+    if (/youtube(?:-nocookie)?\.com$/.test(url.hostname)) requests.push(url);
   });
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (["warning", "error"].includes(message.type()))
+      errors.push(message.text());
+  });
+  await page.route("https://www.youtube.com/iframe_api", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: "(" + installStub.toString() + ")()",
+    })
+  );
+  await page.route("https://www.youtube-nocookie.com/**", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: '<title>Embed fixture</title><body style="background:#15120e;color:#f1eee6;font:16px system-ui;margin:0;display:grid;place-items:center;height:100vh">YouTube embed fixture</body>',
+    })
+  );
   await page.addInitScript(() => {
-    const session = navigator.mediaSession;
-    if (!session) return;
-    const register = session.setActionHandler.bind(session);
-    window.playerActions = {};
-    session.setActionHandler = (action, handler) => {
-      register(action, handler);
-      window.playerActions[action] = handler;
-    };
     window.playerAnimations = [];
-    for (const event of ["animationstart", "animationend"]) {
+    for (const event of ["animationstart", "animationend"])
       document.addEventListener(event, (detail) => {
         if (detail.animationName.startsWith("player-"))
           window.playerAnimations.push(detail.animationName + "/" + event);
       });
-    }
-  });
-  await page.goto(origin);
-  const player = page.getByRole("complementary", { name: "Music player" });
-  const audio = page.locator("audio");
-  if (empty) {
-    assert.equal(await player.count(), 0);
-    assert.equal(await audio.count(), 0);
-    assert.equal(media.length, 0);
-    console.log("Empty manifest renders no player and requests no audio");
-  } else {
-    const toggle = player.getByRole("button", { name: "Open music player" });
-    const play = player.getByRole("button", { name: "Play", exact: true });
-    const pause = player.getByRole("button", { name: "Pause", exact: true });
-    const next = player.getByRole("button", { name: "Next" });
-    const previous = player.getByRole("button", { name: "Previous" });
-    const panel = page.locator(".lab-player-panel");
-    const title = player.locator(".lab-player-credit strong");
-    const seek = player.getByRole("slider", { name: "Seek" });
-    const volume = player.getByRole("slider", { name: "Volume" });
-    const field = (name) => player.getByRole("button", { name, exact: true });
-    const settingsKey = page.getByRole("button", {
-      name: "Reading settings",
-      exact: true,
-    });
-    const settings = page.getByRole("dialog", { name: "Reading settings" });
-    const waitTitle = (name) =>
-      page.waitForFunction(
-        (name) =>
-          document.querySelector(".lab-player-credit strong")?.textContent ===
-          name,
-        name
-      );
-    const waitPlaying = () =>
-      page.waitForFunction(
-        () => document.querySelector(".lab-player")?.dataset.playing === "true"
-      );
-    const closed = () => panel.waitFor({ state: "detached" });
-    const assertSilent = async () => {
-      assert.deepEqual(
-        await audio.evaluate((el) => [
-          el.preload,
-          el.autoplay,
-          el.getAttribute("src"),
-          el.paused,
-        ]),
-        ["none", false, null, true]
-      );
-      assert.equal(media.length, 0);
+    if (!navigator.mediaSession) return;
+    const register = navigator.mediaSession.setActionHandler.bind(
+      navigator.mediaSession
+    );
+    window.playerActions = {};
+    navigator.mediaSession.setActionHandler = (action, handler) => {
+      register(action, handler);
+      window.playerActions[action] = handler;
     };
+  });
+  return { requests, errors };
+}
 
-    await toggle.waitFor();
-    const box = await toggle.boundingBox();
-    assert.deepEqual(
-      [box.x, 980 - box.y - box.height, box.width, box.height],
-      [16, 22, 56, 56]
-    );
-    await toggle.press("Enter");
-    await field("Alpha").waitFor();
-    assert.equal(await field("Alpha").getAttribute("aria-pressed"), "true");
-    await field("Beta").click();
-    await waitTitle(beta);
-    await field("Alpha").click();
-    await next.press("Space");
-    await waitTitle(alpha[1]);
-    await previous.press("Enter");
-    await waitTitle(alpha[0]);
-    await assertSilent();
-
-    await play.press("Space");
-    await waitPlaying();
-    if (local) assert.ok(media.some((url) => url.includes("/audio/local/")));
-    await page.waitForFunction(
-      (title) => navigator.mediaSession.metadata?.title === title,
-      alpha[0]
-    );
-    await page.locator("h1").click({ position: { x: 24, y: 24 } });
-    await closed();
-    assert.equal(await audio.evaluate((el) => el.paused), false);
-    assert.ok(await toggle.evaluate((el) => el === document.activeElement));
-    assert.equal(
-      await toggle
-        .locator("i")
-        .first()
-        .evaluate((el) => getComputedStyle(el).animationName),
-      "lab-level"
-    );
-    await open(page);
-    await field("Beta").click();
-    await waitTitle(beta);
-    await waitPlaying();
-    assert.ok(await audio.evaluate((el) => el.currentTime < 2));
-    await page.evaluate(() => window.playerActions.pause({ action: "pause" }));
-    await play.waitFor();
-
-    async function seekTo(seconds) {
-      await seek.evaluate((element, value) => {
-        Object.getOwnPropertyDescriptor(
-          HTMLInputElement.prototype,
-          "value"
-        ).set.call(element, String(value));
-        element.dispatchEvent(new Event("change", { bubbles: true }));
-      }, seconds);
-      await page.evaluate(
-        (seconds) =>
-          window.playerActions.seekto({ action: "seekto", seekTime: seconds }),
-        seconds
+function controls(page) {
+  const panel = page.locator(".lab-player-panel");
+  const button = (name) => panel.getByRole("button", { name, exact: true });
+  const key = page.getByRole("button", { name: "Open music player" });
+  return {
+    panel,
+    key,
+    button,
+    list: panel.getByRole("button", { name: /^Tracks/ }),
+    slider: (name) => panel.getByRole("slider", { name }),
+    async open() {
+      await key.click();
+      await page.waitForFunction(() =>
+        document
+          .querySelector(".lab-player-panel")
+          ?.getAnimations()
+          .every((animation) => animation.playState === "finished")
       );
-      await page.waitForFunction(
-        (seconds) =>
-          Math.abs(document.querySelector("audio").currentTime - seconds) < 0.2,
-        seconds
-      );
-    }
+    },
+    closed: () => panel.waitFor({ state: "detached" }),
+    title: (name) =>
+      page.waitForFunction(
+        (label) =>
+          document.querySelector(".lab-player-credit strong")?.textContent ===
+          label,
+        name
+      ),
+    playing: (playing) =>
+      page.waitForFunction(
+        (value) =>
+          document.querySelector(".lab-player")?.dataset.playing ===
+          String(value),
+        playing
+      ),
+  };
+}
 
-    await seekTo(2);
-    await field("Alpha").click();
-    await waitTitle(alpha[0]);
-    assert.equal(await audio.getAttribute("src"), null);
-    await next.click();
-    await play.click();
-    await waitPlaying();
-    await pause.click();
-    await seekTo(4);
-    await volume.press("ArrowLeft");
-    assert.equal(Number(await volume.inputValue()), 0.6);
+async function awaitValue(page, expression) {
+  await page.waitForFunction(expression);
+}
 
-    await settingsKey.click();
-    await settings.waitFor();
-    await closed();
-    await settings.getByRole("button", { name: "Beta red" }).click();
-    await page.waitForFunction(
-      () => document.documentElement.dataset.field === "Beta"
+async function testInteractions() {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 980 },
+  });
+  const { requests, errors } = await prepare(page);
+  const player = controls(page);
+  const { key, panel, button, list, slider, title, playing, closed, open } =
+    player;
+  const settingsKey = page.getByRole("button", {
+    name: "Reading settings",
+    exact: true,
+  });
+  const settings = page.getByRole("dialog", { name: "Reading settings" });
+  const frame = page.locator(".lab-video-mount iframe");
+  await page.goto(origin);
+  if (empty) {
+    assert.equal(await key.count(), 0);
+    assert.equal(requests.length, 0);
+    await page.close();
+    return;
+  }
+  await key.waitFor();
+  assert.deepEqual(await key.boundingBox(), {
+    x: 16,
+    y: 902,
+    width: 56,
+    height: 56,
+  });
+  assert.equal(requests.length, 0);
+  await key.press("Enter");
+  await title(labels[0]);
+  assert.equal(await button("Alpha").getAttribute("aria-pressed"), "true");
+  assert.equal(await list.getAttribute("aria-expanded"), "false");
+  await button("Beta").click();
+  await title(labels[2]);
+  await button("Alpha").click();
+  await button("Next").press("Space");
+  await title(labels[1]);
+  await button("Previous").press("Enter");
+  await title(labels[0]);
+  assert.equal(requests.length, 0, "No YouTube requests before pressing Play");
+  assert.equal(await frame.count(), 0);
+
+  await button("Play").press("Space");
+  await playing(true);
+  if (!demo) {
+    const box = await frame.boundingBox();
+    assert.ok(
+      box.x >= 0 && box.y >= 0 && box.width >= 200 && box.height === 200
     );
-    // The key stays available while settings are open. The new overlay keeps focus.
-    await toggle.click();
-    await settings.waitFor({ state: "detached" });
-    assert.equal(await field("Alpha").getAttribute("aria-pressed"), "true");
-    await field("Beta").click();
+    assert.equal(await frame.count(), 1);
+    const src = new URL(await frame.getAttribute("src"));
+    assert.equal(src.host, "www.youtube-nocookie.com");
+    assert.equal(src.searchParams.get("enablejsapi"), "1");
+    assert.equal(src.searchParams.get("controls"), "1");
+    assert.equal(src.searchParams.get("origin"), new URL(origin).origin);
     assert.equal(
-      await page.evaluate(() => document.documentElement.dataset.field),
-      "Beta"
+      await frame.getAttribute("referrerpolicy"),
+      "strict-origin-when-cross-origin"
     );
-    await field("Alpha").click();
-    assert.equal(
-      await page.evaluate(() => document.documentElement.dataset.field),
-      "Beta"
-    );
-    await waitTitle(alpha[1]);
-    await page.waitForFunction(
-      (key) =>
-        JSON.parse(localStorage.getItem(key)).fields.Beta.position >= 1.9,
-      key
-    );
-    await page.keyboard.press("Escape");
-    await panel
-      .locator("xpath=self::*[@data-closing='true']")
-      .waitFor({ state: "attached" });
-    await closed();
-    const animations = await page.evaluate(() => window.playerAnimations);
-    for (const name of ["player-open", "player-close"])
-      for (const event of ["animationstart", "animationend"])
-        assert.ok(animations.includes(name + "/" + event));
+    assert.equal(requests.length, 2);
+  }
+  await page.waitForFunction(
+    (label) => navigator.mediaSession.metadata?.title === label,
+    labels[0]
+  );
+  await page.locator("h1").click({ position: { x: 24, y: 24 } });
+  await closed();
+  await playing(true);
+  assert.ok(await key.evaluate((el) => el === document.activeElement));
+  assert.equal(
+    await key
+      .locator("i")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "lab-level"
+  );
 
-    await open(page);
-    await page
-      .locator(".folio-nav")
-      .getByRole("link", { name: /Lab Notes/ })
-      .press("Enter");
-    await page.waitForURL("**/archive");
-    await closed();
-    await open(page);
-    await field("Beta").click();
-    await waitTitle(beta);
-    media.length = 0;
-    await page.reload();
-    await open(page);
-    assert.equal(await field("Alpha").getAttribute("aria-pressed"), "true");
-    assert.equal(await title.innerText(), alpha[1]);
-    assert.equal(Number(await volume.inputValue()), 0.6);
-    await assertSilent();
-    await play.click();
-    await page.waitForFunction(
-      () => document.querySelector("audio").currentTime >= 3.9
-    );
-    await pause.click();
-    await field("Beta").click();
-    await waitTitle(beta);
-    await play.click();
-    await page.waitForFunction(
-      () => document.querySelector("audio").currentTime >= 1.9
-    );
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.keyboard.press("Escape");
-    await closed();
-    assert.equal(
-      await toggle
-        .locator("i")
-        .first()
-        .evaluate((el) => getComputedStyle(el).animationName),
-      "none"
-    );
-    console.log(
-      "Playback, Media Session, field memory, independence, animations, outside/Esc/route closing and silent reload passed"
-    );
+  await open();
+  await button("Beta").click();
+  await title(labels[2]);
+  await playing(true);
+  await page.evaluate(() => window.playerActions.pause({ action: "pause" }));
+  await playing(false);
+  await slider("Seek").press("Home");
+  await slider("Seek").press("ArrowRight");
+  assert.ok(Number(await slider("Seek").inputValue()) > 0);
+  await page.evaluate(() =>
+    window.playerActions.seekto({ action: "seekto", seekTime: 2 })
+  );
+  await awaitValue(
+    page,
+    () => Number(document.querySelector('input[aria-label="Seek"]').value) === 2
+  );
 
-    for (const width of [1919, 1280, 390]) {
-      const context = await browser.newContext({
-        viewport: { width, height: width === 390 ? 844 : 980 },
-        reducedMotion: "reduce",
-        ...(width === 390 ? { isMobile: true, hasTouch: true } : {}),
-      });
-      const view = await context.newPage();
-      const check = () =>
-        view.waitForFunction(
-          () => {
-            const player = document.querySelector(".lab-player");
-            const a = player.getBoundingClientRect();
-            return [".folio-footer", "#scroll-ruler", ".settings-panel"].every(
-              (selector) => {
-                const element = document.querySelector(selector);
-                if (
-                  !element ||
-                  getComputedStyle(element).visibility === "hidden"
-                )
-                  return true;
-                const b = element.getBoundingClientRect();
-                return (
-                  a.left >= b.right ||
-                  a.right <= b.left ||
-                  a.top >= b.bottom ||
-                  a.bottom <= b.top
-                );
-              }
-            );
-          },
-          undefined,
-          { timeout: 5000 }
-        );
-      for (const path of ["/", "/operations/example-operation"]) {
-        await view.goto(new URL(path, origin).href);
-        await open(view);
-        await check();
-        await view.evaluate(() =>
-          scrollTo(0, document.documentElement.scrollHeight)
-        );
-        await check();
-        await view
-          .getByRole("button", { name: "Reading settings", exact: true })
-          .click();
-        await view.getByRole("dialog", { name: "Reading settings" }).waitFor();
-        await view.locator(".lab-player-panel").waitFor({ state: "detached" });
-        await check();
-        await open(view);
-        await view.locator(".settings-panel").waitFor({ state: "detached" });
-        await check();
-        assert.equal(
-          await view.evaluate(() => document.documentElement.scrollWidth),
-          width
+  await button("Alpha").click();
+  await title(labels[0]);
+  await playing(false);
+  await button("Next").click();
+  await title(labels[1]);
+  await button("Play").click();
+  await playing(true);
+  await button("Pause").click();
+  await playing(false);
+  await page.evaluate(() =>
+    window.playerActions.seekto({ action: "seekto", seekTime: 4 })
+  );
+  await slider("Volume").press("ArrowLeft");
+  assert.equal(Number(await slider("Volume").inputValue()), 0.6);
+  await button("Mute").click();
+  assert.equal(Number(await slider("Volume").inputValue()), 0);
+  await button("Unmute").click();
+  if (!demo) {
+    assert.ok(
+      await page.evaluate(() =>
+        window.embedStub.calls.some(
+          ([op, value]) => op === "volume" && value === 60
+        )
+      )
+    );
+    assert.ok(
+      await page.evaluate(() =>
+        window.embedStub.calls.some(([op]) => op === "mute")
+      )
+    );
+  }
+
+  await settingsKey.click();
+  await settings.waitFor();
+  await closed();
+  await settings.getByRole("button", { name: "Beta red" }).click();
+  await awaitValue(
+    page,
+    () => document.documentElement.dataset.field === "Beta"
+  );
+  await open();
+  await settings.waitFor({ state: "detached" });
+  assert.equal(await button("Alpha").getAttribute("aria-pressed"), "true");
+  await button("Beta").click();
+  await title(labels[2]);
+  await button("Alpha").click();
+  await title(labels[1]);
+  assert.equal(
+    await page.evaluate(() => document.documentElement.dataset.field),
+    "Beta"
+  );
+  await list.click();
+  if (!demo) {
+    const link = panel.getByRole("link", { name: "I WISH on YouTube" });
+    assert.equal(
+      await link.getAttribute("href"),
+      "https://www.youtube.com/watch?v=keG9jjsyZFs"
+    );
+    assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
+  }
+  await page.keyboard.press("Escape");
+  await page
+    .locator('.lab-player-panel[data-closing="true"]')
+    .waitFor({ state: "attached" });
+  await closed();
+  const animations = await page.evaluate(() => window.playerAnimations);
+  for (const name of ["player-open", "player-close"])
+    for (const event of ["animationstart", "animationend"])
+      assert.ok(animations.includes(name + "/" + event));
+
+  await open();
+  await button("Play").click();
+  await playing(true);
+  await page
+    .locator(".folio-nav")
+    .getByRole("link", { name: /Lab Notes/ })
+    .press("Enter");
+  await page.waitForURL("**/archive");
+  await closed();
+  await playing(true);
+  if (!demo)
+    assert.equal(await page.evaluate(() => window.embedStub.instances), 1);
+  await open();
+  await button("Pause").click();
+  await button("Beta").click();
+  await title(labels[2]);
+  requests.length = 0;
+  await page.reload();
+  await open();
+  await title(labels[1]);
+  assert.equal(await button("Alpha").getAttribute("aria-pressed"), "true");
+  assert.equal(await list.getAttribute("aria-expanded"), "true");
+  await playing(false);
+  assert.equal(requests.length, 0);
+  await button("Play").click();
+  await playing(true);
+  await awaitValue(
+    page,
+    () =>
+      Number(document.querySelector('input[aria-label="Seek"]').value) >= 3.9
+  );
+  await button("Pause").click();
+  await button("Beta").click();
+  await button("Play").click();
+  await playing(true);
+  await awaitValue(
+    page,
+    () =>
+      Number(document.querySelector('input[aria-label="Seek"]').value) >= 1.9
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.keyboard.press("Escape");
+  await closed();
+  assert.equal(
+    await key
+      .locator("i")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "none"
+  );
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log(
+    "Player gestures, Media Session, memory, overlays, track requests, and route persistence passed"
+  );
+}
+
+async function testUnavailable() {
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 980 },
+  });
+  const { errors } = await prepare(page);
+  await page.addInitScript(() => {
+    window.failBeforeReady = true;
+  });
+  const player = controls(page);
+  await page.goto(origin);
+  await player.open();
+  await player.list.click();
+  await player.button("Play").click();
+  await player.title(labels[1]);
+  await player.playing(true);
+  assert.equal(await player.panel.getByText("Unavailable in embed").count(), 1);
+  assert.equal(
+    await player.panel
+      .getByRole("button", { name: "I WISH", exact: true })
+      .isDisabled(),
+    true
+  );
+  await page.evaluate(() => {
+    window.embedStub.blocked = ["9OV_bepBzgY", "jBhuR8olI_Q", "sPLqsLsooJY"];
+  });
+  await player.button("Next").click();
+  await player.panel
+    .getByRole("status")
+    .getByText("No tracks in this field are available in the embed.")
+    .waitFor();
+  assert.equal(await player.button("Play").isDisabled(), true);
+  await player.button("Beta").click();
+  await player.title(labels[2]);
+  await player.button("Play").click();
+  await player.playing(true);
+  assert.equal(await page.locator(".lab-video-mount iframe").count(), 1);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log(
+    "Early iframe error, skipped tracks, and unavailable field recovery passed"
+  );
+}
+
+function checkLayout(page) {
+  return page.waitForFunction(
+    () => {
+      const root = document.querySelector(".lab-player");
+      const display = (element) =>
+        element && element.checkVisibility({ visibilityProperty: true });
+      const rect = root.getBoundingClientRect();
+      function clear(selector) {
+        const element = document.querySelector(selector);
+        if (!display(element)) return true;
+        const b = element.getBoundingClientRect();
+        return (
+          rect.right <= b.left + 1 ||
+          rect.left >= b.right - 1 ||
+          rect.bottom <= b.top + 1 ||
+          rect.top >= b.bottom - 1
         );
       }
-      console.log(width + "px: player, settings, ruler and footer clear");
-      await context.close();
+      const panel = root.querySelector(".lab-player-panel");
+      const pinned =
+        rect.left === 16 &&
+        rect.top >= 0 &&
+        rect.bottom <= innerHeight &&
+        [
+          ".folio-footer",
+          ".folio-head",
+          "#scroll-ruler",
+          ".settings-panel",
+        ].every(clear) &&
+        document.documentElement.scrollWidth <= innerWidth;
+      if (!pinned || !panel) return pinned;
+      const rows = [
+        ".lab-player-fields",
+        ".lab-player-field-caption",
+        ".lab-player-title",
+        ".lab-player-transport",
+        ".lab-player-seek",
+        ".lab-player-volume",
+        ".lab-player-tracks",
+        ".lab-player-queue",
+      ]
+        .map((selector) =>
+          panel.querySelector(selector)?.getBoundingClientRect()
+        )
+        .filter(Boolean);
+      const keys = [...panel.querySelectorAll(".lab-player-fields button")].map(
+        (button) => button.getBoundingClientRect()
+      );
+      const trackNumbers = [
+        ...panel.querySelectorAll(".lab-player-queue .index-number"),
+      ];
+      return (
+        Math.abs(rect.width - Math.min(372, innerWidth - 32)) <= 1 &&
+        rect.height <= Math.min(560, innerHeight - 140) + 1 &&
+        panel.scrollWidth <= panel.clientWidth + 1 &&
+        keys.every((key) => Math.abs(key.top - keys[0].top) <= 1) &&
+        keys[2].right === rows[0].right &&
+        rows.every(
+          (row, index) => !index || row.top >= rows[index - 1].bottom - 1
+        ) &&
+        trackNumbers.every(
+          (number) => getComputedStyle(number).whiteSpace === "nowrap"
+        )
+      );
+    },
+    undefined,
+    { timeout: 4000 }
+  );
+}
+
+async function testZoom() {
+  for (const [zoom, width, height] of sizes) {
+    const page = await browser.newPage({ viewport: { width, height } });
+    const { requests, errors } = await prepare(page);
+    const { key, open, button, list, title, playing, closed } = controls(page);
+    const sample = async (state) => {
+      if ([50, 100, 200].includes(zoom)) {
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({
+          path: resolve(output, zoom + "-" + state + ".png"),
+        });
+      }
+    };
+    await page.goto(origin);
+    await key.waitFor();
+    assert.equal((await key.boundingBox()).width, 56);
+    await checkLayout(page);
+    await open();
+    await checkLayout(page);
+    await sample("alpha");
+    await button("Beta").click();
+    await title(labels[2]);
+    await checkLayout(page);
+    await sample("beta");
+    await list.click();
+    await checkLayout(page);
+    if (zoom === 200) {
+      await page.locator(".lab-player-panel").evaluate((panel) => {
+        panel.scrollTop = panel.scrollHeight;
+      });
     }
+    await sample("tracks");
+    assert.equal(requests.length, 0);
+    if ([50, 100, 200].includes(zoom)) {
+      await button("Play").click();
+      await playing(true);
+      await button("Close music player").click();
+      await closed();
+      await sample("key-playing");
+      await page.evaluate(() =>
+        window.playerActions.pause({ action: "pause" })
+      );
+      await playing(false);
+      await sample("key-paused");
+    }
+    await page.goto(new URL("/operations/example-operation", origin).href);
+    await open();
+    await checkLayout(page);
+    await page.evaluate(() =>
+      scrollTo(0, document.documentElement.scrollHeight)
+    );
+    await checkLayout(page);
+    await page
+      .getByRole("button", { name: "Reading settings", exact: true })
+      .click();
+    await closed();
+    await page.locator(".settings-panel").waitFor();
+    await checkLayout(page);
+    await open();
+    await page.locator(".settings-panel").waitFor({ state: "detached" });
+    await checkLayout(page);
+    assert.deepEqual(errors, []);
+    await page.close();
+    console.log(
+      zoom + "%: player layout, footer, masthead, ruler, and settings passed"
+    );
+  }
+}
+
+try {
+  await testInteractions();
+  if (!demo && !empty) {
+    await testUnavailable();
+    await mkdir(output, { recursive: true });
+    await testZoom();
   }
 } finally {
   await browser.close();

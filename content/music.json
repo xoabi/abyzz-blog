@@ -1,56 +1,56 @@
 [
   {
+    "field": "alpha",
     "title": "I WISH",
     "artist": "The Kid LAROI",
-    "field": "Alpha",
-    "slug": "the-kid-laroi-i-wish"
+    "videoId": "keG9jjsyZFs"
   },
   {
+    "field": "alpha",
     "title": "Distant Strangers",
     "artist": "ONEFOUR feat. The Kid LAROI & Imogen Heap",
-    "field": "Alpha",
-    "slug": "onefour-distant-strangers"
+    "videoId": "9OV_bepBzgY"
   },
   {
+    "field": "alpha",
     "title": "BLEED",
     "artist": "The Kid LAROI",
-    "field": "Alpha",
-    "slug": "the-kid-laroi-bleed"
+    "videoId": "jBhuR8olI_Q"
   },
   {
+    "field": "alpha",
     "title": "JANE DOE",
-    "artist": "Kenshi Yonezu, Hikaru Utada",
-    "field": "Alpha",
-    "slug": "yonezu-utada-jane-doe"
+    "artist": "Kenshi Yonezu & Hikaru Utada",
+    "videoId": "sPLqsLsooJY"
   },
   {
+    "field": "beta",
     "title": "Hacking to the Gate",
-    "artist": "Kanako Itō",
-    "field": "Beta",
-    "slug": "hacking-to-the-gate"
+    "artist": "Kanako Ito",
+    "videoId": "3TADlbgAXHY"
   },
   {
-    "title": "GATE OF STEINER -Main theme- (ELITE)",
-    "artist": "Steins;Gate ELITE soundtrack",
-    "field": "Beta",
-    "slug": "gate-of-steiner-elite"
+    "field": "beta",
+    "title": "GATE OF STEINER (Main theme, ELITE)",
+    "artist": "Steins;Gate OST",
+    "videoId": "vHW28YEEd3I"
   },
   {
+    "field": "beta",
     "title": "Logical",
-    "artist": "Steins;Gate soundtrack",
-    "field": "Beta",
-    "slug": "logical"
+    "artist": "Steins;Gate OST",
+    "videoId": "VMv-VSgDs-k"
   },
   {
+    "field": "beta",
     "title": "ringtone",
-    "artist": "Steins;Gate",
-    "field": "Beta",
-    "slug": "ringtone"
+    "artist": "Steins;Gate OST",
+    "videoId": "vvzejuej5Wg"
   },
   {
+    "field": "beta",
     "title": "Farewell",
-    "artist": "Steins;Gate soundtrack",
-    "field": "Beta",
-    "slug": "farewell"
+    "artist": "Steins;Gate OST",
+    "videoId": "C4SwW-Nzmis"
   }
 ]

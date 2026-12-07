@@ -14,7 +14,7 @@ import { WorldlineContent } from "@/components/layout/worldline-motion";
 import { ScrollRuler } from "@/components/layout/scroll-ruler";
 import { WorldlineTrace } from "@/components/layout/worldline-trace";
 import { LabPlayer } from "@/components/layout/lab-player";
-import { availableMusicTracks } from "@/lib/music";
+import { musicTracks } from "@/lib/music";
 import "./globals.css";
 import "./editorial.css";
 import "@/components/layout/scroll-effects.css";
@@ -58,7 +58,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const musicTracks = availableMusicTracks();
   return (
     <html
       lang="en"

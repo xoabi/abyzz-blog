@@ -514,6 +514,27 @@ body {
   }
 }
 
+@media (max-width: 800px) and (max-height: 300px) {
+  .folio-head {
+    gap: 2px;
+    padding-block: 4px 0;
+  }
+  .folio-head nav {
+    flex-wrap: nowrap;
+    gap: 10px;
+    overflow-x: auto;
+    padding-block-end: 10px;
+  }
+  .folio-head nav a {
+    flex: none;
+    gap: 5px;
+    font-size: calc(14px * var(--text-scale));
+  }
+  .folio-footer {
+    padding-block: 6px 8px;
+  }
+}
+
 @media (min-width: 801px) {
   .entry-index:has(> p) {
     min-height: 177px;

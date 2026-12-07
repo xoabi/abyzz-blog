@@ -74,9 +74,12 @@ try {
           () => document.querySelector(".lab-player").dataset.playing === "true"
         );
         await page.getByRole("button", { name: "Pause", exact: true }).click();
+        const seek = page.getByRole("slider", { name: "Seek" });
+        const track = await seek.boundingBox();
+        await seek.click({
+          position: { x: track.width * 0.34, y: track.height / 2 },
+        });
         await page.evaluate(() => {
-          const audio = document.querySelector("audio");
-          audio.currentTime = audio.duration * 0.34;
           if (document.activeElement instanceof HTMLElement)
             document.activeElement.blur();
         });
@@ -93,11 +96,13 @@ try {
       });
       if (state === "expanded") {
         await page.getByRole("button", { name: "Beta", exact: true }).click();
+        await page.getByRole("button", { name: /^Tracks/ }).click();
         await page.getByRole("list", { name: "Beta track list" }).waitFor();
         await page.screenshot({
           path: resolve(output, `player-beta-${width}.png`),
           animations: "disabled",
         });
+        await page.getByRole("button", { name: /^Tracks/ }).click();
         await page.getByRole("button", { name: "Alpha", exact: true }).click();
         // Render the same saved position used in the Alpha screenshot.
         await page.getByRole("button", { name: "Play", exact: true }).click();

@@ -1,27 +1,35 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useEffectEvent,
+  useMemo,
   useRef,
   useState,
-  useCallback,
-  useMemo,
 } from "react";
-import type { MusicField, PlayerTrack } from "@/lib/music";
+import type { MusicField } from "@/lib/music";
+import {
+  createDemoEngine,
+  createYouTubeEngine,
+  type PlaybackEngine,
+  type PlaybackEvent,
+  type PlayerSource,
+} from "./playback-engine";
 
-export type PlayerSource = { track: PlayerTrack; url: string };
+export type { PlayerSource } from "./playback-engine";
 
-type TrackMemory = { slug?: string; position: number };
-type Memory = {
-  volume: number;
-  fields: Partial<Record<MusicField, TrackMemory>>;
-};
 type Selection = {
   field: MusicField;
   index: number;
   position: number;
   volume: number;
+};
+type Bookmark = { videoId?: string; position: number };
+type Memory = {
+  volume: number;
+  expanded: boolean;
+  fields: Partial<Record<MusicField, Bookmark>>;
 };
 const initial: Selection = {
   field: "Alpha",
@@ -29,19 +37,26 @@ const initial: Selection = {
   position: 0,
   volume: 0.65,
 };
+const defaults: Memory = {
+  volume: initial.volume,
+  expanded: false,
+  fields: {},
+};
 const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value));
 
 function readMemory(key: string): Memory {
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? "null");
+    const data = JSON.parse(localStorage.getItem(key) ?? "null");
     return {
-      fields: saved?.fields ?? {},
-      volume: Number.isFinite(saved?.volume)
-        ? clamp(saved.volume, 1)
+      volume: Number.isFinite(data?.volume)
+        ? clamp(data.volume, 1)
         : initial.volume,
+      expanded: data?.expanded === true,
+      fields:
+        data?.fields && typeof data.fields === "object" ? data.fields : {},
     };
   } catch {
-    return { fields: {}, volume: initial.volume };
+    return { ...defaults, fields: {} };
   }
 }
 
@@ -51,7 +66,7 @@ function recall(
   memory: Memory
 ): Selection {
   const last = memory.fields[field];
-  const index = queue.findIndex(({ track }) => track.slug === last?.slug);
+  const index = queue.findIndex(({ track }) => track.videoId === last?.videoId);
   return {
     field,
     index: Math.max(0, index),
@@ -63,40 +78,55 @@ function recall(
   };
 }
 
+function videoFits() {
+  return innerHeight >= 405 && (innerWidth >= 640 || innerHeight >= 730);
+}
+
 export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
-  const audio = useRef<HTMLAudioElement>(null);
-  const attachAudio = useCallback((element: HTMLAudioElement | null) => {
-    audio.current = element;
+  const embedHost = useRef<HTMLDivElement>(null);
+  const attachEmbed = useCallback((element: HTMLDivElement | null) => {
+    embedHost.current = element;
   }, []);
-  const current = useRef<Selection>(initial);
-  const memory = useRef<Memory>({ volume: initial.volume, fields: {} });
-  const request = useRef(0);
-  const awaitingMetadata = useRef(false);
+  const engine = useRef<PlaybackEngine>(null);
+  const current = useRef(initial);
+  const memory = useRef<Memory>({ ...defaults, fields: {} });
+  const intent = useRef(false);
+  const generation = useRef(0);
+  const loaded = useRef("");
+  const failures = useRef(new Set<string>());
+  const [unavailable, setUnavailable] = useState<ReadonlySet<string>>(
+    new Set()
+  );
   const [selection, setSelection] = useState(initial);
   const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [engaged, setEngaged] = useState(false);
   const [activated, setActivated] = useState(false);
+  const [tracksExpanded, setTracksExpanded] = useState(false);
+  const [videoVisible, setVideoVisible] = useState(false);
   const [error, setError] = useState("");
   const key = demo ? "abyzz:player:demo" : "abyzz:player";
   const fields = useMemo(
     () => ({
-      Alpha: queue.filter(({ track }) => track.field === "Alpha"),
-      Beta: queue.filter(({ track }) => track.field === "Beta"),
+      Alpha: queue.filter(({ track }) => track.field === "alpha"),
+      Beta: queue.filter(({ track }) => track.field === "beta"),
     }),
     [queue]
   );
 
   const save = useCallback(
     (next: Selection) => {
-      const slug = fields[next.field][next.index]?.track.slug;
+      const videoId = fields[next.field][next.index]?.track.videoId;
       memory.current.volume = next.volume;
-      if (slug)
-        memory.current.fields[next.field] = { slug, position: next.position };
+      if (videoId)
+        memory.current.fields[next.field] = {
+          videoId,
+          position: next.position,
+        };
       try {
         localStorage.setItem(key, JSON.stringify(memory.current));
       } catch {
-        // Playback remains available when storage is blocked.
+        /* Storage is optional. */
       }
     },
     [fields, key]
@@ -108,144 +138,232 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     if (persist) save(next);
   }
 
-  useEffect(() => {
-    const media = audio.current;
-    const frame = requestAnimationFrame(() => {
-      memory.current = readMemory(key);
-      const saved = recall(fields.Alpha, "Alpha", memory.current);
-      current.current = saved;
-      setSelection(saved);
-      if (media) media.volume = saved.volume;
-    });
-    function flush() {
-      if (document.visibilityState !== "hidden") return;
-      storePosition();
-    }
-    function storePosition() {
-      if (!media?.readyState || awaitingMetadata.current) return;
-      save({ ...current.current, position: media.currentTime });
-    }
-    window.addEventListener("pagehide", storePosition);
-    document.addEventListener("visibilitychange", flush);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pagehide", storePosition);
-      document.removeEventListener("visibilitychange", flush);
-    };
-  }, [key, fields, save]);
+  function toggleTracks() {
+    memory.current.expanded = !memory.current.expanded;
+    setTracksExpanded(memory.current.expanded);
+    save(current.current);
+  }
 
-  async function play() {
-    const media = audio.current;
-    const source = fields[current.current.field][current.current.index];
-    if (!media || !source) return;
-    const attempt = ++request.current;
-    setActivated(true);
-    setEngaged(true);
-    setError("");
-    if (media.getAttribute("src") !== source.url) {
-      awaitingMetadata.current = true;
-      media.src = source.url;
-    }
-    try {
-      await media.play();
-    } catch (reason) {
-      if (
-        attempt === request.current &&
-        (reason as Error)?.name !== "AbortError"
-      ) {
-        setEngaged(false);
-        setError("Could not play this track.");
-      }
-    }
+  function sampleClock(flush = false) {
+    const clock = engine.current?.clock();
+    if (!clock?.duration || !Number.isFinite(clock.duration) || !loaded.current)
+      return;
+    const position = clamp(clock.position, clock.duration);
+    setDuration(clock.duration);
+    update(
+      { ...current.current, position },
+      flush || Math.floor(position) !== Math.floor(current.current.position)
+    );
   }
 
   function pause() {
-    request.current++;
+    generation.current++;
+    intent.current = false;
+    sampleClock(true);
+    engine.current?.pause();
     setEngaged(false);
-    audio.current?.pause();
+    setPlaying(false);
+  }
+
+  function closeVideo() {
+    pause();
+    setVideoVisible(false);
+  }
+
+  async function play() {
+    const chosen = current.current;
+    const source = fields[chosen.field][chosen.index];
+    if (
+      !engine.current ||
+      !source ||
+      failures.current.has(source.track.videoId)
+    )
+      return;
+    if (!demo && (document.hidden || !videoFits())) {
+      setError(
+        "Open the track on YouTube when there is no room for the video."
+      );
+      return;
+    }
+    const attempt = ++generation.current;
+    intent.current = true;
+    setEngaged(true);
+    setActivated(true);
+    setError("");
+    if (!demo) setVideoVisible(true);
+    try {
+      if (!demo) await new Promise(requestAnimationFrame);
+      if (attempt !== generation.current) return;
+      loaded.current = source.track.videoId;
+      await engine.current?.play(source, chosen.position);
+    } catch (reason) {
+      if (attempt !== generation.current) return;
+      intent.current = false;
+      setEngaged(false);
+      setPlaying(false);
+      setVideoVisible(false);
+      if ((reason as Error)?.name !== "AbortError")
+        setError(
+          "Playback could not start. Try again or open the track on YouTube."
+        );
+    }
+  }
+
+  function nextPlayable(field: MusicField, start: number, direction: number) {
+    const list = fields[field];
+    for (let offset = 1; offset <= list.length; offset++) {
+      const index =
+        (start + direction * offset + list.length * 2) % list.length;
+      const source = list[index];
+      if (source && !failures.current.has(source.track.videoId)) return index;
+    }
+    return -1;
   }
 
   function loadSelection(next: Selection, start: boolean) {
-    const media = audio.current;
-    if (!media) return;
     pause();
-    awaitingMetadata.current = true;
-    if (media.hasAttribute("src")) {
-      media.removeAttribute("src");
-      media.load();
-    }
-    setPlaying(false);
+    loaded.current = "";
     setDuration(0);
     setError("");
     update(next);
     if (start) void play();
   }
 
-  function selectTrack(index: number, explicitlyPlay = false) {
-    const media = audio.current;
-    if (!media || !fields[current.current.field][index]) return;
-    if (current.current.index === index) {
-      if (explicitlyPlay) void play();
+  function selectTrack(index: number) {
+    const selection = current.current;
+    const source = fields[selection.field][index];
+    if (
+      !source ||
+      failures.current.has(source.track.videoId) ||
+      index === selection.index
+    )
       return;
-    }
-    loadSelection(
-      { ...current.current, index, position: 0 },
-      explicitlyPlay || !media.paused
-    );
+    loadSelection({ ...selection, index, position: 0 }, intent.current);
   }
 
   function step(direction: number) {
     const { field, index } = current.current;
-    const length = fields[field].length;
-    if (length > 1) selectTrack((index + direction + length) % length);
+    const candidate = nextPlayable(field, index, direction);
+    if (candidate >= 0) selectTrack(candidate);
   }
 
   function switchField(field: MusicField) {
-    const media = audio.current;
-    if (!media || current.current.field === field) return;
-    const resume = !media.paused;
-    const position =
-      media.readyState && !awaitingMetadata.current
-        ? media.currentTime
-        : current.current.position;
-    save({ ...current.current, position });
-    const next = resume
-      ? { ...current.current, field, index: 0, position: 0 }
-      : recall(fields[field], field, memory.current);
-    loadSelection(next, resume && fields[field].length > 0);
+    if (current.current.field === field) return;
+    const resume = intent.current;
+    const remembered = recall(fields[field], field, memory.current);
+    const index = resume ? nextPlayable(field, -1, 1) : remembered.index;
+    loadSelection(
+      resume && index >= 0 ? { ...remembered, index, position: 0 } : remembered,
+      resume && index >= 0
+    );
   }
 
   function seek(time: number) {
-    const media = audio.current;
-    if (!media?.readyState || !Number.isFinite(media.duration)) return;
-    const position = clamp(time, media.duration);
-    media.currentTime = position;
+    if (!duration || !Number.isFinite(time)) return;
+    const position = clamp(time, duration);
+    engine.current?.seek(position);
     update({ ...current.current, position });
   }
 
-  function changeVolume(value: number) {
-    if (audio.current) audio.current.volume = value;
-    update({ ...current.current, volume: value });
+  function changeVolume(volume: number) {
+    engine.current?.setVolume(volume);
+    update({ ...current.current, volume });
   }
 
-  function metadataLoaded() {
-    const media = audio.current;
-    if (!media?.readyState || !Number.isFinite(media.duration)) return;
-    const start = current.current.position;
-    awaitingMetadata.current = false;
-    setDuration(media.duration);
-    if (start) seek(start >= media.duration ? 0 : start);
-  }
+  const handleEngine = useEffectEvent((event: PlaybackEvent) => {
+    switch (event.state) {
+      case "playing":
+        intent.current = true;
+        setPlaying(true);
+        setEngaged(true);
+        sampleClock();
+        break;
+      case "waiting":
+        setPlaying(false);
+        break;
+      case "paused":
+        if (loaded.current) {
+          intent.current = false;
+          setPlaying(false);
+          setEngaged(false);
+          sampleClock(true);
+        }
+        break;
+      case "ended":
+        intent.current = false;
+        setPlaying(false);
+        setEngaged(false);
+        engine.current?.seek(0);
+        update({ ...current.current, position: 0 });
+        break;
+      case "blocked":
+        intent.current = false;
+        setPlaying(false);
+        setEngaged(false);
+        setError("Press Play in the YouTube player to continue.");
+        break;
+      case "unavailable": {
+        const selected = current.current;
+        if (
+          fields[selected.field][selected.index]?.track.videoId !==
+          event.videoId
+        )
+          return;
+        failures.current.add(event.videoId);
+        setUnavailable(new Set(failures.current));
+        const index = nextPlayable(selected.field, selected.index, 1);
+        loadSelection(
+          index >= 0 ? { ...selected, index, position: 0 } : selected,
+          index >= 0 && intent.current
+        );
+        if (index < 0) setVideoVisible(false);
+        break;
+      }
+    }
+  });
 
-  function trackTime(flush = false) {
-    const media = audio.current;
-    if (!media?.readyState || awaitingMetadata.current) return;
-    const position = media.currentTime;
-    update(
-      { ...current.current, position },
-      flush || Math.floor(position) !== Math.floor(current.current.position)
-    );
-  }
+  const pauseIfHidden = useEffectEvent(() => {
+    if (!demo && document.hidden) pause();
+  });
+  const fitVideo = useEffectEvent(() => {
+    if (videoVisible && !videoFits()) closeVideo();
+  });
+  useEffect(() => {
+    const notify = (event: PlaybackEvent) => handleEngine(event);
+    const playback = demo
+      ? createDemoEngine(notify)
+      : createYouTubeEngine(() => embedHost.current, notify);
+    engine.current = playback;
+    const frame = requestAnimationFrame(() => {
+      memory.current = readMemory(key);
+      const saved = recall(fields.Alpha, "Alpha", memory.current);
+      current.current = saved;
+      setSelection(saved);
+      setTracksExpanded(memory.current.expanded);
+      playback.setVolume(saved.volume);
+    });
+    const flush = () => save(current.current);
+    const visibility = () => pauseIfHidden();
+    const resize = () => fitVideo();
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("resize", resize);
+      playback.destroy();
+      engine.current = null;
+    };
+  }, [demo, fields, key, save]);
+
+  const poll = useEffectEvent(() => sampleClock());
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => poll(), 250);
+    return () => window.clearInterval(timer);
+  }, [playing]);
 
   const hardwareAction = useEffectEvent(
     (action: MediaSessionAction, detail: MediaSessionActionDetails) => {
@@ -266,10 +384,10 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
           if (detail.seekTime !== undefined) seek(detail.seekTime);
           break;
         case "seekbackward":
-          seek((audio.current?.currentTime ?? 0) - (detail.seekOffset ?? 10));
+          seek(current.current.position - (detail.seekOffset ?? 10));
           break;
         case "seekforward":
-          seek((audio.current?.currentTime ?? 0) + (detail.seekOffset ?? 10));
+          seek(current.current.position + (detail.seekOffset ?? 10));
           break;
       }
     }
@@ -310,20 +428,16 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     if (!activated || !("mediaSession" in navigator)) return;
     if (typeof MediaMetadata !== "undefined")
       navigator.mediaSession.metadata = track
-        ? new MediaMetadata({
-            title: track.title,
-            artist: track.artist,
-          })
+        ? new MediaMetadata({ title: track.title, artist: track.artist })
         : null;
-  }, [activated, track]);
+    navigator.mediaSession.playbackState = playing ? "playing" : "paused";
+  }, [activated, track, playing]);
 
-  useEffect(() => {
-    if (activated && "mediaSession" in navigator)
-      navigator.mediaSession.playbackState = playing ? "playing" : "paused";
-  }, [activated, playing]);
-
+  const emptyField =
+    fieldQueue.length > 0 &&
+    fieldQueue.every(({ track }) => unavailable.has(track.videoId));
   return {
-    attachAudio,
+    attachEmbed,
     track,
     fieldQueue,
     switchField,
@@ -332,35 +446,18 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     duration,
     playing,
     engaged,
-    error,
+    error: emptyField
+      ? "No tracks in this field are available in the embed."
+      : error,
     play,
     pause,
     step,
     seek,
     changeVolume,
-    mediaEvents: {
-      onLoadedMetadata: metadataLoaded,
-      onTimeUpdate: () => trackTime(),
-      onPlaying: () => setPlaying(true),
-      onWaiting: () => setPlaying(false),
-      onPause: () => {
-        if (!audio.current?.paused) return;
-        setEngaged(false);
-        setPlaying(false);
-        trackTime(true);
-      },
-      onEnded: () => {
-        setEngaged(false);
-        setPlaying(false);
-        seek(0);
-      },
-      onError: () => {
-        if (audio.current?.hasAttribute("src")) {
-          setEngaged(false);
-          setPlaying(false);
-          setError("Could not play this track.");
-        }
-      },
-    },
+    videoVisible,
+    closeVideo,
+    unavailable,
+    tracksExpanded,
+    toggleTracks,
   };
 }

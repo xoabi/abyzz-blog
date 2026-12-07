@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -39,19 +40,16 @@ function DemoPlayer() {
     });
     return () => {
       live = false;
-      sources.forEach(({ url }) => URL.revokeObjectURL(url));
+      sources.forEach(({ url }) => {
+        if (url) URL.revokeObjectURL(url);
+      });
     };
   }, []);
   return queue.length ? <Player queue={queue} demo /> : null;
 }
 
 function MusicPlayer({ tracks }: { tracks: PlayerTrack[] }) {
-  const [queue] = useState(() =>
-    tracks.map((track) => ({
-      track,
-      url: "/audio/local/" + track.slug + ".mp3",
-    }))
-  );
+  const [queue] = useState(() => tracks.map((track) => ({ track })));
   return <Player queue={queue} demo={false} />;
 }
 
@@ -90,12 +88,12 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
   const previousPath = useRef(pathname);
   const root = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const playKey = useRef<HTMLButtonElement>(null);
   const opened = useRef(false);
+  const revealTracks = useRef(false);
   const restoreKey = useRef(true);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const {
-    attachAudio,
+    attachEmbed,
     track,
     fieldQueue,
     switchField,
@@ -110,7 +108,11 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
     step,
     seek,
     changeVolume,
-    mediaEvents,
+    videoVisible,
+    closeVideo,
+    unavailable,
+    tracksExpanded,
+    toggleTracks,
   } = useLabPlayback(queue, demo);
 
   const finishClose = useCallback(() => {
@@ -128,6 +130,7 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
   }, [phase, reduced, finishClose]);
 
   useEffect(() => () => clearTimeout(closeTimer.current), []);
+  const closeVideoForSettings = useEffectEvent(() => closeVideo());
   useEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
@@ -164,14 +167,39 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
     };
   }, [dismiss, phase]);
 
+  useEffect(() => {
+    if (!videoVisible) return;
+    function settingsOpened(event: Event) {
+      if ((event as CustomEvent).detail === "settings") closeVideoForSettings();
+    }
+    document.addEventListener(overlayOpened, settingsOpened);
+    return () => document.removeEventListener(overlayOpened, settingsOpened);
+  }, [videoVisible]);
+
   useLayoutEffect(() => {
     if (expanded) {
       opened.current = true;
-      playKey.current?.focus({ preventScroll: true });
+      root.current
+        ?.querySelector<HTMLButtonElement>(".lab-player-fields button")
+        ?.focus({ preventScroll: true });
     } else if (opened.current && restoreKey.current) {
       trigger.current?.focus({ preventScroll: true });
     }
   }, [expanded]);
+
+  useLayoutEffect(() => {
+    if (!tracksExpanded || !revealTracks.current) return;
+    revealTracks.current = false;
+    const panel = root.current?.querySelector(".lab-player-panel");
+    const row = panel?.querySelector(".lab-player-queue li");
+    if (!panel || !row) return;
+    panel.scrollTop += Math.max(
+      0,
+      row.getBoundingClientRect().bottom -
+        panel.getBoundingClientRect().bottom +
+        6
+    );
+  }, [tracksExpanded]);
 
   useLayoutEffect(() => {
     const player = root.current;
@@ -183,7 +211,10 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
       frame = 0;
       const rect = footer!.getBoundingClientRect();
       const floor = window.innerHeight - 22;
-      const height = player!.offsetHeight;
+      const panel = player!.querySelector(".lab-player-panel");
+      const height = panel
+        ? Math.min(panel.scrollHeight, Math.max(48, innerHeight - 140), 560)
+        : player!.offsetHeight;
       const baseline = floor - height;
       const overlap =
         rect.left < player!.offsetLeft + player!.offsetWidth &&
@@ -229,7 +260,26 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
       data-phase={phase}
       data-no-trace
     >
-      <audio ref={attachAudio} preload="none" {...mediaEvents} />
+      {!demo && (
+        <section
+          className="lab-player-video"
+          aria-label="YouTube video"
+          hidden={!videoVisible}
+        >
+          <div className="lab-video-heading">
+            <span>YouTube video</span>
+            <button
+              type="button"
+              className="lab-player-key scoop"
+              aria-label="Close video"
+              onClick={closeVideo}
+            >
+              <Glyph name="close" />
+            </button>
+          </div>
+          <div ref={attachEmbed} className="lab-video-mount" />
+        </section>
+      )}
       {!expanded && (
         <button
           ref={trigger}
@@ -281,9 +331,6 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
                 {field}
               </button>
             ))}
-            <span>
-              {selection.field === "Alpha" ? "my songs" : "Steins;Gate"}
-            </span>
             <button
               type="button"
               className="lab-player-key lab-player-close scoop"
@@ -293,6 +340,9 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
               <Glyph name="close" />
             </button>
           </div>
+          <p className="lab-player-field-caption">
+            {selection.field === "Alpha" ? "my songs" : "Steins;Gate"}
+          </p>
           <div className="lab-player-title">
             <span
               className="lab-player-number scoop"
@@ -302,12 +352,7 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
             </span>
             <div className="lab-player-credit">
               <strong>{track?.title ?? "No tracks in this field."}</strong>
-              {track && (
-                <span>
-                  {track.artist} ·{" "}
-                  {demo ? "Local demo" : "Commercial · Local only"}
-                </span>
-              )}
+              {track && <span>{track.artist}</span>}
             </div>
           </div>
           <div className="lab-player-transport">
@@ -321,11 +366,10 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
               <Glyph name="previous" />
             </button>
             <button
-              ref={playKey}
               type="button"
               className="lab-player-key lab-player-play scoop"
               aria-label={engaged ? "Pause" : "Play"}
-              disabled={!track}
+              disabled={!track || unavailable.has(track.videoId)}
               onClick={engaged ? pause : () => void play()}
             >
               <Glyph name={engaged ? "pause" : "play"} />
@@ -343,37 +387,60 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
               {time(selection.position)} / {duration ? time(duration) : "–:–"}
             </span>
           </div>
-          <div className="lab-player-levels">
-            <div className="lab-player-seek">
-              <span className="lab-player-perforation" aria-hidden="true">
-                <i style={{ width: percent + "%" }} />
-              </span>
-              <input
-                type="range"
-                aria-label="Seek"
-                aria-valuetext={time(selection.position)}
-                min="0"
-                max={duration}
-                step="any"
-                value={duration ? selection.position : 0}
-                disabled={!duration}
-                onChange={(event) => seek(event.currentTarget.valueAsNumber)}
-              />
-            </div>
-            <label className="lab-player-volume scoop">
-              <span>Volume</span>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.05"
-                value={selection.volume}
-                aria-valuetext={Math.round(selection.volume * 100) + "%"}
-                onChange={(event) =>
-                  changeVolume(event.currentTarget.valueAsNumber)
-                }
-              />
-            </label>
+          <div className="lab-player-seek">
+            <span className="lab-player-perforation" aria-hidden="true">
+              <i style={{ width: percent + "%" }} />
+            </span>
+            <input
+              type="range"
+              aria-label="Seek"
+              aria-valuetext={time(selection.position)}
+              min="0"
+              max={duration}
+              step="any"
+              value={duration ? selection.position : 0}
+              disabled={!duration}
+              onChange={(event) => seek(event.currentTarget.valueAsNumber)}
+            />
+          </div>
+          <div className="lab-player-volume">
+            <button
+              className="lab-player-key scoop"
+              type="button"
+              aria-label={selection.volume ? "Mute" : "Unmute"}
+              onClick={() => changeVolume(selection.volume ? 0 : 0.65)}
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M4 9h4l5-4v14l-5-4H4z" />
+                <path
+                  d={
+                    selection.volume
+                      ? "M16 9q3 3 0 6m3-8q5 5 0 10"
+                      : "m16 10 4 4m0-4-4 4"
+                  }
+                />
+              </svg>
+            </button>
+            <input
+              type="range"
+              aria-label="Volume"
+              min="0"
+              max="1"
+              step="0.05"
+              value={selection.volume}
+              aria-valuetext={Math.round(selection.volume * 100) + "%"}
+              onChange={(event) =>
+                changeVolume(event.currentTarget.valueAsNumber)
+              }
+            />
           </div>
           {error && (
             <p className="lab-player-error" role="status">
@@ -381,24 +448,55 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
             </p>
           )}
           {fieldQueue.length > 0 && (
+            <button
+              className="lab-player-key lab-player-tracks scoop"
+              type="button"
+              aria-expanded={tracksExpanded}
+              aria-controls="lab-player-track-list"
+              onClick={() => {
+                revealTracks.current = !tracksExpanded;
+                toggleTracks();
+              }}
+            >
+              Tracks ({fieldQueue.length})
+            </button>
+          )}
+          {tracksExpanded && fieldQueue.length > 0 && (
             <ol
+              id="lab-player-track-list"
               className="lab-player-queue"
               aria-label={selection.field + " track list"}
             >
               {fieldQueue.map(({ track: item }, index) => (
-                <li key={item.slug}>
+                <li key={item.videoId}>
                   <button
                     type="button"
                     aria-current={
                       index === selection.index ? "true" : undefined
                     }
-                    onClick={() => selectTrack(index, true)}
+                    disabled={unavailable.has(item.videoId)}
+                    onClick={() => selectTrack(index)}
                   >
                     <span className="index-number" aria-hidden="true">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <span>{item.title}</span>
+                    <span title={item.title}>{item.title}</span>
                   </button>
+                  {unavailable.has(item.videoId) && (
+                    <span className="lab-track-unavailable">
+                      Unavailable in embed
+                    </span>
+                  )}
+                  {!demo && (
+                    <a
+                      href={`https://www.youtube.com/watch?v=${item.videoId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={item.title + " on YouTube"}
+                    >
+                      YouTube
+                    </a>
+                  )}
                 </li>
               ))}
             </ol>

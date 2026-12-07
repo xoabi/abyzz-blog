@@ -41,6 +41,19 @@ export default function AboutPage(): ReactNode {
         <h2 id="credits-heading">Credits</h2>
         <ul className="reading-measure">
           <li>
+            Audio is streamed from YouTube embeds.{" "}
+            <a className="folio-link" href="https://www.youtube.com/t/terms">
+              YouTube Terms of Service
+            </a>
+            {" · "}
+            <a
+              className="folio-link"
+              href="https://policies.google.com/privacy"
+            >
+              Google Privacy Policy
+            </a>
+          </li>
+          <li>
             Portfolio template by{" "}
             <a
               className="folio-link"

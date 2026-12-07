@@ -52,10 +52,10 @@ export function createDemoTones() {
         0.19 * envelope * (Math.sin(cycle) + 0.15 * Math.sin(2 * cycle));
     }
     const track: PlayerTrack = {
-      slug: "demo-" + (index + 1),
+      videoId: "demo-" + (index + 1),
       title,
       artist: "Demo tones",
-      field: index === 2 ? "Beta" : "Alpha",
+      field: index === 2 ? "beta" : "alpha",
     };
     return { track, url: URL.createObjectURL(wave(samples, sampleRate)) };
   });
