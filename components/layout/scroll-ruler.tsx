@@ -156,53 +156,55 @@ export function ScrollRuler() {
   const value = position.percent + "%";
 
   return (
-    <div
-      id="scroll-ruler"
-      className="scroll-ruler"
-      ref={track}
-      data-scrollable={Boolean(position.maximum)}
-      data-engaged={engaged}
-      data-dragging={dragging}
-      role={accessible ? "scrollbar" : undefined}
-      tabIndex={accessible ? 0 : undefined}
-      aria-hidden={accessible ? undefined : true}
-      aria-label={accessible ? "Page scroll position" : undefined}
-      aria-controls={accessible ? "folio-scroll-content" : undefined}
-      aria-orientation={accessible ? "vertical" : undefined}
-      aria-valuemin={accessible ? 0 : undefined}
-      aria-valuemax={accessible ? 100 : undefined}
-      aria-valuenow={accessible ? position.percent : undefined}
-      aria-valuetext={
-        accessible
-          ? [value, position.heading].filter(Boolean).join(", ")
-          : undefined
-      }
-      onPointerDown={start}
-      onPointerMove={move}
-      onPointerUp={end}
-      onPointerCancel={end}
-      onLostPointerCapture={end}
-      onKeyDown={keyDown}
-    >
-      <span className="scroll-ruler-ticks" aria-hidden="true">
-        {ticks.map((tick) => (
-          <i key={tick} style={{ top: tick * 10 + "%" }} />
-        ))}
-      </span>
-      <span
-        className="scroll-ruler-thumb"
-        style={{
-          height: position.thumb,
-          transform: `translateY(${position.offset}px)`,
-        }}
-        aria-hidden="true"
+    <aside aria-label="Reading progress" aria-hidden={!accessible}>
+      <div
+        id="scroll-ruler"
+        className="scroll-ruler"
+        ref={track}
+        data-scrollable={Boolean(position.maximum)}
+        data-engaged={engaged}
+        data-dragging={dragging}
+        role={accessible ? "scrollbar" : undefined}
+        tabIndex={accessible ? 0 : undefined}
+        aria-hidden={accessible ? undefined : true}
+        aria-label={accessible ? "Page scroll position" : undefined}
+        aria-controls={accessible ? "folio-scroll-content" : undefined}
+        aria-orientation={accessible ? "vertical" : undefined}
+        aria-valuemin={accessible ? 0 : undefined}
+        aria-valuemax={accessible ? 100 : undefined}
+        aria-valuenow={accessible ? position.percent : undefined}
+        aria-valuetext={
+          accessible
+            ? [value, position.heading].filter(Boolean).join(", ")
+            : undefined
+        }
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={end}
+        onPointerCancel={end}
+        onLostPointerCapture={end}
+        onKeyDown={keyDown}
       >
-        <span className="scroll-ruler-marker scoop" />
-        <span className="scroll-ruler-readout scoop">
-          {value}
-          {position.heading && <span>{position.heading}</span>}
+        <span className="scroll-ruler-ticks" aria-hidden="true">
+          {ticks.map((tick) => (
+            <i key={tick} style={{ top: tick * 10 + "%" }} />
+          ))}
         </span>
-      </span>
-    </div>
+        <span
+          className="scroll-ruler-thumb"
+          style={{
+            height: position.thumb,
+            transform: `translateY(${position.offset}px)`,
+          }}
+          aria-hidden="true"
+        >
+          <span className="scroll-ruler-marker scoop" />
+          <span className="scroll-ruler-readout scoop">
+            {value}
+            {position.heading && <span>{position.heading}</span>}
+          </span>
+        </span>
+      </div>
+    </aside>
   );
 }

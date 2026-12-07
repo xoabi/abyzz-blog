@@ -245,7 +245,7 @@ export function ReadingSettingsPanel() {
               dismiss();
             }}
           >
-            <header>
+            <div className="settings-heading">
               <h2 id="reading-settings-title">Reading settings</h2>
               <button
                 type="button"
@@ -267,7 +267,7 @@ export function ReadingSettingsPanel() {
                   />
                 </svg>
               </button>
-            </header>
+            </div>
             <div className="settings-label" id="settings-size">
               Text size
             </div>
@@ -279,7 +279,7 @@ export function ReadingSettingsPanel() {
               <button
                 type="button"
                 className="settings-key scoop"
-                aria-label="Decrease text size"
+                aria-label="A− Decrease text size"
                 disabled={settings.size <= 85}
                 onClick={() => change("size", settings.size - 5)}
               >
@@ -295,7 +295,7 @@ export function ReadingSettingsPanel() {
               <button
                 type="button"
                 className="settings-key scoop"
-                aria-label="Increase text size"
+                aria-label="A+ Increase text size"
                 disabled={settings.size >= 140}
                 onClick={() => change("size", settings.size + 5)}
               >

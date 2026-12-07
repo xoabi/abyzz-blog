@@ -556,6 +556,17 @@ html {
   position: relative;
   white-space: nowrap;
 }
+@media (pointer: coarse) {
+  .folio-head nav {
+    row-gap: 2px;
+  }
+  .folio-head nav a,
+  .folio-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+}
 .folio-nav a::before,
 .folio-nav a::after {
   content: "";

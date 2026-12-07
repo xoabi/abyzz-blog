@@ -63,13 +63,13 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
 .settings-panel::backdrop {
   background: transparent;
 }
-.settings-panel header,
+.settings-heading,
 .settings-switch-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.settings-panel header {
+.settings-heading {
   gap: 8px;
 }
 .settings-panel h2 {
@@ -138,6 +138,11 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
   margin: 0;
   accent-color: var(--nixie);
   cursor: pointer;
+}
+@media (pointer: coarse) {
+  .settings-range input {
+    min-block-size: 44px;
+  }
 }
 .settings-range {
   padding-block-end: 5px;
