@@ -41,7 +41,7 @@ const SOUNDS = {
   // Start with a triangle click, then jump to a quiet rising blip.
   confirm: [0.22, 0.025, 500, 0.001, 0.022, 0.055, 1, 1.2, 2, 0, 220, 0.018],
   // A short buzz when a digit locks. Keep shorter than the digit stagger.
-  nixie: [0.1, 0.03, 260, 0.001, 0.008, 0.016, 1, 1.4, -2, 0, 0, 0, 0, 0.23],
+  nixie: [0.45, 0.03, 260, 0.001, 0.008, 0.016, 1, 1.4, -2, 0, 0, 0, 0, 0.23],
   // Two soft pitches, with the second note raised by 190 Hz.
   dmail: [0.31, 0, 620, 0.004, 0.08, 0.086, 0, 1, 0, 0, 190, 0.065],
   // A narrow, short warble with a bent triangle carrier.
