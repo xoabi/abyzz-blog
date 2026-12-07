@@ -14,8 +14,21 @@ const links = [
 ];
 
 function subscribe(callback: () => void) {
-  const observer = new MutationObserver(callback);
-  observer.observe(document.body, { childList: true, subtree: true });
+  const observer = new MutationObserver((records) => {
+    if (
+      records.some(({ addedNodes, removedNodes }) =>
+        [...addedNodes, ...removedNodes].some(
+          (node) =>
+            node instanceof Element &&
+            (node.matches("[data-not-found]") ||
+              node.querySelector("[data-not-found]"))
+        )
+      )
+    )
+      callback();
+  });
+  const folio = document.querySelector(".folio");
+  if (folio) observer.observe(folio, { childList: true, subtree: true });
   window.addEventListener("hashchange", callback);
   window.addEventListener("popstate", callback);
   return () => {
@@ -67,6 +80,7 @@ export function FolioNavigation() {
     <nav ref={nav} className="folio-nav" aria-label="Primary">
       {links.map(({ href, label }, index) => (
         <Link
+          prefetch={false}
           href={href}
           key={href}
           aria-current={active === href ? "page" : undefined}

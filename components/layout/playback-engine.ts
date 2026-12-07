@@ -1,6 +1,6 @@
 import type { PlayerTrack } from "@/lib/music";
 
-export type PlayerSource = { track: PlayerTrack; url?: string };
+export type PlayerSource = { track: PlayerTrack };
 export type PlaybackEvent =
   | { state: "playing" | "waiting" | "paused" | "ended" | "blocked" }
   | { state: "unavailable"; videoId: string };
@@ -16,8 +16,12 @@ export interface PlaybackEngine {
 
 type Notify = (event: PlaybackEvent) => void;
 
-export function createDemoEngine(notify: Notify): PlaybackEngine {
+export function createDemoEngine(
+  notify: Notify,
+  createTone: (id: string) => string
+): PlaybackEngine {
   const sound = new Audio();
+  const urls = new Map<string, string>();
   sound.preload = "none";
   let resumeAt = 0;
   sound.onloadedmetadata = () => {
@@ -31,10 +35,15 @@ export function createDemoEngine(notify: Notify): PlaybackEngine {
   sound.onended = () => notify({ state: "ended" });
   return {
     async play(source, position) {
-      if (!source.url) return;
-      if (sound.getAttribute("src") !== source.url) {
+      const id = source.track.videoId;
+      let url = urls.get(id);
+      if (!url) {
+        url = createTone(id);
+        urls.set(id, url);
+      }
+      if (sound.getAttribute("src") !== url) {
         resumeAt = position;
-        sound.src = source.url;
+        sound.src = url;
       } else if (
         sound.readyState &&
         Math.abs(sound.currentTime - position) > 0.5
@@ -59,6 +68,7 @@ export function createDemoEngine(notify: Notify): PlaybackEngine {
       sound.pause();
       sound.removeAttribute("src");
       sound.load();
+      urls.forEach((url) => URL.revokeObjectURL(url));
     },
   };
 }

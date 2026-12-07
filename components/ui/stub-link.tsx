@@ -32,7 +32,7 @@ export function StubLink({
       {label}
     </a>
   ) : (
-    <Link href={href} className="stub scoop" prefetch={prefetch ?? null}>
+    <Link href={href} className="stub scoop" prefetch={prefetch ?? false}>
       {label}
     </Link>
   );

@@ -1,5 +1,3 @@
-import type { PlayerTrack } from "@/lib/music";
-
 const tones = [
   { title: "Signal A", notes: [196, 247, 294, 392], seconds: 12 },
   { title: "Signal B", notes: [220, 330, 277, 440], seconds: 15 },
@@ -32,31 +30,26 @@ function wave(samples: Float32Array, rate: number) {
   return new Blob([data.buffer], { type: "audio/wav" });
 }
 
-export function createDemoTones() {
-  return tones.map(({ title, notes, seconds }, index) => {
-    const sampleRate = 8000;
-    const buffer = new AudioBuffer({
-      sampleRate,
-      length: sampleRate * seconds,
-      numberOfChannels: 1,
-    });
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) {
-      const t = i / sampleRate;
-      const beat = t / 0.75;
-      const phase = beat % 1;
-      const envelope = Math.min(1, phase * 16, (1 - phase) * 5);
-      const pitch = notes[Math.floor(beat) % notes.length]!;
-      const cycle = 2 * Math.PI * pitch * t;
-      samples[i] =
-        0.19 * envelope * (Math.sin(cycle) + 0.15 * Math.sin(2 * cycle));
-    }
-    const track: PlayerTrack = {
-      videoId: "demo-" + (index + 1),
-      title,
-      artist: "Demo tones",
-      field: index === 2 ? "beta" : "alpha",
-    };
-    return { track, url: URL.createObjectURL(wave(samples, sampleRate)) };
+export function createDemoTone(id: string) {
+  const tone = tones[Number(id.at(-1)) - 1];
+  if (!tone) throw new Error("Unknown demo track");
+  const { notes, seconds } = tone;
+  const sampleRate = 8000;
+  const buffer = new AudioBuffer({
+    sampleRate,
+    length: sampleRate * seconds,
+    numberOfChannels: 1,
   });
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) {
+    const t = i / sampleRate;
+    const beat = t / 0.75;
+    const phase = beat % 1;
+    const envelope = Math.min(1, phase * 16, (1 - phase) * 5);
+    const pitch = notes[Math.floor(beat) % notes.length]!;
+    const cycle = 2 * Math.PI * pitch * t;
+    samples[i] =
+      0.19 * envelope * (Math.sin(cycle) + 0.15 * Math.sin(2 * cycle));
+  }
+  return URL.createObjectURL(wave(samples, sampleRate));
 }

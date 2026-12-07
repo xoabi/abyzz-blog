@@ -68,7 +68,6 @@
 @keyframes reveal-index {
   from {
     transform: translateY(8px);
-    opacity: 0.72;
   }
 }
 @keyframes drift-wallpaper {

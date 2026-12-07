@@ -241,6 +241,17 @@ async function testInteractions() {
   });
   const settings = page.getByRole("dialog", { name: "Reading settings" });
   const frame = page.locator(".lab-player-embed iframe");
+  const engineSource = "youtube-nocookie.com/embed/";
+  const production = process.env.PHASE12_PRODUCTION && !demo && !empty;
+  const scripts = [];
+  if (production)
+    page.on("response", (response) => {
+      if (
+        response.request().resourceType() === "script" &&
+        response.url().startsWith(new URL("/_next/", origin).href)
+      )
+        scripts.push(response.text());
+    });
   await page.goto(origin);
   if (empty) {
     assert.equal(await key.count(), 0);
@@ -256,8 +267,29 @@ async function testInteractions() {
     height: 56,
   });
   assert.equal(requests.length, 0);
+  if (production)
+    assert.ok(
+      (await Promise.all(scripts)).every(
+        (script) => !script.includes(engineSource)
+      )
+    );
+  const engineChunk =
+    production &&
+    page.waitForResponse(
+      async (response) =>
+        response.request().resourceType() === "script" &&
+        response.url().startsWith(new URL("/_next/", origin).href) &&
+        (await response.text()).includes(engineSource)
+    );
   await key.press("Enter");
   await title(labels[0]);
+  if (engineChunk) {
+    const response = await engineChunk;
+    console.log(
+      "Playback chunk requested after Open:",
+      new URL(response.url()).pathname
+    );
+  }
   assert.equal(await button("Alpha").getAttribute("aria-pressed"), "true");
   assert.equal(await list.getAttribute("aria-expanded"), "false");
   await button("Beta").click();

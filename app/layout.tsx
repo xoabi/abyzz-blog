@@ -7,13 +7,14 @@ import {
   ReadingPreferences,
 } from "@/components/layout/reading-preferences";
 import { ReadingSettingsPanel } from "@/components/layout/reading-settings-panel";
+import { BadgeArtwork } from "@/components/layout/badge-artwork";
 import { SoundInteractions } from "@/components/layout/sound-effects";
 import { SkipToContent } from "@/components/layout/skip-to-content";
 import { FolioNavigation } from "@/components/layout/folio-navigation";
 import { WorldlineContent } from "@/components/layout/worldline-motion";
 import { ScrollRuler } from "@/components/layout/scroll-ruler";
 import { WorldlineTrace } from "@/components/layout/worldline-trace";
-import { LabPlayer } from "@/components/layout/lab-player";
+import { LabPlayerGate } from "@/components/layout/lab-player-gate";
 import { FolioMotion } from "@/components/layout/folio-motion";
 import { musicTracks } from "@/lib/music";
 import "./globals.css";
@@ -49,7 +50,7 @@ function Masthead() {
       <FolioNavigation />
       <div className="masthead-field">
         <AttractorFieldLabel />
-        <ReadingSettingsPanel />
+        <ReadingSettingsPanel artwork={<BadgeArtwork />} />
       </div>
     </header>
   );
@@ -85,14 +86,16 @@ export default function RootLayout({
             <footer className="folio-footer">
               <span className="caps">El Psy Kongroo</span>
               <span>
-                <Link href="/about#credits">Credits</Link> ·{" "}
-                <a href="https://github.com/xoabi/abyzz-blog">Source</a>
+                <Link href="/about#credits" prefetch={false}>
+                  Credits
+                </Link>{" "}
+                · <a href="https://github.com/xoabi/abyzz-blog">Source</a>
               </span>
             </footer>
           </div>
           <ScrollRuler />
           {(musicTracks.length > 0 || playerDemo) && (
-            <LabPlayer tracks={musicTracks} demo={playerDemo} />
+            <LabPlayerGate tracks={musicTracks} demo={playerDemo} />
           )}
         </ReadingPreferences>
       </body>

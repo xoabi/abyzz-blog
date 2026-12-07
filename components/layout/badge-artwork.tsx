@@ -1,12 +1,6 @@
-import { useId, type CSSProperties, type Ref } from "react";
+import { useId } from "react";
 
-export function BadgeArtwork({
-  rotation,
-  spinRef,
-}: {
-  rotation: number;
-  spinRef: Ref<SVGGElement>;
-}) {
+export function BadgeArtwork() {
   const clip = useId();
   return (
     <svg viewBox="0 0 1728 1684" width="44" height="44" aria-hidden="true">
@@ -27,12 +21,7 @@ export function BadgeArtwork({
         />
         <g clipPath={"url(#" + clip + ")"}>
           <g transform="translate(8135 8044)">
-            <g
-              className="badge-gear"
-              transform="rotate(0)"
-              ref={spinRef}
-              style={{ "--badge-turn": rotation + "deg" } as CSSProperties}
-            >
+            <g className="badge-gear" transform="rotate(0)">
               <g transform="translate(-8135 -8044)">
                 <path
                   className="badge-gear-fill"

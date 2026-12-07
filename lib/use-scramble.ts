@@ -1,6 +1,5 @@
 "use client";
 
-import { scheduleFrame } from "@/lib/gsap-frame";
 import { useReducedMotion } from "@/lib/reduced-motion";
 import {
   alignScrambleStart,
@@ -16,6 +15,11 @@ type ScrambleOptions = {
   onSettled?: (() => void) | undefined;
   onDigitLock?: (() => void) | undefined;
 };
+
+function scheduleFrame(callback: FrameRequestCallback): VoidFunction {
+  const frame = requestAnimationFrame(callback);
+  return () => cancelAnimationFrame(frame);
+}
 
 export function useScramble(
   target: string,

@@ -54,13 +54,22 @@ export function ScrollRuler() {
         active = heading;
       }
       if (maximum && scrollY >= maximum - 2) active = headings.at(-1)!;
-      setPosition({
+      const next = {
         maximum,
         thumb,
         percent: Math.round(fraction * 100),
         offset: fraction * (length - thumb),
         heading: active?.textContent?.trim() ?? "",
-      });
+      };
+      setPosition((current) =>
+        current.maximum === next.maximum &&
+        current.thumb === next.thumb &&
+        current.percent === next.percent &&
+        current.offset === next.offset &&
+        current.heading === next.heading
+          ? current
+          : next
+      );
     }
 
     function queue() {

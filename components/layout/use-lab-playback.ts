@@ -9,12 +9,10 @@ import {
   useState,
 } from "react";
 import type { MusicField } from "@/lib/music";
-import {
-  createDemoEngine,
-  createYouTubeEngine,
-  type PlaybackEngine,
-  type PlaybackEvent,
-  type PlayerSource,
+import type {
+  PlaybackEngine,
+  PlaybackEvent,
+  PlayerSource,
 } from "./playback-engine";
 
 export type { PlayerSource } from "./playback-engine";
@@ -84,6 +82,7 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     embedHost.current = element;
   }, []);
   const engine = useRef<PlaybackEngine>(null);
+  const pendingEngine = useRef<Promise<PlaybackEngine | null>>(null);
   const current = useRef(initial);
   const memory = useRef<Memory>({ ...defaults, fields: {} });
   const intent = useRef(false);
@@ -177,7 +176,6 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     const source = fields[chosen.field][chosen.index];
     if (
       document.hidden ||
-      !engine.current ||
       !source ||
       failures.current.has(source.track.videoId)
     )
@@ -188,8 +186,11 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     setActivated(true);
     setError("");
     try {
+      const playback = engine.current ?? (await pendingEngine.current);
+      if (attempt !== generation.current || document.hidden) return;
+      if (!playback) throw new Error("Playback engine is unavailable");
       loaded.current = source.track.videoId;
-      await engine.current?.play(source, chosen.position);
+      await playback.play(source, chosen.position);
     } catch (reason) {
       if (attempt !== generation.current) return;
       intent.current = false;
@@ -325,18 +326,39 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     }
   });
   useEffect(() => {
+    let disposed = false;
     const notify = (event: PlaybackEvent) => handleEngine(event);
-    const playback = demo
-      ? createDemoEngine(notify)
-      : createYouTubeEngine(() => embedHost.current, notify);
-    engine.current = playback;
+    pendingEngine.current = import("./playback-engine")
+      .then(async ({ createDemoEngine, createYouTubeEngine }) => {
+        const tones =
+          process.env.NODE_ENV === "development" && demo
+            ? await import("./demo-tones")
+            : null;
+        if (disposed) return null;
+        const playback = tones
+          ? createDemoEngine(notify, tones.createDemoTone)
+          : createYouTubeEngine(() => embedHost.current, notify);
+        engine.current = playback;
+        playback.setVolume(current.current.volume);
+        return playback;
+      })
+      .catch(() => null);
+    return () => {
+      disposed = true;
+      engine.current?.destroy();
+      engine.current = null;
+      pendingEngine.current = null;
+    };
+  }, [demo]);
+
+  useEffect(() => {
     const frame = requestAnimationFrame(() => {
       memory.current = readMemory(key);
       const saved = recall(fields.Alpha, "Alpha", memory.current);
       current.current = saved;
       setSelection(saved);
       setTracksExpanded(memory.current.expanded);
-      playback.setVolume(saved.volume);
+      engine.current?.setVolume(saved.volume);
     });
     const flush = () => save(current.current);
     const visibility = () => syncVisibility();
@@ -348,10 +370,8 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("focus", visibility);
-      playback.destroy();
-      engine.current = null;
     };
-  }, [demo, fields, key, save]);
+  }, [fields, key, save]);
 
   const poll = useEffectEvent(() => sampleClock());
   useEffect(() => {

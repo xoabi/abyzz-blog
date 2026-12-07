@@ -8,6 +8,8 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
+  type ReactNode,
 } from "react";
 import { useReducedMotion } from "@/lib/reduced-motion";
 import { READING_DEFAULTS, type ReadingSettings } from "@/lib/reading-settings";
@@ -16,7 +18,6 @@ import {
   updateReadingSettings,
   useReadingSettings,
 } from "./reading-preferences";
-import { BadgeArtwork } from "./badge-artwork";
 import { announceOverlay, overlayOpened } from "./overlay-events";
 import "./reading-settings.css";
 
@@ -63,14 +64,13 @@ function Range({
   );
 }
 
-export function ReadingSettingsPanel() {
+export function ReadingSettingsPanel({ artwork }: { artwork: ReactNode }) {
   const settings = useReadingSettings();
   const pathname = usePathname();
   const reduced = useReducedMotion();
   const badge = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const closeKey = useRef<HTMLButtonElement>(null);
-  const innerGear = useRef<SVGGElement>(null);
   const lastPath = useRef(pathname);
   const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
   const closeTimer = useRef<number>(undefined);
@@ -133,7 +133,8 @@ export function ReadingSettingsPanel() {
   const [turn, setTurn] = useState(0);
 
   function gearSpeed(faster: boolean) {
-    const animation = innerGear.current
+    const animation = badge.current
+      ?.querySelector(".badge-gear")
       ?.getAnimations()
       .find(
         (effect) =>
@@ -216,6 +217,9 @@ export function ReadingSettingsPanel() {
         aria-label="Reading settings"
         aria-controls="reading-settings"
         aria-expanded={open}
+        style={
+          { "--badge-turn": (reduced ? 0 : turn) + "deg" } as CSSProperties
+        }
         onClick={togglePanel}
         data-sfx="custom"
         onPointerEnter={() => gearSpeed(true)}
@@ -225,7 +229,7 @@ export function ReadingSettingsPanel() {
         onFocus={() => gearSpeed(true)}
         onBlur={() => gearSpeed(badge.current?.matches(":hover") ?? false)}
       >
-        <BadgeArtwork rotation={reduced ? 0 : turn} spinRef={innerGear} />
+        {artwork}
       </button>
       {open &&
         createPortal(

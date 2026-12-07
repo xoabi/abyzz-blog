@@ -132,6 +132,7 @@ export function WorldlineTrace() {
     }
 
     window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerdown", stop, { passive: true });
     window.addEventListener("resize", stop, { passive: true });
     document.addEventListener("visibilitychange", gate);
     connection?.addEventListener("change", gate);
@@ -139,6 +140,7 @@ export function WorldlineTrace() {
     return () => {
       stop();
       window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", stop);
       window.removeEventListener("resize", stop);
       document.removeEventListener("visibilitychange", gate);
       connection?.removeEventListener("change", gate);
