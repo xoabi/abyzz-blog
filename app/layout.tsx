@@ -14,10 +14,12 @@ import { WorldlineContent } from "@/components/layout/worldline-motion";
 import { ScrollRuler } from "@/components/layout/scroll-ruler";
 import { WorldlineTrace } from "@/components/layout/worldline-trace";
 import { LabPlayer } from "@/components/layout/lab-player";
+import { FolioMotion } from "@/components/layout/folio-motion";
 import { musicTracks } from "@/lib/music";
 import "./globals.css";
 import "./editorial.css";
 import "@/components/layout/scroll-effects.css";
+import "@/components/layout/folio-motion.css";
 
 const serif = localFont({
   src: "./fonts/garamond.woff2",
@@ -65,6 +67,7 @@ export default function RootLayout({
     >
       <body>
         <ReadingPreferences>
+          <FolioMotion />
           <SoundInteractions />
           <SkipToContent />
           <div className="folio-wallpaper" aria-hidden="true">

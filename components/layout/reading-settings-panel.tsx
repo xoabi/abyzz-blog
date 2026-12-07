@@ -290,7 +290,7 @@ export function ReadingSettingsPanel() {
                 aria-label="Text size"
                 aria-live="polite"
               >
-                {settings.size}%
+                <span key={settings.size}>{settings.size}%</span>
               </output>
               <button
                 type="button"

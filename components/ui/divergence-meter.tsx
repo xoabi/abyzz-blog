@@ -70,7 +70,12 @@ export function DivergenceMeter({
       data-scrambling={digits !== value}
     >
       {Array.from(digits, (character, index) => (
-        <span className="tube" aria-hidden="true" key={index}>
+        <span
+          className="tube"
+          aria-hidden="true"
+          key={index}
+          style={{ "--boot-order": index } as CSSProperties}
+        >
           <span className="tube-mesh">0</span>
           <span className="tube-ghost">0</span>
           {character === "." ? (

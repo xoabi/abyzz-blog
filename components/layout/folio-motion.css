@@ -1,0 +1,83 @@
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reading-motion="reduce"]) {
+    &[data-folio-boot] .tube :is(.tube-filament, .tube-decimal) {
+      animation: boot-tube 340ms ease-out calc(var(--boot-order) * 65ms) both;
+    }
+    &[data-folio-boot] .badge-gear {
+      animation: boot-gear 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+    .stub span:last-child {
+      transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .lab-player-number,
+    .settings-stepper output > span {
+      animation: numeral-select 280ms ease-in-out;
+    }
+    .entry-index li a:is(:hover, :focus-visible) strong {
+      transform: translateX(8px);
+    }
+    .entry-index li a:is(:hover, :focus-visible) .pulley {
+      transform: rotate(12deg);
+    }
+    .stub:active span:last-child {
+      transform: translateX(6px);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-reading-motion="reduce"])
+      .entry-index
+      li:not(:focus-within)
+      > :is(a, .belt-static) {
+      animation: reveal-index linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 100%;
+    }
+    @media (min-width: 769px) {
+      html:not([data-reading-motion="reduce"]) .folio-wallpaper span::before {
+        bottom: -40px;
+        animation: drift-wallpaper linear both;
+        animation-timeline: scroll(root block);
+      }
+      html:not([data-reading-motion="reduce"]) .outline-gear {
+        animation: turn-gear linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+}
+
+@keyframes boot-tube {
+  from {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  64% {
+    opacity: 0.78;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes boot-gear {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes reveal-index {
+  from {
+    transform: translateY(8px);
+    opacity: 0.72;
+  }
+}
+@keyframes drift-wallpaper {
+  to {
+    transform: translateY(-40px);
+  }
+}
+@keyframes turn-gear {
+  to {
+    transform: rotate(40deg);
+  }
+}

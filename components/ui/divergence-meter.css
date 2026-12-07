@@ -112,7 +112,9 @@
   outline-offset: -9px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .divergence-meter[data-live="false"] .tube-bloom {
+  html:not([data-reading-motion="reduce"])
+    .divergence-meter[data-live="false"]
+    .tube-bloom {
     animation: tube-ignite 170ms ease-out both;
   }
 }
@@ -134,7 +136,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .divergence-meter[data-live="true"] .tube-bloom {
+  html:not([data-reading-motion="reduce"])
+    .divergence-meter[data-live="true"]
+    .tube-bloom {
     animation: tube-ignite 110ms ease-out;
   }
 }

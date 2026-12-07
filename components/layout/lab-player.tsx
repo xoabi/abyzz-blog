@@ -321,6 +321,7 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
             <div className="lab-player-title">
               <span
                 className="lab-player-number scoop"
+                key={track?.videoId ?? selection.field}
                 aria-label={"Track " + (selection.index + 1)}
               >
                 {track ? String(selection.index + 1).padStart(2, "0") : "–"}

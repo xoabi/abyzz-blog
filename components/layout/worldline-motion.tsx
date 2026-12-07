@@ -13,6 +13,10 @@ function installHiddenTabTransitionFix() {
 
   const withHiddenTabFix: typeof start = (options) => {
     const transition = start.call(document, options);
+    if (
+      document.documentElement.dataset.readingMotion === "reduce" ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) transition.skipTransition();
     const ready = transition.ready.catch((error: unknown) => {
       // Bundled React handles the original Chromium message as an expected
       // skip, but reports the newer message with the hidden-document suffix.
@@ -38,13 +42,6 @@ function installHiddenTabTransitionFix() {
   };
 }
 
-function syncScrollState() {
-  document.documentElement.toggleAttribute(
-    "data-page-scrolled",
-    window.scrollY > 0
-  );
-}
-
 export function WorldlineContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const previous = useRef(pathname);
@@ -53,21 +50,10 @@ export function WorldlineContent({ children }: { children: ReactNode }) {
   useLayoutEffect(installHiddenTabTransitionFix, []);
 
   useLayoutEffect(() => {
-    syncScrollState();
-    window.addEventListener("scroll", syncScrollState, { passive: true });
-    window.addEventListener("resize", syncScrollState);
-    return () => {
-      window.removeEventListener("scroll", syncScrollState);
-      window.removeEventListener("resize", syncScrollState);
-    };
-  }, []);
-
-  useLayoutEffect(() => {
     if (previous.current === pathname) return;
     previous.current = pathname;
     if (!window.location.hash)
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    syncScrollState();
   }, [pathname]);
 
   return (
