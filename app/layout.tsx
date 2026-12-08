@@ -1,5 +1,4 @@
 import { MeterHistoryProvider } from "@/components/ui/evidence-meter";
-import { Handjet } from "next/font/google";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { baseMetadata } from "@/lib/metadata";
@@ -31,11 +30,20 @@ const serif = localFont({
   display: "swap",
   adjustFontFallback: "Times New Roman",
 });
-const handjet = Handjet({
-  subsets: ["latin"],
-  weight: "variable",
+const handjet = localFont({
+  src: "./fonts/handjet-latin.woff2",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
   variable: "--font-handjet",
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "size-adjust", value: "129.625%" },
+    {
+      prop: "unicode-range",
+      value: "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+    },
+  ],
 });
 const japanese = localFont({
   src: "./fonts/dotgothic16-ja.woff2",

@@ -140,7 +140,6 @@ body {
   gap: 8px;
   align-items: baseline;
   font: 500 calc(17px * var(--text-scale)) var(--font-ui);
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
 }
 .folio-head nav a[aria-current="page"],
@@ -164,7 +163,6 @@ body {
 .folio-footer-actions,
 .entry-index header a {
   font: 500 calc(15px * var(--text-scale)) var(--font-ui);
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
   color: var(--ink-dim);
 }
@@ -226,7 +224,6 @@ body {
   background: var(--nixie);
   color: var(--bg);
   font: 500 calc(19px * var(--text-scale)) var(--font-ui);
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
 }
 .stub span:first-child {
@@ -305,7 +302,6 @@ body {
 }
 .tag-paper p {
   font: 500 calc(17px * var(--text-scale))/1.8 var(--font-ui);
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
   margin-top: 12px;
 }
@@ -384,7 +380,6 @@ body {
 }
 .entry-meta {
   font: 500 calc(16px * var(--text-scale)) var(--font-ui);
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
   color: var(--ink-dim);
   max-width: 38%;
@@ -760,7 +755,6 @@ html {
 .ticket-status {
   font-family: var(--font-ui);
   font-weight: 500;
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
 }
 .d-mail-ticket {

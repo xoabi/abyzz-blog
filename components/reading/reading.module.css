@@ -7,7 +7,6 @@
   color: var(--ink-dim);
   font-family: var(--font-ui);
   font-weight: 500;
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
   font-size: calc(16px * var(--text-scale));
   line-height: 1.5;
@@ -276,7 +275,6 @@
 .entryMeta {
   grid-area: details;
   font: 500 calc(16px * var(--text-scale))/1.5 var(--font-ui);
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
   color: var(--ink-dim);
 }
@@ -331,7 +329,6 @@
   overflow: auto;
   scrollbar-width: thin;
   font: 500 calc(15px * var(--text-scale))/1.5 var(--font-ui);
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
 }
 .contents h2,
@@ -358,7 +355,6 @@
   grid-area: margin;
   min-width: 0;
   font: 500 calc(16px * var(--text-scale))/1.55 var(--font-ui);
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
 }
 .annotations {
@@ -393,7 +389,6 @@
   display: grid;
   grid-template-columns: minmax(78px, 110px) minmax(0, 1fr);
   font: 500 calc(16px * var(--text-scale))/1.9 var(--font-ui);
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
 }
 .provenance dt {
@@ -414,7 +409,6 @@
   --corner: 7px;
   background: var(--key-fill);
   font: 500 calc(15px * var(--text-scale))/1.2 var(--font-ui);
-  font-size-adjust: var(--ui-x-height);
   letter-spacing: var(--ui-tracking);
   cursor: pointer;
 }

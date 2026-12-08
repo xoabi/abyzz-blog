@@ -24,7 +24,7 @@ The interface uses one dark ground. Alpha (orange) and Beta (red) change the pag
 
 The three reading measures are 54ch, 66ch and 80ch. Reading settings support 85–140% text size, line and letter spacing, paragraph spacing, and stronger prose. Defaults use a 1.55 leading and 66ch measure. Truncated player labels use 1.3 leading and block padding so the descenders have room at every text setting. Both accents meet AA against the brightest theoretical wallpaper blend.
 
-`--font-ui` uses Handjet with its default element grid and shape axes. UI text uses weight 500 where specified, 0.01em tracking and a 0.61 x-height adjustment. The Japanese-only DotGothic16 subset loads when Japanese glyphs need it. Code uses a system monospace face.
+`--font-ui` uses a preloaded Latin Handjet subset with its default element grid and shape, a variable weight axis, and a 129.625% face scale. UI text uses weight 500 where specified and 0.01em tracking. The swap fallback uses matched widths and vertical metrics. The Japanese-only DotGothic16 subset loads when Japanese glyphs need it. Code uses a system monospace face.
 
 ## Edges and controls
 
