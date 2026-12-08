@@ -235,6 +235,12 @@ try {
   await utility.goto(new URL("/about#d-mail", origin).href);
   const send = utility.getByRole("link", { name: "Send D-Mail" });
   assert.ok((await send.getAttribute("href")).startsWith("mailto:"));
+  const github = utility.getByRole("link", {
+    name: "GitHub xoabi (opens in a new tab)",
+  });
+  assert.equal(await github.getAttribute("target"), "_blank");
+  assert.equal(await github.getAttribute("rel"), "noopener noreferrer");
+  assert.ok((await github.boundingBox()).height >= 44);
   const copyEmail = utility.getByRole("button", { name: "Copy email" });
   if (await copyEmail.count()) {
     await copyEmail.click();

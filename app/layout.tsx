@@ -59,7 +59,7 @@ const playerDemo =
 function Masthead() {
   return (
     <header className="folio-head">
-      <Link className="folio-brand caps" href="/">
+      <Link className="folio-brand caps" href="/" scroll={false}>
         abyzz
       </Link>
       <FolioNavigation />

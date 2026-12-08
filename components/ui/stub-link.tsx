@@ -1,16 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export function StubLink({
-  href,
-  children,
-  prefetch,
-}: {
-  href: string;
-  children: ReactNode;
-  prefetch?: boolean;
-}) {
-  const label = (
+export function StubLabel({ children }: { children: ReactNode }) {
+  return (
     <>
       <span>{children}</span>
       <span aria-hidden="true">
@@ -27,12 +19,29 @@ export function StubLink({
       </span>
     </>
   );
+}
+
+export function StubLink({
+  href,
+  children,
+  prefetch,
+}: {
+  href: string;
+  children: ReactNode;
+  prefetch?: boolean;
+}) {
+  const label = <StubLabel>{children}</StubLabel>;
   return href.startsWith("mailto:") ? (
     <a href={href} className="stub scoop">
       {label}
     </a>
   ) : (
-    <Link href={href} className="stub scoop" prefetch={prefetch ?? false}>
+    <Link
+      href={href}
+      className="stub scoop"
+      prefetch={prefetch ?? false}
+      scroll={href.includes("#")}
+    >
       {label}
     </Link>
   );

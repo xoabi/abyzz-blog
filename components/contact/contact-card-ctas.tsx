@@ -1,6 +1,7 @@
 "use client";
 
 import { SakugaPress } from "@/components/ui/sakuga-press";
+import { StubLabel } from "@/components/ui/stub-link";
 import { withSakuga } from "@/lib/sakuga-lazy";
 import { sfx } from "@/lib/sfx";
 import type { SakugaFeedbackKind, SakugaToastElement } from "@/types/sakuga";
@@ -59,18 +60,24 @@ export function ContactCardCtas({
         </SakugaPress>
         {email && (
           <button
-            className="editorial-key scoop"
+            className="stub stub-secondary scoop"
             type="button"
             data-sfx="feedback"
             onPointerEnter={prefetchToast}
             onFocus={prefetchToast}
             onClick={copyEmail}
           >
-            Copy email
+            <StubLabel>Copy email</StubLabel>
           </button>
         )}
-        <a className="editorial-key scoop" href="https://github.com/xoabi">
-          GitHub
+        <a
+          className="stub stub-secondary scoop"
+          href="https://github.com/xoabi"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub xoabi (opens in a new tab)"
+        >
+          <StubLabel>GitHub{"  "}xoabi</StubLabel>
         </a>
       </div>
       <p ref={status} role="status" className="ticket-status">

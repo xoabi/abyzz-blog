@@ -36,7 +36,7 @@ export function BeltIndex({
             return (
               <li key={href ?? title} id={id}>
                 {href ? (
-                  <Link href={href} prefetch>
+                  <Link href={href} prefetch scroll={false}>
                     {row}
                   </Link>
                 ) : (

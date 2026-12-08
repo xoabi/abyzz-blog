@@ -81,6 +81,7 @@ export function FolioNavigation() {
       {links.map(({ href, label }, index) => (
         <Link
           prefetch={false}
+          scroll={href.includes("#")}
           href={href}
           key={href}
           aria-current={active === href ? "page" : undefined}

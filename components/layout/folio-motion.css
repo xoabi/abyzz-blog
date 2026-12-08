@@ -19,7 +19,8 @@
     .entry-index li a:is(:hover, :focus-visible) .pulley {
       transform: rotate(12deg);
     }
-    .stub:active span:last-child {
+    .stub:active span:last-child,
+    .stub-secondary:is(:hover, :focus-visible) > span:last-child {
       transform: translateX(6px);
     }
   }

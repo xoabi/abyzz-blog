@@ -107,7 +107,7 @@ export default async function HomePage() {
           ),
         }))}
         trailing={
-          <Link href="/archive" prefetch={false}>
+          <Link href="/archive" prefetch={false} scroll={false}>
             Lab Notes
           </Link>
         }

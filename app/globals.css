@@ -86,11 +86,23 @@ body {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-group(.worldline-enter) {
+  .folio-content[data-worldline-enter] {
+    view-transition-name: worldline-content;
+  }
+
+  .folio-content[data-worldline-enter="pending"] {
+    opacity: 0;
+  }
+
+  ::view-transition-group(worldline-content) {
     animation: none;
   }
 
-  ::view-transition-new(.worldline-enter) {
+  ::view-transition-old(worldline-content) {
+    display: none;
+  }
+
+  ::view-transition-new(worldline-content) {
     animation: worldline-in var(--dur-base) var(--ease-snap) both;
     mix-blend-mode: normal;
   }

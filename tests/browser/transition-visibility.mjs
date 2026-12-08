@@ -37,17 +37,27 @@ try {
   });
 
   await page.goto(new URL("/operations", origin).href);
-  const link = page.getByRole("link", { name: /Example Operation/ });
+  const entry = process.env.PHASE12_PUBLISHED_FIXTURE;
+  const link = entry
+    ? page.getByRole("link", { name: /Example Operation/ })
+    : page
+        .getByRole("navigation", { name: "Primary" })
+        .getByRole("link", { name: /Lab Notes/ });
   await link.waitFor();
   await page.evaluate(() => {
     window.simulateHiddenTab = true;
   });
   await link.click();
   await page
-    .getByRole("heading", { name: "Example Operation", exact: true })
+    .getByRole("heading", {
+      name: entry ? "Example Operation" : "Lab Notes",
+      exact: true,
+    })
     .waitFor();
   await page.waitForFunction(
-    () => window.hiddenTabAborts > 0 && !document.__reactViewTransition
+    () =>
+      window.hiddenTabAborts > 0 &&
+      !document.querySelector("[data-worldline-enter]")
   );
   assert.deepEqual(errors, []);
   console.log(

@@ -93,7 +93,10 @@ export async function ReadingArticle({
         <header id="overview" className={styles.entryHeader}>
           <div className={styles.entryHeadline}>
             <div className={styles.entryKicker}>
-              <Link href={list.href}>{list.title}</Link> / {record}
+              <Link href={list.href} scroll={false}>
+                {list.title}
+              </Link>{" "}
+              / {record}
             </div>
             <h1>{frontmatter.title}</h1>
           </div>

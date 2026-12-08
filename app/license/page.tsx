@@ -90,10 +90,10 @@ export default function LicensePage(): ReactNode {
       />
 
       <nav aria-label="Related pages" className="mt-8 flex flex-wrap gap-3">
-        <Link href="/operations" className="editorial-key scoop">
+        <Link href="/operations" className="editorial-key scoop" scroll={false}>
           Experiments
         </Link>
-        <Link href="/projects" className="editorial-key scoop">
+        <Link href="/projects" className="editorial-key scoop" scroll={false}>
           Gadgets
         </Link>
       </nav>

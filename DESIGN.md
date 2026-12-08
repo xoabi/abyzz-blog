@@ -36,7 +36,7 @@ Entries have collapsible contents at narrow widths, annotations and a provenance
 
 A session-only 900 ms sequence lights the meter tubes in order and turns the lab gear. A key or click skips it. Same-document transitions move the content while the masthead, wallpaper, player key and ruler remain stationary. The wide wallpaper drifts up to 40 px while scrolling. Index rows rise on entry, Doto numerals briefly change roundness on selection, the stub separates on press, and the nixie bloom flickers on digit change. The native cursor stays visible alongside the idle-aware canvas trace.
 
-Both the browser preference and Reading settings can suppress motion. When reduced motion is active, controls remain operable, route changes skip the animation, and meter values settle immediately. The app uses CSS, the browser View Transition API through React, and a single canvas for the trace.
+Both the browser preference and Reading settings can suppress motion. When reduced motion is active, controls remain operable, route changes skip the animation, and meter values settle immediately. The app starts a native View Transition for the incoming content after the route commits and uses one canvas for the pointer trace.
 
 ZzFX cues are opt-in. They indicate button interaction or state changes, and the meter uses a short lock sound per settled digit. The music player is independent. Open loads its controls and playback code. Play contacts the embed provider. The player pauses in a hidden tab and resumes on return only if it was previously playing. The synthetic dev playlist works offline.
 

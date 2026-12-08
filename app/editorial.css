@@ -238,8 +238,34 @@ body {
   display: grid;
   place-items: center;
 }
-.stub:focus-visible {
+.stub:not(.stub-secondary):focus-visible {
   mask: none;
+}
+.stub-secondary {
+  --corner: 9px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  background: var(--ink);
+  cursor: pointer;
+}
+.stub-secondary > span:first-child {
+  display: grid;
+  align-items: center;
+  padding: 6px 12px 6px 16px;
+}
+.stub-secondary > span:last-child {
+  padding-inline: 12px;
+}
+.stub-secondary > span:last-child svg {
+  width: 16px;
+  height: 16px;
+}
+.stub-secondary:is(:hover, :focus-visible) {
+  background: var(--nixie);
+}
+.stub-secondary:focus-visible {
+  outline: 2px solid var(--bg);
+  outline-offset: -5px;
 }
 .tag-hanger {
   position: relative;

@@ -98,7 +98,9 @@ async function checkReduced(page, source) {
   );
   await page.mouse.up();
   await page.waitForURL("**/archive");
-  await page.waitForFunction(() => !document.__reactViewTransition);
+  await page.waitForFunction(
+    () => !document.querySelector("[data-worldline-enter]")
+  );
   assert.equal(await page.evaluate(() => window.folioTransitionCount), 0);
   assert.equal(
     await page
