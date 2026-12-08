@@ -16,6 +16,7 @@ import { ScrollRuler } from "@/components/layout/scroll-ruler";
 import { WorldlineTrace } from "@/components/layout/worldline-trace";
 import { LabPlayerGate } from "@/components/layout/lab-player-gate";
 import { FolioMotion } from "@/components/layout/folio-motion";
+import { FooterCredits } from "@/components/layout/footer-credits";
 import { musicTracks } from "@/lib/music";
 import "./globals.css";
 import "./editorial.css";
@@ -89,12 +90,10 @@ export default function RootLayout({
             </MeterHistoryProvider>
             <footer className="folio-footer">
               <span className="caps">El Psy Kongroo</span>
-              <span>
-                <Link href="/about#credits" prefetch={false}>
-                  Credits
-                </Link>{" "}
-                · <a href="https://github.com/xoabi/abyzz-blog">Source</a>
-              </span>
+              <div className="folio-footer-actions">
+                <FooterCredits /> ·{" "}
+                <a href="https://github.com/xoabi/abyzz-blog">Source</a>
+              </div>
             </footer>
           </div>
           <ScrollRuler />

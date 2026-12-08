@@ -139,19 +139,19 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
       event.preventDefault();
       dismiss();
     }
-    function closeForSettings(event: Event) {
-      if ((event as CustomEvent).detail !== "settings") return;
+    function closeForOverlay(event: Event) {
+      if ((event as CustomEvent).detail === "player") return;
       restoreKey.current = false;
       dismiss();
     }
     document.addEventListener("pointerdown", outside, true);
     document.addEventListener("keydown", escape);
-    document.addEventListener(overlayOpened, closeForSettings);
+    document.addEventListener(overlayOpened, closeForOverlay);
     window.addEventListener("hashchange", dismiss);
     return () => {
       document.removeEventListener("pointerdown", outside, true);
       document.removeEventListener("keydown", escape);
-      document.removeEventListener(overlayOpened, closeForSettings);
+      document.removeEventListener(overlayOpened, closeForOverlay);
       window.removeEventListener("hashchange", dismiss);
     };
   }, [dismiss, phase]);

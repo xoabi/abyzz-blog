@@ -77,13 +77,13 @@ export function ReadingSettingsPanel({ artwork }: { artwork: ReactNode }) {
 
   useEffect(() => () => window.clearTimeout(closeTimer.current), []);
   useEffect(() => {
-    function closeForPlayer(event: Event) {
-      if ((event as CustomEvent).detail !== "player") return;
+    function closeForOverlay(event: Event) {
+      if ((event as CustomEvent).detail === "settings") return;
       restoreBadge.current = false;
       dismiss();
     }
-    document.addEventListener(overlayOpened, closeForPlayer);
-    return () => document.removeEventListener(overlayOpened, closeForPlayer);
+    document.addEventListener(overlayOpened, closeForOverlay);
+    return () => document.removeEventListener(overlayOpened, closeForOverlay);
   }, [dismiss]);
   const [turn, setTurn] = useState(0);
 

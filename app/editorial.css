@@ -161,7 +161,7 @@ body {
   white-space: nowrap;
 }
 .field-label,
-.folio-footer span:last-child,
+.folio-footer-actions,
 .entry-index header a {
   font:
     calc(15px * var(--text-scale)) var(--font-machine),
@@ -178,6 +178,12 @@ body {
 .entry-index h2 {
   font-size: 22px;
   font-weight: 700;
+}
+.credits-trigger {
+  cursor: pointer;
+}
+.credits-trigger:is(:hover, :focus-visible) {
+  color: var(--nixie);
 }
 .folio-hero {
   --wordmark-size: clamp(120px, 19.54vw, 250px);
@@ -560,7 +566,7 @@ html {
     row-gap: 2px;
   }
   .folio-head nav a,
-  .folio-footer a {
+  .folio-footer-actions > :is(a, .credits-trigger) {
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;
@@ -783,8 +789,43 @@ html {
   margin-top: 12px;
   min-height: 1.5em;
 }
+html:has(.editorial-credits[open]) {
+  overflow: hidden;
+}
 .editorial-credits {
-  margin-top: 36px;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(42rem, calc(100% - 32px));
+  max-block-size: calc(100dvh - 32px);
+  padding-inline: clamp(16px, 4vw, 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--perforation) var(--bg-raised);
+  background: var(--bg-raised);
+  color: var(--ink);
+  font-family: var(--font-garamond), serif;
+  overflow-wrap: anywhere;
+}
+.editorial-credits::backdrop {
+  background: var(--bg);
+  opacity: 0.72;
+}
+.credits-heading {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 16px 12px;
+  background: var(--bg-raised);
+}
+.editorial-credits ul {
+  display: grid;
+  gap: 0.6em;
+  padding-block-end: 24px;
 }
 .folio-link {
   font-weight: 700;
