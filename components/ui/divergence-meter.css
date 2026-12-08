@@ -95,9 +95,9 @@
   margin-block-start: 20px;
 }
 .tag-caption {
-  font:
-    15px/normal var(--font-machine),
-    monospace;
+  font: 500 calc(15px * var(--text-scale)) / 1.3 var(--font-ui);
+  font-size-adjust: var(--ui-x-height);
+  letter-spacing: var(--ui-tracking);
   margin-top: 10px;
 }
 .meter-cycle {

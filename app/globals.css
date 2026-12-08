@@ -19,6 +19,9 @@
   --foreground: var(--ink);
   --ring: var(--nixie);
   --text-primary: var(--ink);
+  --font-ui: var(--font-handjet), var(--font-japanese), sans-serif;
+  --ui-x-height: 0.61;
+  --ui-tracking: 0.01em;
   --dur-base: 200ms;
   --sk-card: var(--bg-raised);
   --sk-ink: var(--ink);
@@ -34,7 +37,6 @@
   --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
   --font-sans: var(--font-garamond), sans-serif;
   --font-serif: var(--font-garamond), sans-serif;
-  --font-mono: var(--font-machine), monospace;
 }
 ::selection {
   color: var(--bg);

@@ -56,7 +56,10 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
   scrollbar-color: var(--perforation) var(--bg-raised);
   background: var(--bg-raised);
   color: var(--ink);
-  font-family: var(--font-machine), monospace;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size-adjust: var(--ui-x-height);
+  letter-spacing: var(--ui-tracking);
   line-height: normal;
   view-transition-name: reading-settings;
 }

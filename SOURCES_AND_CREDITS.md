@@ -3,7 +3,7 @@
 ## Fonts and artwork
 
 - EB Garamond and EB Garamond Initials F2 supply the text, headings and drop initials. The local WOFF2 subsets ship with the SIL Open Font License. [EB Garamond](https://github.com/google/fonts/tree/main/ofl/ebgaramond) · [EB Garamond Initials](https://github.com/georgd/EB-Garamond-Initials)
-- DotGothic16 supplies controls and labels. Doto supplies the roundness-adjustable numerals. Both ship under the SIL Open Font License. [DotGothic16](https://github.com/google/fonts/tree/main/ofl/dotgothic16) · [Doto](https://github.com/google/fonts/tree/main/ofl/doto)
+- Handjet supplies proportional controls and labels. A Japanese-only DotGothic16 subset covers Japanese glyphs, and Doto supplies the roundness-adjustable numerals. These fonts ship under the SIL Open Font License. [Handjet](https://github.com/google/fonts/tree/main/ofl/handjet) · [DotGothic16](https://github.com/google/fonts/tree/main/ofl/dotgothic16) · [Doto](https://github.com/google/fonts/tree/main/ofl/doto)
 - Divergence meter lettering is BO NX by Black Ore Design, copyright 5pb./Nitroplus. This unlicensed fan font is used in small subsets on a non-commercial personal site and will be removed on request. [Max's Divergence Meter credits](https://github.com/zyf722/Max-s-Divergence-Meter#credit)
 - Schematic wallpaper source unknown. Uploaded by the author and will be removed or replaced on request.
 - The lab badge is the author's vectorisation of the franchise lab emblem. It will be removed or replaced on request. The site icons and Open Graph preview use that artwork.

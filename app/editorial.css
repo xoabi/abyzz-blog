@@ -139,9 +139,9 @@ body {
   display: flex;
   gap: 8px;
   align-items: baseline;
-  font:
-    calc(17px * var(--text-scale)) var(--font-machine),
-    monospace;
+  font: 500 calc(17px * var(--text-scale)) var(--font-ui);
+  font-size-adjust: var(--ui-x-height);
+  letter-spacing: var(--ui-tracking);
 }
 .folio-head nav a[aria-current="page"],
 .index-number {
@@ -163,9 +163,9 @@ body {
 .field-label,
 .folio-footer-actions,
 .entry-index header a {
-  font:
-    calc(15px * var(--text-scale)) var(--font-machine),
-    monospace;
+  font: 500 calc(15px * var(--text-scale)) var(--font-ui);
+  font-size-adjust: var(--ui-x-height);
+  letter-spacing: var(--ui-tracking);
   color: var(--ink-dim);
 }
 .folio-footer {
@@ -225,9 +225,9 @@ body {
   align-items: stretch;
   background: var(--nixie);
   color: var(--bg);
-  font:
-    calc(19px * var(--text-scale)) var(--font-machine),
-    monospace;
+  font: 500 calc(19px * var(--text-scale)) var(--font-ui);
+  font-size-adjust: var(--ui-x-height);
+  letter-spacing: var(--ui-tracking);
 }
 .stub span:first-child {
   padding: 14px 20px 14px 24px;
@@ -278,9 +278,9 @@ body {
   margin-bottom: 14px;
 }
 .tag-paper p {
-  font:
-    calc(17px * var(--text-scale))/1.8 var(--font-machine),
-    monospace;
+  font: 500 calc(17px * var(--text-scale))/1.8 var(--font-ui);
+  font-size-adjust: var(--ui-x-height);
+  letter-spacing: var(--ui-tracking);
   margin-top: 12px;
 }
 .tag-paper .tag-caption {
@@ -357,9 +357,9 @@ body {
   transform: translateY(-7px);
 }
 .entry-meta {
-  font:
-    calc(16px * var(--text-scale)) var(--font-machine),
-    monospace;
+  font: 500 calc(16px * var(--text-scale)) var(--font-ui);
+  font-size-adjust: var(--ui-x-height);
+  letter-spacing: var(--ui-tracking);
   color: var(--ink-dim);
   max-width: 38%;
   overflow-wrap: anywhere;
@@ -510,7 +510,6 @@ body {
 }
 .entry-index header a {
   font-variant-caps: inherit;
-  letter-spacing: inherit;
 }
 
 .entry-index header,
@@ -520,10 +519,6 @@ body {
 .entry-index header {
   font-size: 22px;
   font-weight: 700;
-}
-.entry-index header a {
-  letter-spacing: inherit;
-  font-variant-caps: inherit;
 }
 .tag-paper .divergence-meter {
   display: flex;
@@ -737,7 +732,10 @@ html {
 .editorial-key,
 .ticket-address,
 .ticket-status {
-  font-family: var(--font-machine), monospace;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size-adjust: var(--ui-x-height);
+  letter-spacing: var(--ui-tracking);
 }
 .d-mail-ticket {
   margin-top: 36px;

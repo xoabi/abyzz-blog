@@ -31,8 +31,9 @@ export default function CreditsList() {
         .
       </li>
       <li>
-        EB Garamond, EB Garamond Initials, DotGothic16 and Doto are distributed
-        under the SIL Open Font License.
+        EB Garamond, EB Garamond Initials, Handjet, DotGothic16 and Doto are
+        distributed under the SIL Open Font License. Handjet supplies the UI
+        text, and DotGothic16 covers Japanese glyphs.
       </li>
       <li>
         Interface sounds use{" "}

@@ -1,4 +1,5 @@
 import { MeterHistoryProvider } from "@/components/ui/evidence-meter";
+import { Handjet } from "next/font/google";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { baseMetadata } from "@/lib/metadata";
@@ -30,9 +31,18 @@ const serif = localFont({
   display: "swap",
   adjustFontFallback: "Times New Roman",
 });
-const machine = localFont({
-  src: "./fonts/dg16.woff2",
-  variable: "--font-machine",
+const handjet = Handjet({
+  subsets: ["latin"],
+  weight: "variable",
+  display: "swap",
+  variable: "--font-handjet",
+});
+const japanese = localFont({
+  src: "./fonts/dotgothic16-ja.woff2",
+  variable: "--font-japanese",
+  weight: "400",
+  display: "swap",
+  adjustFontFallback: false,
   preload: false,
 });
 const display = localFont({
@@ -69,7 +79,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={[serif.variable, machine.variable, display.variable].join(" ")}
+      className={[
+        serif.variable,
+        handjet.variable,
+        japanese.variable,
+        display.variable,
+      ].join(" ")}
     >
       <body>
         <ReadingPreferences>
