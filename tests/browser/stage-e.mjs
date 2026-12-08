@@ -32,11 +32,17 @@ function installStub() {
     video: "",
     time: 0,
     playing: false,
+    state: -1,
   });
   window.YT = {
     Player: class {
       constructor(frame, { events }) {
         this.events = events;
+        stub.emit = (data, notify = true) => {
+          stub.state = data;
+          stub.playing = data === 1;
+          if (notify) events.onStateChange({ data, target: this });
+        };
         this.frame = frame;
         stub.instances++;
         stub.video = new URL(frame.src).pathname.split("/").at(-1);
@@ -54,6 +60,16 @@ function installStub() {
           );
         } else this.playVideo();
       }
+      cueVideoById({ videoId, startSeconds }) {
+        stub.video = videoId;
+        stub.time = startSeconds;
+        stub.calls.push(["cue", videoId, startSeconds]);
+        if (stub.blocked.includes(videoId)) {
+          queueMicrotask(() =>
+            this.events.onError({ target: this, data: 150 })
+          );
+        } else stub.emit(5);
+      }
       playVideo() {
         stub.calls.push(["play"]);
         if (window.blockFirstPlayerStart) {
@@ -61,14 +77,18 @@ function installStub() {
           queueMicrotask(() => this.events.onAutoplayBlocked());
           return;
         }
-        stub.playing = true;
-        queueMicrotask(() => this.events.onStateChange({ data: 1 }));
+        stub.emit(1, false);
+        queueMicrotask(() =>
+          this.events.onStateChange({ data: 1, target: this })
+        );
       }
       pauseVideo() {
-        if (!stub.playing) return;
-        stub.playing = false;
+        if (stub.state !== 1 && stub.state !== 3) return;
+        stub.emit(2, false);
         stub.calls.push(["pause"]);
-        queueMicrotask(() => this.events.onStateChange({ data: 2 }));
+        queueMicrotask(() =>
+          this.events.onStateChange({ data: 2, target: this })
+        );
       }
       seekTo(time) {
         stub.time = time;
@@ -88,6 +108,9 @@ function installStub() {
       }
       getDuration() {
         return 180;
+      }
+      getPlayerState() {
+        return stub.state;
       }
       getVideoData() {
         return { video_id: stub.video };
@@ -499,14 +522,24 @@ async function testUnavailable() {
       .isDisabled(),
     true
   );
-  await page.evaluate(() => {
+  const blockedAt = await page.evaluate(() => {
     window.embedStub.blocked = ["9OV_bepBzgY", "jBhuR8olI_Q", "sPLqsLsooJY"];
+    return window.embedStub.calls.length;
   });
   await player.button("Next").click();
   await player.panel
     .getByRole("status")
     .getByText("No tracks in this field are available.")
     .waitFor();
+  const attempts = await page.evaluate(
+    (start) =>
+      window.embedStub.calls
+        .slice(start)
+        .filter(([call]) => call === "load" || call === "cue")
+        .map(([, id]) => id),
+    blockedAt
+  );
+  assert.equal(new Set(attempts).size, attempts.length);
   assert.equal(await player.button("Play").isDisabled(), true);
   await player.button("Beta").click();
   await player.title(labels[2]);
@@ -520,16 +553,108 @@ async function testUnavailable() {
   );
 }
 
+function installTestVisibility() {
+  let hidden = false;
+  Object.defineProperty(document, "hidden", { get: () => hidden });
+  window.setTestVisibility = (value, event = "visibilitychange") => {
+    hidden = value;
+    (event === "focus" ? window : document).dispatchEvent(new Event(event));
+  };
+}
+
+async function testQueueEnd() {
+  const page = await browser.newPage();
+  const { errors } = await prepare(page);
+  await page.addInitScript(installTestVisibility);
+  const player = controls(page);
+  const visibility = (hidden) =>
+    page.evaluate((hidden) => window.setTestVisibility(hidden), hidden);
+  const state = (data, notify = true) =>
+    page.evaluate(
+      ([data, notify]) => window.embedStub.emit(data, notify),
+      [data, notify]
+    );
+  await page.goto(origin);
+  await player.open();
+  await player.button("Play").click();
+  await player.playing(true);
+  const frame = await page
+    .locator(".lab-player-embed iframe")
+    .getAttribute("src");
+  assert.equal(new URL(frame).searchParams.has("loop"), false);
+  assert.equal(new URL(frame).searchParams.has("playlist"), false);
+  for (const title of ["Distant Strangers", "BLEED", "JANE DOE", "I WISH"]) {
+    await state(0);
+    await player.title(title);
+    await player.playing(true);
+  }
+  assert.deepEqual(
+    await page.evaluate(() =>
+      window.embedStub.calls
+        .filter(([call]) => call === "load")
+        .map(([, id]) => id)
+    ),
+    ["keG9jjsyZFs", "9OV_bepBzgY", "jBhuR8olI_Q", "sPLqsLsooJY", "keG9jjsyZFs"]
+  );
+  assert.equal(
+    await page.evaluate(() =>
+      window.embedStub.calls.some(([call]) => call === "seek")
+    ),
+    false
+  );
+
+  await visibility(true);
+  await player.playing(false);
+  assert.equal(await page.evaluate(() => window.embedStub.playing), false);
+  const before = await page.evaluate(
+    () => window.embedStub.calls.filter(([call]) => call === "play").length
+  );
+  await state(0);
+  await player.title("Distant Strangers");
+  await page.waitForFunction(() =>
+    window.embedStub.calls.some(
+      ([call, id]) => call === "cue" && id === "9OV_bepBzgY"
+    )
+  );
+  await state(3);
+  await state(1);
+  assert.equal(await page.evaluate(() => window.embedStub.playing), false);
+  await state(1, false);
+  await page.waitForFunction(() => !window.embedStub.playing, undefined, {
+    timeout: 4000,
+  });
+  assert.equal(
+    await page.evaluate(
+      () => window.embedStub.calls.filter(([call]) => call === "play").length
+    ),
+    before
+  );
+  await visibility(false);
+  await player.playing(true);
+  await player.title("Distant Strangers");
+
+  await visibility(true);
+  await player.button("Next").click();
+  await player.title("BLEED");
+  await player.button("Previous").click();
+  await player.title("Distant Strangers");
+  await player.button("Beta").click();
+  await player.title("Hacking to the Gate");
+  assert.equal(await page.evaluate(() => window.embedStub.playing), false);
+  await visibility(false);
+  await player.playing(true);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log(
+    "Track end, wrap, hidden cue, safety pause, and hidden transport passed"
+  );
+}
+
 async function testVisibility() {
   const page = await browser.newPage({ viewport: { width: 480, height: 238 } });
   const { requests, errors } = await prepare(page);
+  await page.addInitScript(installTestVisibility);
   await page.addInitScript((demo) => {
-    let hidden = false;
-    Object.defineProperty(document, "hidden", { get: () => hidden });
-    window.setTestVisibility = (value, event = "visibilitychange") => {
-      hidden = value;
-      (event === "focus" ? window : document).dispatchEvent(new Event(event));
-    };
     window.blockFirstPlayerStart = !demo;
   }, demo);
   const { playing, open, button, panel, key, closed, slider } = controls(page);
@@ -603,6 +728,37 @@ async function testVisibility() {
   console.log(
     "Hidden tab, focus return, manual pause, hardware stop, and route resume passed"
   );
+}
+
+async function testDemoEnd() {
+  const page = await browser.newPage();
+  await prepare(page);
+  await page.addInitScript(installTestVisibility);
+  await page.addInitScript(() => {
+    window.Audio = class extends Audio {
+      constructor() {
+        super();
+        window.testAudio = this;
+      }
+    };
+  });
+  const player = controls(page);
+  await page.goto(origin);
+  await player.open();
+  await player.button("Play").click();
+  await player.playing(true);
+  await page.evaluate(() => {
+    window.testAudio.currentTime = window.testAudio.duration;
+  });
+  await player.title("Signal B");
+  await player.playing(true);
+  await page.evaluate(() => {
+    window.testAudio.currentTime = window.testAudio.duration;
+  });
+  await player.title("Signal A");
+  await player.playing(true);
+  await page.close();
+  console.log("Demo tracks advance and wrap on the audio ended event");
 }
 
 function checkLayout(page) {
@@ -702,7 +858,10 @@ async function testZoom() {
       );
       await playing(false);
     }
-    await page.goto(new URL("/operations/example-operation", origin).href);
+    const operation = process.env.PHASE12_PUBLISHED_FIXTURE
+      ? "/operations/example-operation"
+      : "/operations";
+    await page.goto(new URL(operation, origin).href);
     await open();
     await checkLayout(page);
     await page.evaluate(() =>
@@ -729,8 +888,10 @@ async function testZoom() {
 try {
   await testInteractions();
   if (!empty) await testVisibility();
+  if (demo) await testDemoEnd();
   if (!demo && !empty) {
     await testUnavailable();
+    await testQueueEnd();
     await testZoom();
   }
 } finally {

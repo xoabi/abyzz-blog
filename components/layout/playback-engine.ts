@@ -2,12 +2,18 @@ import type { PlayerTrack } from "@/lib/music";
 
 export type PlayerSource = { track: PlayerTrack };
 export type PlaybackEvent =
-  | { state: "playing" | "waiting" | "paused" | "ended" | "blocked" }
+  | { state: "playing" | "waiting" | "paused" | "blocked" }
+  | { state: "ended"; videoId: string }
   | { state: "unavailable"; videoId: string };
 
 export interface PlaybackEngine {
-  play(source: PlayerSource, position: number): Promise<void>;
+  load(
+    source: PlayerSource,
+    position: number,
+    autoplay: boolean
+  ): Promise<void>;
   pause(): void;
+  isPlaying(): boolean;
   seek(position: number): void;
   setVolume(volume: number): void;
   clock(): { position: number; duration: number };
@@ -24,6 +30,7 @@ export function createDemoEngine(
   const urls = new Map<string, string>();
   sound.preload = "none";
   let resumeAt = 0;
+  let activeVideo = "";
   sound.onloadedmetadata = () => {
     sound.currentTime = resumeAt < sound.duration ? resumeAt : 0;
   };
@@ -32,9 +39,11 @@ export function createDemoEngine(
     if (sound.paused && !sound.ended) notify({ state: "paused" });
   };
   sound.onwaiting = () => notify({ state: "waiting" });
-  sound.onended = () => notify({ state: "ended" });
+  sound.onended = () => {
+    if (sound.ended) notify({ state: "ended", videoId: activeVideo });
+  };
   return {
-    async play(source, position) {
+    async load(source, position, autoplay) {
       const id = source.track.videoId;
       let url = urls.get(id);
       if (!url) {
@@ -42,6 +51,8 @@ export function createDemoEngine(
         urls.set(id, url);
       }
       if (sound.getAttribute("src") !== url) {
+        sound.pause();
+        activeVideo = id;
         resumeAt = position;
         sound.src = url;
       } else if (
@@ -50,9 +61,10 @@ export function createDemoEngine(
       ) {
         sound.currentTime = position;
       }
-      await sound.play();
+      if (autoplay && !document.hidden) await sound.play();
     },
     pause: () => sound.pause(),
+    isPlaying: () => !sound.paused && !sound.ended,
     seek: (position) => {
       if (sound.readyState) sound.currentTime = position;
     },
@@ -75,6 +87,7 @@ export function createDemoEngine(
 
 type EmbedPlayer = {
   loadVideoById(input: { videoId: string; startSeconds: number }): void;
+  cueVideoById(input: { videoId: string; startSeconds: number }): void;
   playVideo(): void;
   pauseVideo(): void;
   seekTo(position: number, allowSeekAhead: boolean): void;
@@ -84,12 +97,13 @@ type EmbedPlayer = {
   getCurrentTime(): number;
   getDuration(): number;
   getVideoData(): { video_id?: string };
+  getPlayerState(): number;
   destroy(): void;
 };
 type EmbedOptions = {
   events: {
     onReady(event: { target: EmbedPlayer }): void;
-    onStateChange(event: { data: number }): void;
+    onStateChange(event: { data: number; target: EmbedPlayer }): void;
     onError(event: { data: number; target: EmbedPlayer }): void;
     onAutoplayBlocked(): void;
   };
@@ -147,6 +161,7 @@ export function createYouTubeEngine(
   let frame: HTMLIFrameElement | undefined;
   let stopLoading: (() => void) | undefined;
   let activeVideo = "";
+  let startedVideo = "";
   let generation = 0;
   let volume = 0.65;
   let disposed = false;
@@ -190,12 +205,22 @@ export function createYouTubeEngine(
             setVideoVolume();
             resolve(target);
           },
-          onStateChange: ({ data }) => {
-            if (!activeVideo) return;
-            if (data === 1) notify({ state: "playing" });
-            else if (data === 2) notify({ state: "paused" });
+          onStateChange: ({ data, target }) => {
+            const videoId = target.getVideoData().video_id || activeVideo;
+            if (!activeVideo || videoId !== activeVideo) {
+              if (document.hidden && (data === 1 || data === 3))
+                target.pauseVideo();
+              return;
+            }
+            if (data === 1) {
+              startedVideo = videoId;
+              notify({ state: "playing" });
+            } else if (data === 2) notify({ state: "paused" });
             else if (data === 3) notify({ state: "waiting" });
-            else if (data === 0) notify({ state: "ended" });
+            else if (data === 0 && startedVideo === videoId) {
+              startedVideo = "";
+              notify({ state: "ended", videoId });
+            }
           },
           onError: ({ data, target }) => {
             if (unavailableCodes.has(data)) {
@@ -223,7 +248,7 @@ export function createYouTubeEngine(
   }
 
   return {
-    async play(source, position) {
+    async load(source, position, autoplay) {
       const request = ++generation;
       const videoId = source.track.videoId;
       let embed = player;
@@ -236,20 +261,27 @@ export function createYouTubeEngine(
           throw error;
         }
       }
-      if (request !== generation || disposed || document.hidden) return;
+      if (request !== generation || disposed) return;
+      const start = autoplay && !document.hidden;
+      const input = { videoId, startSeconds: position };
       if (videoId === activeVideo) {
-        if (Math.abs(embed.getCurrentTime() - position) > 0.5)
-          embed.seekTo(position, true);
-        embed.playVideo();
+        if (start) {
+          if (Math.abs(embed.getCurrentTime() - position) > 0.5)
+            embed.seekTo(position, true);
+          embed.playVideo();
+        }
       } else {
         activeVideo = videoId;
-        embed.loadVideoById({ videoId, startSeconds: position });
+        startedVideo = "";
+        if (start) embed.loadVideoById(input);
+        else embed.cueVideoById(input);
       }
     },
     pause() {
       generation++;
       player?.pauseVideo();
     },
+    isPlaying: () => player?.getPlayerState() === 1,
     seek: (position) => player?.seekTo(position, true),
     setVolume(value) {
       volume = value;

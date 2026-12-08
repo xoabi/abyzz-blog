@@ -99,9 +99,10 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   }, []);
   const engine = useRef<PlaybackEngine>(null);
   const pendingEngine = useRef<Promise<PlaybackEngine | null>>(null);
-  const intent = useRef(false);
-  const playingNow = useRef(false);
-  const resumeOnReturn = useRef(false);
+  const desiredPlaying = useRef(false);
+  const wasHidden = useRef(false);
+  const hiddenCheck = useRef<number | undefined>(undefined);
+  const playbackRequested = useRef(false);
   const generation = useRef(0);
   const loaded = useRef("");
   const failures = useRef(new Set<string>());
@@ -157,74 +158,89 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     );
   }
 
-  function setPlaybackActive(active: boolean) {
-    playingNow.current = active;
-    setPlaying(active);
+  function updateHiddenCheck() {
+    if (document.hidden && desiredPlaying.current) {
+      hiddenCheck.current ??= window.setInterval(() => {
+        const playback = engine.current;
+        if (document.hidden && desiredPlaying.current && playback?.isPlaying())
+          playback.pause();
+      }, 2000);
+    } else {
+      window.clearInterval(hiddenCheck.current);
+      hiddenCheck.current = undefined;
+    }
   }
 
-  function suspendPlayback() {
+  function suspendPlayback(savePosition = true) {
     generation.current++;
-    intent.current = false;
-    sampleClock(true);
+    if (savePosition) sampleClock(true);
     engine.current?.pause();
     setEngaged(false);
-    setPlaybackActive(false);
+    setPlaying(false);
   }
 
   function pause() {
-    resumeOnReturn.current = false;
+    desiredPlaying.current = false;
+    updateHiddenCheck();
     suspendPlayback();
   }
 
-  async function play() {
+  async function requestTrack() {
     const chosen = current.current;
     const source = fields[chosen.field][chosen.index];
-    if (
-      document.hidden ||
-      !source ||
-      failures.current.has(source.track.videoId)
-    )
-      return;
+    if (!source || failures.current.has(source.track.videoId)) return;
     const attempt = ++generation.current;
-    intent.current = true;
-    setEngaged(true);
-    setActivated(true);
-    setError("");
+    const start = desiredPlaying.current && !document.hidden;
+    setEngaged(start);
     try {
       const playback = engine.current ?? (await pendingEngine.current);
-      if (attempt !== generation.current || document.hidden) return;
+      if (attempt !== generation.current) return;
       if (!playback) throw new Error("Playback engine is unavailable");
       loaded.current = source.track.videoId;
-      await playback.play(source, chosen.position);
+      await playback.load(source, chosen.position, start);
     } catch (reason) {
       if (attempt !== generation.current) return;
-      intent.current = false;
-      setEngaged(false);
-      setPlaybackActive(false);
+      if (document.hidden) return;
+      pause();
       const name = (reason as Error)?.name;
       if (name !== "AbortError" && name !== "NotAllowedError")
         setError("Playback could not start. Try again.");
     }
   }
 
+  function play() {
+    playbackRequested.current = true;
+    desiredPlaying.current = true;
+    setActivated(true);
+    setError("");
+    updateHiddenCheck();
+    void requestTrack();
+  }
+
   function nextPlayable(field: MusicField, start: number, direction: number) {
     const list = fields[field];
+    const currentVideo = list[start]?.track.videoId;
     for (let offset = 1; offset <= list.length; offset++) {
       const index =
         (start + direction * offset + list.length * 2) % list.length;
       const source = list[index];
-      if (source && !failures.current.has(source.track.videoId)) return index;
+      if (
+        source &&
+        source.track.videoId !== currentVideo &&
+        !failures.current.has(source.track.videoId)
+      )
+        return index;
     }
     return -1;
   }
 
-  function loadSelection(next: Selection, start: boolean) {
-    pause();
+  function loadSelection(next: Selection, savePosition = true) {
+    suspendPlayback(savePosition);
     loaded.current = "";
     setDuration(0);
     setError("");
     update(next);
-    if (start) void play();
+    if (playbackRequested.current) void requestTrack();
   }
 
   function selectTrack(index: number) {
@@ -236,7 +252,7 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
       index === selection.index
     )
       return;
-    loadSelection({ ...selection, index, position: 0 }, intent.current);
+    loadSelection({ ...selection, index, position: 0 });
   }
 
   function step(direction: number) {
@@ -247,12 +263,12 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
 
   function switchField(field: MusicField) {
     if (current.current.field === field) return;
-    const resume = intent.current;
+    const resume = desiredPlaying.current;
     const remembered = recall(fields[field], field, memory.current);
     const index = resume ? nextPlayable(field, -1, 1) : remembered.index;
+    if (index < 0) pause();
     loadSelection(
-      resume && index >= 0 ? { ...remembered, index, position: 0 } : remembered,
-      resume && index >= 0
+      resume && index >= 0 ? { ...remembered, index, position: 0 } : remembered
     );
   }
 
@@ -271,35 +287,36 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
   const handleEngine = useEffectEvent((event: PlaybackEvent) => {
     switch (event.state) {
       case "playing":
-        if (!intent.current || document.hidden) break;
-        setPlaybackActive(true);
+        if (!desiredPlaying.current || document.hidden) {
+          engine.current?.pause();
+          break;
+        }
+        setPlaying(true);
         setEngaged(true);
         sampleClock();
         break;
       case "waiting":
-        setPlaybackActive(false);
+        if (document.hidden || !desiredPlaying.current) engine.current?.pause();
+        setPlaying(false);
         break;
       case "paused":
-        // A pause from the previous track can arrive while the new one loads.
-        if (loaded.current && playingNow.current) {
-          if (document.hidden) resumeOnReturn.current = true;
-          intent.current = false;
-          setPlaybackActive(false);
-          setEngaged(false);
-          sampleClock(true);
+        // The engine can pause while cueing. Only a user action changes intent.
+        if (!engine.current?.isPlaying()) setPlaying(false);
+        break;
+      case "ended": {
+        if (loaded.current !== event.videoId) return;
+        const selected = current.current;
+        const index = nextPlayable(selected.field, selected.index, 1);
+        if (index < 0) {
+          pause();
+          break;
         }
+        loadSelection({ ...selected, index, position: 0 }, false);
         break;
-      case "ended":
-        intent.current = false;
-        setPlaybackActive(false);
-        setEngaged(false);
-        engine.current?.seek(0);
-        update({ ...current.current, position: 0 });
-        break;
+      }
       case "blocked":
-        intent.current = false;
-        setPlaybackActive(false);
-        setEngaged(false);
+        if (document.hidden) engine.current?.pause();
+        else pause();
         break;
       case "unavailable": {
         const selected = current.current;
@@ -311,10 +328,9 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
         failures.current.add(event.videoId);
         setUnavailable(new Set(failures.current));
         const index = nextPlayable(selected.field, selected.index, 1);
-        loadSelection(
-          index >= 0 ? { ...selected, index, position: 0 } : selected,
-          index >= 0 && intent.current
-        );
+        if (index >= 0)
+          loadSelection({ ...selected, index, position: 0 }, false);
+        else pause();
         break;
       }
     }
@@ -322,13 +338,14 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
 
   const syncVisibility = useEffectEvent(() => {
     if (document.hidden) {
-      if (!intent.current) return;
-      resumeOnReturn.current = playingNow.current;
-      suspendPlayback();
-    } else if (resumeOnReturn.current) {
-      resumeOnReturn.current = false;
-      void play();
+      if (!wasHidden.current) suspendPlayback();
+      else if (engine.current?.isPlaying()) engine.current.pause();
+      wasHidden.current = true;
+    } else if (wasHidden.current) {
+      wasHidden.current = false;
+      if (desiredPlaying.current) void requestTrack();
     }
+    updateHiddenCheck();
   });
   useEffect(() => {
     let disposed = false;
@@ -362,10 +379,13 @@ export function useLabPlayback(queue: PlayerSource[], demo: boolean) {
     window.addEventListener("pagehide", flush);
     document.addEventListener("visibilitychange", visibility);
     window.addEventListener("focus", visibility);
+    visibility();
     return () => {
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("focus", visibility);
+      window.clearInterval(hiddenCheck.current);
+      hiddenCheck.current = undefined;
     };
   }, [save]);
 
