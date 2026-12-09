@@ -12,11 +12,9 @@ import path from "node:path";
 import test from "node:test";
 import matter from "gray-matter";
 import sharp from "sharp";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { evaluateReadingMdx } from "../lib/reading-mdx.ts";
-import { importObsidian } from "../scripts/import-obsidian.mjs";
 import { parseContentMatter } from "../lib/content-matter.mjs";
+import { importObsidian } from "../scripts/import-obsidian.mjs";
+import { attachmentResolver, findVault } from "../scripts/obsidian-vault.mjs";
 
 test("imported frontmatter accepts data engines only", () => {
   assert.throws(
@@ -30,216 +28,153 @@ test("imported frontmatter accepts data engines only", () => {
   );
 });
 
-test("Obsidian notes import as safe, editable drafts", async (t) => {
-  const root = await mkdtemp(path.join(tmpdir(), "abyzz-import-fixture-"));
+async function fixture(t) {
+  const root = await mkdtemp(path.join(tmpdir(), "abyzz-obsidian-vault-"));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const options = Object.fromEntries(
-    ["notes", "attachments", "operations", "publicEntries", "report"].map(
-      (name) => [name, path.join(root, name)]
-    )
+  const vault = path.join(root, "vault");
+  const notes = path.join(vault, "example");
+  for (const folder of [
+    notes,
+    path.join(vault, ".obsidian"),
+    path.join(vault, "Assets"),
+  ])
+    await mkdir(folder, { recursive: true });
+  const settings = {
+    attachmentFolderPath: "Assets",
+    newLinkFormat: "shortest",
+    useMarkdownLinks: false,
+  };
+  await writeFile(
+    path.join(vault, ".obsidian", "app.json"),
+    JSON.stringify(settings)
   );
-  await mkdir(path.join(options.notes, "synthetic", "web"), {
-    recursive: true,
-  });
-  await mkdir(path.join(options.notes, "other"), { recursive: true });
-  await mkdir(options.attachments);
+  return {
+    vault,
+    settings,
+    notes: [notes],
+    operations: path.join(root, "content", "_drafts", "operations"),
+    draftAssets: path.join(root, "content", "_drafts", "assets"),
+    report: path.join(root, "report.md"),
+  };
+}
+
+test("reads Obsidian notes and referenced images from a vault without changing it", async (t) => {
+  const options = await fixture(t);
+  const [notes] = options.notes;
+  const file = path.join(notes, "field notes.md");
+  const image = path.join(options.vault, "Assets", "Pasted image 20261010.png");
+  const source = [
+    "---",
+    "created: 2026-10-10",
+    "event: Museum exhibit",
+    "---",
+    "# Archive drawer",
+    "",
+    "First complete sentence. Another sentence.",
+    "This is the second line with {braces} and angle < marks >.",
+    "",
+    "See [[Other|the catalogue]] and ![[Other]].",
+    "",
+    "![[Pasted image 20261010.png|400]]",
+    "",
+    "![[Pasted image 20261010.png|Drawer detail]]",
+    "",
+    "![Photo](../Assets/Pasted%20image%2020261010.png)",
+    "",
+    "![[absent.png]]",
+    "",
+    "> [!note]- Note title",
+    "> ==Highlight== with $x + 1$.",
+    "",
+    "| Label | Record |",
+    "| --- | --- |",
+    "| A | B |",
+    "",
+    "- [x] Checked",
+    "",
+    "Reference[^1].",
+    "",
+    "[^1]: See catalogue.",
+    "",
+    "\x60\x60\x60text",
+    "0".repeat(600),
+    "Second line.",
+    "\x60\x60\x60",
+    "",
+    "Password: M0ckFixtureValue",
+  ].join("\n");
+  await writeFile(file, source);
+  await writeFile(path.join(notes, "Other.md"), "Another catalogue record.\n");
   await sharp({
-    create: { width: 2000, height: 48, channels: 3, background: "white" },
+    create: { width: 1800, height: 900, channels: 3, background: "white" },
   })
     .png()
-    .toFile(path.join(options.attachments, "picture.png"));
-  const first = path.join(options.notes, "synthetic", "web", "Main.md");
-  const source = `---
-created: 2025-10-04
-ctf: Synthetic
-tags: [Web, Notes]
-difficulty: easy
-points: 100
-status: ended
----
-# Main
-
-[[Other note|Read more]] ![[Other note]] [[Unknown]]
-
-![[picture.png|400]] ![[no-file.png]]
-
-> [!note] Context
-> ==Read this== and $x + 1$.
-
-%% this comment disappears %%
-
-<script>console.log("ignored")</script>
-
-<strong onmouseover="demo">literal formatting</strong>
-
-Keep {braces}, angle < brackets > and [invalid](javascript:invalid).
-
-- [x] Review done
-
-| A | B |
-|---|---|
-| 1 | 2 |
-
-Note[^a]
-
-[^a]: At the end.
-
-\`\`\`dataview
-LIST
-\`\`\`
-
-\`\`\`mermaid
-graph LR
-\`\`\`
-
-$$
-x^2
-$$
-`;
-  await writeFile(first, source);
-  await writeFile(
-    path.join(options.notes, "synthetic", "Other note.md"),
-    "# Duplicate title\n"
-  );
-  await writeFile(
-    path.join(options.notes, "other", "Same.md"),
-    "---\ntitle: Duplicate title\ndate: 2025-11-01\n---\nOther body.\n"
-  );
-  await writeFile(
-    path.join(options.notes, "other", "Review.md"),
-    "Review sample@example.test before posting."
-  );
-  assert.deepEqual(await importObsidian(options), {
-    found: 4,
-    written: 3,
-    unchanged: 0,
-    protected: 0,
-    flagged: 1,
-  });
-  const imported = await readdir(options.operations);
-  const item = imported.find((name) => /-main-[a-f\d]+\.md$/.test(name));
-  const file = path.join(options.operations, item);
-  const { data, content } = matter(await readFile(file, "utf8"));
-  assert.equal(data.draft, true);
-  assert.equal(data.date, "2025-10-04");
-  assert.equal(data.field, "web");
-  assert.equal(data.points, 100);
-  assert.deepEqual(data.tags, ["web", "notes"]);
-  assert.match(content, /\[Read more\]\(\/operations\//);
-  assert.doesNotMatch(content, /comment disappears|^LIST$/m);
-  const report = await readFile(options.report, "utf8");
-  assert.match(report, /email address/);
-  assert.doesNotMatch(report, /sample@example/);
-  assert.match(report, /unresolved image reference/);
-  const dest = path.join(options.publicEntries, item.slice(0, -3));
-  const [image] = await readdir(dest);
-  const imageData = await sharp(path.join(dest, image)).metadata();
-  assert.equal(imageData.width, 1600);
-  assert.equal(imageData.exif, undefined);
-  const { default: Content } = await evaluateReadingMdx(
-    content,
-    import.meta.url,
-    "md"
-  );
-  const html = renderToStaticMarkup(createElement(Content));
-  assert.match(html, /width="400"/);
-  assert.match(html, /obsidian-callout/);
-  assert.match(html, /<mark>Read this<\/mark>/);
-  assert.match(html, /<code>x \+ 1<\/code>/);
-  assert.match(html, /<table>/);
-  assert.match(html, /type="checkbox"/);
-  assert.match(html, /language-mermaid/);
-  assert.match(html, /fn-a/);
-  assert.match(html, /\{braces\}/);
-  assert.match(html, /angle &lt; brackets &gt;/);
-  assert.doesNotMatch(html, /<script|<strong onmouseover|href="javascript:/i);
-  assert.equal((await importObsidian(options)).unchanged, 3);
-  await writeFile(first, source + "\nSource update.\n");
-  assert.equal((await importObsidian(options)).written, 1);
-  const second = matter(await readFile(file, "utf8"));
-  assert.equal(second.data.id, data.id);
-  await writeFile(
-    file,
-    matter.stringify(second.content, { ...second.data, edited: true })
-  );
-  await writeFile(first, source + "\nAnother source update.\n");
-  assert.equal((await importObsidian(options)).protected, 1);
+    .toFile(image);
   assert.equal(
-    (await importObsidian({ ...options, auditOnly: true })).written,
-    0
+    await findVault(notes),
+    await import("node:fs/promises").then(({ realpath }) =>
+      realpath(options.vault)
+    )
   );
+  const audit = await importObsidian({ ...options, auditOnly: true });
+  assert.deepEqual(audit.settings, options.settings);
+  assert.equal(audit.found, 2);
+  assert.equal(audit.written, 0);
+  assert.deepEqual(audit.failures, []);
+  assert.match(audit.report, /4 → 3/);
+  assert.match(audit.report, /absent\.png · missing/);
+  assert.match(audit.report, /password/);
+  assert.doesNotMatch(audit.report, /M0ck/);
+
+  const result = await importObsidian(options);
+  assert.equal(result.written, 2);
+  assert.equal(result.images, 1);
+  const slug = (await readdir(options.operations))
+    .find((file) => file.includes("-field-notes-"))
+    .slice(0, -3);
+  const draft = path.join(options.operations, slug + ".md");
+  const { data, content } = parseContentMatter(await readFile(draft, "utf8"));
+  assert.equal(data.title, "field notes");
+  assert.equal(data.challenge, "Archive drawer");
+  assert.equal(data.summary, "First complete sentence.");
+  assert.equal(data.draft, true);
+  assert.match(content, /Another sentence\.\nThis is the second line/);
+  assert.match(content, /obsidian-image:400x200/);
+  assert.match(content, /\[Drawer detail\]/);
+  assert.match(content, /image not found: absent\.png/);
+  assert.match(content, /\[the catalogue\]\(\/operations\/obsidian-/);
+  assert.match(content, /Password: \[REDACTED\]/);
+  assert.match(content, /\n0{600}\nSecond line\./);
+  const asset = path.join(
+    options.draftAssets,
+    slug,
+    (await readdir(path.join(options.draftAssets, slug)))[0]
+  );
+  const metadata = await sharp(asset).metadata();
+  assert.equal(metadata.width, 1600);
+  assert.equal(metadata.exif, undefined);
+  assert.equal(await readFile(file, "utf8"), source);
+  assert.equal((await importObsidian(options)).unchanged, 2);
+  await writeFile(draft, matter.stringify(content, { ...data, edited: true }));
+  await writeFile(file, source + "\nNew source sentence.");
+  assert.equal((await importObsidian(options)).protected, 1);
 });
 
-test("Notion folder exports resolve encoded adjacent images and support a metadata-only audit", async (t) => {
-  const root = await mkdtemp(path.join(tmpdir(), "abyzz-notion-fixture-"));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const options = Object.fromEntries(
-    ["notes", "attachments", "operations", "publicEntries", "report"].map(
-      (key) => [key, path.join(root, key)]
-    )
-  );
-  const id = "0123456789abcdef0123456789abcdef";
-  const folder = path.join(options.notes, "kpmg");
-  const imageFolder = `Topic ${id}`;
-  await mkdir(path.join(folder, imageFolder), { recursive: true });
-  await mkdir(path.join(options.notes, "excluded"));
-  await writeFile(
-    path.join(options.notes, "excluded", "Ignored.md"),
-    "# Ignored\n"
-  );
-  await sharp({
-    create: { width: 16, height: 10, channels: 3, background: "white" },
-  })
-    .png()
-    .toFile(path.join(folder, imageFolder, "Diagram A.png"));
-  const noteFile = path.join(folder, imageFolder + ".md");
-  const source = [
-    `# Topic ${id}`,
-    "",
-    "**Created time:** June 2, 2026",
-    "Category: Crypto",
-    "Event: Export folder",
-    "",
-    "<aside>",
-    "Context",
-    "</aside>",
-    "",
-    "<details>",
-    "<summary>Design notes</summary>",
-    "",
-    "## ▸ Details",
-    "",
-    "A neutral body.",
-    "</details>",
-    "",
-    `![Diagram](${encodeURIComponent(imageFolder)}/Diagram%20A.png)`,
-    "![Missing](missing%20diagram.png)",
-  ].join("\n");
-  await writeFile(noteFile, source);
-  const selected = { ...options, events: ["kpmg"] };
+test("asset resolution prefers exact paths and reports duplicate short names", async (t) => {
+  const options = await fixture(t);
+  for (const folder of ["corner-a", "corner-b"]) {
+    await mkdir(path.join(options.vault, folder));
+    await writeFile(path.join(options.vault, folder, "Sketch.png"), "");
+  }
+  const resolve = await attachmentResolver(options.vault, options.settings);
+  const note = path.join(options.notes[0], "test.md");
+  assert.equal(resolve(note, "sketch.PNG", false).status, "ambiguous");
+  assert.equal(resolve(note, "corner-a/Sketch.png", false).status, "found");
+  assert.equal(resolve(note, "../../Sketch.png", true).status, "ambiguous");
+  await writeFile(path.join(options.vault, "Assets", "Sketch.png"), "");
+  const preferred = await attachmentResolver(options.vault, options.settings);
   assert.equal(
-    (await importObsidian({ ...selected, auditOnly: true })).found,
-    1
+    preferred(note, "sketch.PNG", false).files[0],
+    path.join(options.vault, "Assets", "Sketch.png")
   );
-  const audit = await readFile(options.report, "utf8");
-  assert.match(audit, /\| Topic \| KPMG CTF '26 \| crypto \| \d+ \| 1 \| 1 \|/);
-  assert.equal((await importObsidian(selected)).written, 1);
-  const [slug] = await readdir(options.operations);
-  assert.match(slug, /^obsidian-kpmg-topic-[a-f\d]+\.md$/);
-  const dest = path.join(options.operations, slug);
-  const { data, content } = matter(await readFile(dest, "utf8"));
-  assert.equal(data.date, "2026-06-02");
-  assert.match(content, /> \[!note\]\n> Context/);
-  assert.match(content, /### Design notes\n\n## Details/);
-  assert.match(content, /!\[Diagram\]\(\/entries\/[^)]+\.webp\)/);
-
-  await writeFile(noteFile, source + "\npassword: fake-test-fixture\n");
-  const shells = { ...selected, metadataOnly: true };
-  assert.equal((await importObsidian(shells)).written, 1);
-  const shell = matter(await readFile(dest, "utf8"));
-  assert.equal(shell.data.id, data.id);
-  assert.equal(shell.data.draft, true);
-  assert.match(shell.content, /\[REDACTED\]/);
-  assert.doesNotMatch(shell.content, /fake-test-fixture|A neutral body/);
-  assert.equal((await importObsidian(shells)).unchanged, 1);
 });

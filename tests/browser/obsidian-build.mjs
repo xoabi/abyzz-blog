@@ -39,10 +39,13 @@ function next(...args) {
 
 try {
   await mkdir(source, { recursive: true });
+  await mkdir(path.join(notes, ".obsidian"));
+  await writeFile(path.join(notes, ".obsidian", "app.json"), "{}");
   await writeFile(
     path.join(source, "Main.md"),
     `---
 ctf: ${label}
+title: Demo braces
 field: web
 tags: [synthetic]
 summary: Bright catalogue specimen.
@@ -82,10 +85,10 @@ field: misc
 `
   );
   const result = await importObsidian({
-    notes,
-    attachments: path.join(root, "attachments"),
+    vault: notes,
+    notes: [source],
     operations,
-    publicEntries: path.join(root, "assets"),
+    draftAssets: path.join(root, "assets"),
     report: path.join(root, "report.md"),
   });
   assert.equal(result.written, 33);

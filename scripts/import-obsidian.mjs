@@ -1,713 +1,550 @@
 import { createHash } from "node:crypto";
-import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { isIP } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import matter from "gray-matter";
 import sharp from "sharp";
 import { parseContentMatter } from "../lib/content-matter.mjs";
+import { redactCredentials } from "./entry-credentials.mjs";
+import { convertNote, inspectMarkdown } from "./obsidian-markdown.mjs";
 import {
-  convertNotionLine,
-  decodeTarget,
-  noteRelativePath,
-  portablePath,
-  readNotionProperties,
-  stripNotionId,
-} from "./notion-export.mjs";
+  attachmentResolver,
+  below,
+  findVault,
+  localTarget,
+  pathKey,
+  readVaultSettings,
+  slash,
+  walkFiles,
+} from "./obsidian-vault.mjs";
 
 const hash = (value) => createHash("sha256").update(value).digest("hex");
-const key = (name) => name.normalize("NFC").trim().toLowerCase();
-const slugify = (name) =>
-  name
+const eventNames = new Map([
+  ["kpmg", "KPMG CTF '26"],
+  ["zephyr", "Zephyr CTF '26"],
+]);
+const text = (value) => (typeof value === "string" ? value.trim() : "");
+const slugPart = (value) =>
+  value
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
-    .slice(0, 68)
-    .replace(/-$/, "");
-const eventNames = { kpmg: "KPMG CTF '26", zephyr: "Zephyr CTF '26" };
-const fields = {
-  web: /^(web|web-exploitation|web-security)$/,
-  pwn: /^(pwn|binary-exploitation)$/,
-  crypto: /^(crypto|cryptography)$/,
-  forensics: /^(forensics|dfir|digital-forensics)$/,
-  reverse: /^(reverse|rev|reversing|reverse-engineering)$/,
-  osint: /^osint$/,
-  stego: /^(stego|steganography)$/,
-};
-const imageExtensions = /\.(?:png|jpe?g|gif|webp|avif|tiff?)$/i;
-
-async function walk(folder, subdirectory = "") {
-  let entries;
-  try {
-    entries = await readdir(path.join(folder, subdirectory), {
-      withFileTypes: true,
-    });
-  } catch (error) {
-    if (error.code === "ENOENT") return [];
-    throw error;
-  }
-  const found = [];
-  for (const entry of entries.sort((a, b) =>
-    a.name.localeCompare(b.name, "en")
-  )) {
-    const relative = path.join(subdirectory, entry.name);
-    if (entry.isDirectory()) found.push(...(await walk(folder, relative)));
-    else if (entry.isFile()) found.push(relative);
-  }
-  return found;
-}
-
-const text = (value) =>
-  typeof value === "string" && value.trim() ? value.trim() : undefined;
-function pickDate(value) {
-  if (value instanceof Date && !Number.isNaN(value.getTime()))
-    return value.toISOString().slice(0, 10);
-  if (typeof value !== "string" || !/^\d{4}-\d\d-\d\d\b/.test(value))
-    return undefined;
-  const iso = value.slice(0, 10);
-  return Number.isFinite(Date.parse(iso)) &&
-    new Date(iso).toISOString().slice(0, 10) === iso
-    ? iso
+    .slice(0, 64);
+const dateOf = (value) => {
+  const date =
+    value instanceof Date
+      ? value
+      : /^\d{4}-\d\d-\d\d/.test(value ?? "")
+        ? new Date(value)
+        : null;
+  return date && Number.isFinite(date.getTime())
+    ? date.toISOString().slice(0, 10)
     : undefined;
-}
-
-function lineFlags(line, status) {
-  const flags = [];
-  const checks = [
-    [
-      "API key",
-      /\b(?:sk_(?:live|test)_[\w-]{12,}|AKIA[A-Z0-9]{16}|api[_ -]?key\s*[:=]\s*["']?[\w.\-/+]{12,})/i,
-    ],
-    [
-      "token",
-      /\b(?:gh[pousr]_[\w]{16,}|(?:access[_ -]?token|authorization)\s*[:=]\s*["']?(?:bearer\s+)?[\w.\-/+]{12,})/i,
-    ],
-    ["private key", /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----/],
-    ["password", /\b(?:passwd|password)\s*[:=]\s*["']?[^\s"'.,]{4,}/i],
-    ["cookie", /\b(?:(?:set-)?cookie|sessionid)\s*[:=]\s*["']?[^\s"'.,]{4,}/i],
-    ["JWT", /\beyJ[\w-]{4,}\.[\w-]{6,}\.[\w-]{6,}/],
-    ["email address", /\b[\w.+%-]+@[\w.-]+\.[a-z]{2,}\b/i],
-    [
-      "phone number",
-      /(?<!\w)(?:\+\d{1,3}[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]?\d{3}[ .-]?\d{4}(?!\w)/,
-    ],
-    ["absolute Windows path", /(?:^|[^\w])[a-z]:[\\/]/i],
-    [
-      "machine username",
-      /(?:[\\/]Users[\\/]|\/home\/|\\wsl(?:\.localhost|\$)\\[^\\]+\\home\\)[\w.-]+|\b(?:xoabi|Administrator)\b/i,
-    ],
-  ];
-  for (const [name, pattern] of checks)
-    if (pattern.test(line)) flags.push(name);
-  const publicAddress =
-    (line.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) ?? []).some((address) => {
-      if (isIP(address) !== 4) return false;
-      const [a, b] = address.split(".").map(Number);
-      return !(
-        a === 0 ||
-        a === 10 ||
-        a === 127 ||
-        a >= 224 ||
-        (a === 169 && b === 254) ||
-        (a === 172 && b >= 16 && b <= 31) ||
-        (a === 192 && (b === 0 || b === 168)) ||
-        (a === 198 && (b === 18 || b === 19 || b === 51)) ||
-        (a === 203 && b === 0) ||
-        (a === 100 && b >= 64 && b <= 127)
-      );
-    }) ||
-    (line.match(/\b[0-9a-f:]{4,}:[0-9a-f:]*\b/gi) ?? []).some(
-      (address) =>
-        isIP(address) === 6 &&
-        /^[23]/.test(address) &&
-        !/^2001:db8:/i.test(address)
-    );
-  if (publicAddress) flags.push("public IP address");
-  if (
-    !["ended", "retired"].includes(status) &&
-    /\b(?:[\w-]*ctf[\w-]*|flag|kpmg|zephyr)\{[^{}\s]{3,}}/i.test(line)
-  )
-    flags.push("possible flag for an active or unconfirmed challenge");
-  return flags;
-}
-
-function tagsOf(value) {
-  const tags = Array.isArray(value)
-    ? value
-    : typeof value === "string"
-      ? value.split(/[,\s]+/)
-      : [];
-  return tags
-    .filter((tag) => typeof tag === "string")
-    .map((tag) => key(tag).replace(/^#/, "").replace(/\s+/g, "-"))
-    .filter(Boolean);
-}
-
-function metadata(relative, raw, mtime, report) {
-  let parsed;
+};
+const readOptional = async (filename) => {
   try {
-    parsed = parseContentMatter(raw);
-  } catch {
-    report.push(`${relative}: invalid frontmatter, skipped`);
-    return null;
+    return await readFile(filename);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
   }
-  const { properties, content } = readNotionProperties(parsed.content);
-  const data = { ...properties, ...parsed.data };
-  const title =
-    stripNotionId(
-      text(data.title) ??
-        content.match(/^#\s+(.+)$/m)?.[1]?.trim() ??
-        path.basename(relative, path.extname(relative))
-    ) || "Untitled note";
-  const date = pickDate(data.date) ?? pickDate(data.created) ?? pickDate(mtime);
-  const container = relative.split(path.sep);
-  const event = key(container[0]);
-  const ctf =
-    (container.length > 1 && Object.hasOwn(eventNames, event)
-      ? eventNames[event]
-      : undefined) ??
-    text(data.ctf) ??
-    text(data.event) ??
-    (container.length > 1 ? container[0] : "Other");
+};
+const cell = (value) =>
+  String(value).replaceAll("|", "\\|").replace(/\r?\n/g, " ");
+const table = (rows) =>
+  rows.map((row) => "| " + row.map(cell).join(" | ") + " |");
+const name = (file) => path.basename(file, path.extname(file));
+const imageFiles = /\.(?:png|jpe?g|webp|gif|avif|tiff?|bmp)$/i;
+const downloadTypes = new Set([".pdf", ".txt", ".csv", ".json", ".zip"]);
+
+function noteSummary(body) {
+  const { tree } = inspectMarkdown(body);
+  function plain(node) {
+    if (node.type === "image") return "";
+    return typeof node.value === "string"
+      ? node.value
+      : (node.children ?? []).map(plain).join("");
+  }
+  const paragraph = tree.children.find(
+    (node) => node.type === "paragraph" && plain(node).trim()
+  );
+  return (
+    plain(paragraph ?? { children: [] })
+      .replace(/!?\[\[[^\]]+\]\]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .match(/^.*?(?:[.!?](?=\s|$)|$)/)?.[0]
+      ?.slice(0, 160) ?? ""
+  );
+}
+
+function noteMetadata(data, body, file, folder, modified) {
   const tags = [
-    ...new Set([
-      ...tagsOf(data.tags),
-      ...tagsOf(
-        Array.from(
-          content.matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu),
-          (item) => item[1]
-        )
-      ),
-    ]),
+    ...new Set(
+      [
+        ...(Array.isArray(data.tags)
+          ? data.tags
+          : text(data.tags).split(/[,\s]+/)),
+        ...Array.from(
+          body.matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu),
+          (match) => match[1]
+        ),
+      ]
+        .map(text)
+        .map((tag) => pathKey(tag).replace(/^#/, ""))
+        .filter(Boolean)
+    ),
+  ];
+  const categories = [
+    "web",
+    "pwn",
+    "crypto",
+    "forensics",
+    "reverse",
+    "osint",
+    "stego",
+  ];
+  const context = [
+    data.field,
+    data.category,
+    ...tags,
+    ...path.relative(folder, file).split(path.sep).slice(0, -1),
+    name(file).split(/\s+/)[0],
   ];
   const field =
-    Object.entries(fields).find(([, pattern]) =>
-      [data.field, data.category, ...tags, ...container.slice(0, -1)].some(
-        (value) => typeof value === "string" && pattern.test(key(value))
-      )
-    )?.[0] ?? "misc";
-  const status = ["ended", "retired", "active"].find(
-    (value) => value === key(text(data.status) ?? "")
-  );
+    context
+      .map((value) => pathKey(text(value)))
+      .find((value) => categories.includes(value)) ?? "misc";
+  const event =
+    eventNames.get(pathKey(path.basename(folder))) ??
+    (text(data.ctf) || text(data.event) || path.basename(folder));
+  const heading =
+    body
+      .trimStart()
+      .split("\n", 1)[0]
+      ?.replace(/^#{1,6}\s+/, "")
+      .trim() ?? "";
+  const challenge =
+    heading.length <= 90 && /^[\p{L}\d][^.!?[\]]*$/u.test(heading)
+      ? heading
+      : "";
   return {
-    content,
-    title,
-    date,
+    title: text(data.title) || name(file),
+    date: dateOf(data.date) ?? dateOf(data.created) ?? dateOf(modified),
     category: field,
     field,
-    ctf,
-    event: ctf,
+    event,
+    ctf: event,
     tags,
-    summary: (
-      text(data.summary) ??
-      text(data.description) ??
-      `Writeup from ${ctf}.`
-    ).slice(0, 400),
-    ...(status ? { status } : {}),
-    ...(text(data.difficulty) ? { difficulty: data.difficulty.trim() } : {}),
-    ...((typeof data.points === "number" && Number.isFinite(data.points)) ||
-    text(data.points)
-      ? { points: data.points }
-      : {}),
+    ...(challenge && { challenge }),
+    ...(text(data.status) && { status: text(data.status) }),
+    ...(text(data.difficulty) && { difficulty: text(data.difficulty) }),
+    ...((typeof data.points === "number" || text(data.points)) && {
+      points: data.points,
+    }),
+    summary: text(data.summary).slice(0, 160) || noteSummary(body),
   };
 }
 
-function indexByAlias(items, aliases) {
-  const lookup = new Map();
-  for (const item of items) {
-    for (const alias of aliases(item)) {
-      const normalized = key(alias);
-      if (!lookup.has(normalized)) lookup.set(normalized, item);
-      else if (lookup.get(normalized) !== item) lookup.set(normalized, null);
-    }
-  }
-  return lookup;
+function auditIndicators(raw, title) {
+  const findings = redactCredentials(raw).findings.map((item) => ({
+    ...item,
+    title,
+  }));
+  raw.split(/\r?\n/).forEach((line, index) => {
+    const report = (type) => findings.push({ type, line: index + 1, title });
+    if (/\b(?:[\w-]*ctf[\w-]*|flag|kpmg|zephyr)\{[^{}\s]{3,}}/i.test(line))
+      report("possible flag");
+    const addresses =
+      line.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b|[a-f\d:]*:[a-f\d:]+/gi) ?? [];
+    if (addresses.some(isIP)) report("IP address");
+  });
+  return findings;
 }
 
-const markdownLabel = (value) =>
-  value.replace(/[\\\[\]`*_<>]/g, "\\$&").replace(/[\r\n]+/g, " ");
-function assignSlugs(notes) {
-  for (const note of notes) {
-    const relative = note.relative.split(path.sep);
-    const event =
-      relative.length > 1 ? slugify(relative[0]) || "notes" : "notes";
-    const title =
-      slugify(
-        stripNotionId(path.basename(note.relative, path.extname(note.relative)))
-      ) || "note";
-    note.slug = `obsidian-${event}-${title}-${hash(relative.join("/")).slice(0, 10)}`;
+async function prepareAsset(file, image) {
+  const ext = path.extname(file).toLowerCase();
+  if (!image) {
+    if (!downloadTypes.has(ext)) return null;
+    return { extension: ext, bytes: await readFile(file) };
   }
-}
-
-async function convert(
-  source,
-  {
-    note,
-    noteIndex,
-    attachmentIndex,
-    adjacentImages,
-    notes,
-    attachments,
-    publicEntries,
-    report,
-    auditOnly,
-    inventory,
+  if (!imageFiles.test(ext)) return null;
+  const resize = () =>
+    sharp(file, { limitInputPixels: 40_000_000 })
+      .autoOrient()
+      .resize({ width: 1600, withoutEnlargement: true });
+  const webp = await resize()
+    .webp({ quality: 80 })
+    .toBuffer({ resolveWithObject: true });
+  let chosen = webp;
+  if (ext === ".png" || webp.info.width <= 200) {
+    const png = await resize().png().toBuffer({ resolveWithObject: true });
+    if (
+      (ext === ".png" && png.info.width <= 200) ||
+      png.data.length < webp.data.length
+    )
+      chosen = png;
   }
-) {
-  const processText = async (block) => {
-    const pieces = block.split(
-      /(`+[^`\n]+`+|%%[\s\S]*?%%|!?\[\[[^\]\n]+\]\]|!\[[^\]\n]*\]\([^)\n]+\))/g
-    );
-    const result = [];
-    for (const piece of pieces) {
-      if (piece.startsWith("%%")) continue;
-      const link = /^(!?)\[\[([^\]\n]+)\]\]$/.exec(piece);
-      const image = /^!\[([^\]\n]*)\]\(([^)\n]+)\)$/.exec(piece);
-      if (!link && !image) {
-        result.push(
-          piece.startsWith("`")
-            ? piece
-            : piece.replace(/(?<![\w$])\$([^$\n]+)\$(?!\$)/g, "`$1`")
-        );
-        continue;
-      }
-      const [target, alias] = link
-        ? link[2].split("|", 2)
-        : [image[2].trim(), image[1]];
-      const decoded = decodeTarget(target);
-      const lookupName = decoded.replace(/\.md$/i, "");
-      const leaf = path.posix.basename(decoded);
-      const embedded = !link || Boolean(link[1]);
-      if (embedded && /\.[a-z0-9]{2,8}$/i.test(leaf) && !/\.md$/i.test(leaf)) {
-        const isLocal = !/^(?:\/|[\w+.-]+:)/.test(decoded);
-        const adjacent =
-          isLocal &&
-          adjacentImages.get(
-            key(noteRelativePath(note.relative, decoded) ?? "")
-          );
-        const relative =
-          adjacent || (isLocal && attachmentIndex.get(key(leaf)));
-        const alt = markdownLabel(
-          (!link && alias) ||
-            stripNotionId(path.parse(leaf).name).replace(/[-_]+/g, " ")
-        );
-        if (!relative || !imageExtensions.test(leaf)) {
-          if (imageExtensions.test(leaf)) note.missingImages++;
-          report.push(
-            `${note.relative}: ${relative ? "unsupported" : "unresolved"} ${imageExtensions.test(leaf) ? "image" : "attachment"} reference`
-          );
-          result.push(alt);
-          continue;
-        }
-        note.foundImages++;
-        if (lineFlags(leaf, note.status).length) {
-          report.push(
-            `${note.relative}: attachment filename flagged by privacy scan`
-          );
-          result.push(alt);
-          continue;
-        }
-        const identity = (adjacent ? "note:" : "") + portablePath(relative);
-        const name = hash(identity).slice(0, 16) + ".webp";
-        const webPath = `/entries/${note.slug}/${name}`;
-        if (!auditOnly && !inventory.has(webPath)) {
-          try {
-            const bytes = await sharp(
-              path.join(adjacent ? notes : attachments, relative),
-              {
-                limitInputPixels: 40_000_000,
-              }
-            )
-              .rotate()
-              .resize({ width: 1600, withoutEnlargement: true })
-              .webp({ quality: 80 })
-              .toBuffer();
-            const dest = path.join(publicEntries, note.slug);
-            await mkdir(dest, { recursive: true });
-            await writeFile(path.join(dest, name), bytes);
-            inventory.set(webPath, bytes.length);
-            if (bytes.length > 500_000)
-              report.push(`${note.relative}: image above 500 KB (${webPath})`);
-          } catch {
-            report.push(`${note.relative}: could not convert an image`);
-            result.push(alt);
-            continue;
-          }
-        }
-        const width =
-          link && /^\d{1,4}$/.test(alias ?? "")
-            ? Math.min(1600, Number(alias))
-            : 0;
-        result.push(
-          `![${alt}](${webPath}${width > 0 ? ` "obsidian-width:${width}"` : ""})`
-        );
-        continue;
-      }
-      const localPath = noteRelativePath(note.relative, lookupName) ?? "";
-      const match =
-        noteIndex.get(key(localPath)) ?? noteIndex.get(key(lookupName));
-      const label = markdownLabel(alias || match?.title || decoded);
-      if (!match) report.push(`${note.relative}: unresolved note link`);
-      result.push(match ? `[${label}](/operations/${match.slug})` : label);
-    }
-    return result.join("");
+  return {
+    extension: "." + chosen.info.format,
+    bytes: chosen.data,
+    width: chosen.info.width,
+    height: chosen.info.height,
   };
-
-  const out = [];
-  let prose = [];
-  let fenced;
-  let math = false;
-  let aside = false;
-  const flush = async () => {
-    if (prose.length) out.push(await processText(prose.join("\n")));
-    prose = [];
-  };
-  for (const originalLine of source.replace(/\r\n/g, "\n").split("\n")) {
-    if (!fenced && !math && /^\s*<aside(?:\s[^>]*)?>\s*$/i.test(originalLine)) {
-      aside = true;
-      prose.push("> [!note]");
-      continue;
-    }
-    if (aside && /^\s*<\/aside>\s*$/i.test(originalLine)) {
-      aside = false;
-      prose.push("");
-      continue;
-    }
-    const converted =
-      fenced || math ? originalLine : convertNotionLine(originalLine);
-    const line = aside ? "> " + converted : converted;
-    if (fenced) {
-      if (!fenced.skip) out.push(line);
-      const end = line.match(/^\s{0,3}(`{3,}|~{3,})\s*$/)?.[1];
-      if (
-        end &&
-        end[0] === fenced.fence[0] &&
-        end.length >= fenced.fence.length
-      )
-        fenced = undefined;
-      continue;
-    }
-    if (/^\s*\$\$\s*$/.test(line)) {
-      await flush();
-      out.push(math ? "```" : "```text");
-      math = !math;
-      continue;
-    }
-    if (math) {
-      out.push(line);
-      continue;
-    }
-    const start = /^\s{0,3}(`{3,}|~{3,})([^\s`~]*)/.exec(line);
-    if (!start) {
-      prose.push(line);
-      continue;
-    }
-    await flush();
-    const language = start[2];
-    const skip =
-      /^(?:dataviewjs|dataview|tasks|query|ad-[\w-]+|plugin[\w-]*)$/i.test(
-        language
-      );
-    fenced = { fence: start[1], skip };
-    if (skip) report.push(`${note.relative}: removed ${language} block`);
-    else out.push(line);
-  }
-  if (math) out.push("```");
-  await flush();
-  return out.join("\n").trim() + "\n";
 }
 
-const readOptional = async (file) => {
-  try {
-    return await readFile(file, "utf8");
-  } catch (error) {
-    if (error.code === "ENOENT") return null;
-    throw error;
-  }
-};
-
-function importDigest(body, data) {
+function digest(body, data) {
   const { importHash: ignored, ...fields } = data;
   void ignored;
-  return hash(matter.stringify(body.trim() + "\n", fields));
+  return hash(matter.stringify(body.trimEnd() + "\n", fields));
 }
 
 export async function importObsidian({
+  vault,
   notes,
-  attachments,
   operations,
-  publicEntries,
+  draftAssets,
   report: reportFile,
   auditOnly = false,
-  metadataOnly = false,
-  events = [],
 }) {
-  const diagnostics = [];
+  const folders = await Promise.all(notes.map((folder) => realpath(folder)));
+  const root = vault ? await realpath(vault) : await findVault(folders[0]);
+  for (const folder of folders) {
+    if (
+      !below(root, folder) ||
+      pathKey(await findVault(folder)) !== pathKey(root)
+    )
+      throw new Error(
+        "Note directory is outside the selected vault: " + folder
+      );
+    if (/^bsides(?:$|[\s_-])/i.test(path.basename(folder)))
+      throw new Error("BSides is outside the import scope.");
+  }
+  if (
+    [operations, draftAssets, reportFile].some((target) =>
+      below(root, path.resolve(target))
+    )
+  )
+    throw new Error("Import outputs must be outside the vault.");
+  const settings = await readVaultSettings(root);
+  const resolveAttachment = await attachmentResolver(root, settings);
+  const entries = [];
   const findings = [];
-  const inventory = new Map();
-  const sourceNotes = [];
-  const noteSummaries = [];
+  const failures = [];
   const counts = {
     found: 0,
     written: 0,
-    unchanged: 0,
     protected: 0,
-    flagged: 0,
+    unchanged: 0,
+    images: 0,
+    bytes: 0,
   };
-  const noteFiles = (await walk(notes)).filter(
-    (relative) =>
-      !events.length || events.includes(key(relative.split(path.sep)[0]))
-  );
-  for (const relative of noteFiles.filter((file) => /\.md$/i.test(file))) {
-    counts.found++;
-    const source = path.join(notes, relative);
-    const raw = await readFile(source, "utf8");
-    const entry = metadata(
-      relative,
-      raw,
-      (await stat(source)).mtime,
-      diagnostics
-    );
-    const flags = raw
-      .split(/\r?\n/)
-      .flatMap((line, index) =>
-        lineFlags(line, entry?.status).map((type) => ({
-          type,
-          line: index + 1,
-        }))
-      );
-    if (flags.length) counts.flagged++;
-    const title =
-      entry?.title ??
-      stripNotionId(path.basename(relative, path.extname(relative)));
-    const safeTitle = lineFlags(title).length ? "[REDACTED title]" : title;
-    findings.push(
-      ...flags.map(({ type, line }) => `${safeTitle} · line ${line}: ${type}`)
-    );
-    const summary = {
-      title: safeTitle,
-      ctf: entry?.ctf ?? eventNames[relative.split(path.sep)[0]] ?? "Other",
-      field: entry?.field ?? "—",
-      words: ((entry?.content ?? raw).match(/\S+/g) ?? []).length,
-      foundImages: 0,
-      missingImages: 0,
-      flags,
-      result: entry ? "Audited" : "Skipped: invalid frontmatter",
-    };
-    noteSummaries.push(summary);
-    if (entry)
-      sourceNotes.push({
-        ...entry,
-        relative,
-        sourceHash: hash(raw),
-        summaryRow: summary,
-      });
-  }
-  assignSlugs(sourceNotes);
-  const attachmentFiles = await walk(attachments);
-  for (const relative of attachmentFiles) {
-    for (const flag of lineFlags(path.basename(relative)))
-      findings.push(`Attachment filename: ${flag}`);
-  }
-  const adjacentImages = new Map();
-  for (const relative of noteFiles.filter((file) =>
-    imageExtensions.test(file)
-  )) {
-    adjacentImages.set(key(portablePath(relative)), relative);
-    for (const flag of lineFlags(path.basename(relative)))
-      findings.push(`Note-adjacent image filename: ${flag}`);
-  }
-  const attachmentIndex = indexByAlias(attachmentFiles, (relative) => [
-    path.basename(relative),
-  ]);
-  const noteIndex = indexByAlias(
-    sourceNotes.filter(({ summaryRow }) => !summaryRow.flags.length),
-    (note) => [
-      note.title,
-      path.basename(note.relative, ".md"),
-      note.relative.split(path.sep).join("/").replace(/\.md$/i, ""),
-    ]
-  );
-  for (const note of sourceNotes) {
-    const { content, relative, slug, summaryRow, ...frontmatter } = note;
-    const flagged = Boolean(summaryRow.flags.length);
-    const conversion = {
-      note: { ...summaryRow, relative, slug, status: note.status },
-      noteIndex,
-      attachmentIndex,
-      adjacentImages,
-      notes,
-      attachments,
-      publicEntries,
-      report: diagnostics,
-      auditOnly: true,
-      inventory,
-    };
-    if (auditOnly || metadataOnly || flagged) {
-      await convert(content, conversion);
-      summaryRow.foundImages = conversion.note.foundImages;
-      summaryRow.missingImages = conversion.note.missingImages;
-      if (auditOnly || (flagged && !metadataOnly)) {
-        if (flagged && !auditOnly)
-          summaryRow.result = "Skipped: privacy findings";
-        continue;
-      }
-    }
-    const output = path.join(operations, slug + ".md");
-    let previous = null;
-    const current = !auditOnly && (await readOptional(output));
-    if (current) {
+  for (const folder of folders) {
+    for (const file of await walkFiles(folder, (name) =>
+      name.startsWith(".")
+    )) {
+      if (!/\.md$/i.test(file)) continue;
+      counts.found++;
+      const raw = (await readFile(file, "utf8")).replace(/\r\n/g, "\n");
+      const identity = slash(path.relative(root, file));
       try {
-        previous = parseContentMatter(current);
-      } catch {}
-      if (
-        !previous ||
-        previous.data.source !== "obsidian" ||
-        previous.data.edited ||
-        previous.data.importHash !==
-          importDigest(previous.content, previous.data)
-      ) {
-        counts.protected++;
-        summaryRow.result = "Preserved hand-edited draft";
-        diagnostics.push(`${relative}: preserved hand-edited draft`);
-        continue;
-      }
-      if (
-        previous.data.sourceHash === note.sourceHash &&
-        Boolean(previous.data.metadataOnly) === metadataOnly
-      ) {
-        counts.unchanged++;
-        summaryRow.result = "Unchanged";
-        continue;
+        const { data, content } = parseContentMatter(
+          redactCredentials(raw).body
+        );
+        const info = noteMetadata(
+          data,
+          content,
+          file,
+          folder,
+          (await stat(file)).mtime
+        );
+        findings.push(...auditIndicators(raw, info.title));
+        const slug =
+          "obsidian-" +
+          (slugPart(path.basename(folder)) || "notes") +
+          "-" +
+          (slugPart(name(file)) || "note") +
+          "-" +
+          hash(identity).slice(0, 10);
+        entries.push({
+          file,
+          folder,
+          slug,
+          info,
+          content,
+          sourceHash: hash(raw),
+          identity,
+        });
+      } catch {
+        failures.push(identity + ": invalid frontmatter or note metadata");
       }
     }
-    if (
-      !auditOnly &&
-      (await readOptional(path.join(operations, slug + ".mdx"))) !== null
-    ) {
-      counts.protected++;
-      summaryRow.result = "Preserved hand-authored MDX";
-      diagnostics.push(`${relative}: preserved hand-authored MDX entry`);
-      continue;
-    }
-    const redacted = summaryRow.flags.some(({ type }) =>
-      ["API key", "token", "private key", "password", "cookie", "JWT"].includes(
-        type
-      )
-    );
-    const body = metadataOnly
-      ? "Draft shell for editorial review.\n" +
-        (redacted ? "\n[REDACTED]\n" : "")
-      : await convert(content, { ...conversion, auditOnly: false });
-    summaryRow.foundImages = conversion.note.foundImages;
-    summaryRow.missingImages = conversion.note.missingImages;
-    const editorialFields = metadataOnly
-      ? {
-          title: summaryRow.title,
-          date: frontmatter.date,
-          ctf: frontmatter.ctf,
-          event: frontmatter.ctf,
-          category: frontmatter.field,
-          field: frontmatter.field,
-          tags: [frontmatter.field],
-          summary: `Writeup from ${frontmatter.ctf}.`,
-          sourceHash: frontmatter.sourceHash,
-          metadataOnly: true,
-        }
-      : frontmatter;
-    const data = {
-      ...editorialFields,
-      id:
-        previous?.data.id ??
-        "EX-" +
-          hash(relative.split(path.sep).join("/")).slice(0, 10).toUpperCase(),
-      draft: true,
-      source: "obsidian",
-      edited: false,
-    };
-    await mkdir(operations, { recursive: true });
-    await writeFile(
-      output,
-      matter.stringify(body, { ...data, importHash: importDigest(body, data) }),
-      "utf8"
-    );
-    counts.written++;
-    summaryRow.result = metadataOnly ? "Draft shell written" : "Draft written";
   }
-  const bytes = [...inventory.values()].reduce((sum, size) => sum + size, 0);
-  const list = (values) =>
-    values.length
-      ? [...new Set(values)]
-          .map((line) => "- " + markdownLabel(line))
-          .join("\n")
-      : "- None";
-  const cell = (value) => markdownLabel(String(value)).replaceAll("|", "\\|");
+  for (const entry of entries) {
+    const output = path.join(operations, entry.slug + ".md");
+    const previousBytes = auditOnly ? undefined : await readOptional(output);
+    const previous = previousBytes
+      ? parseContentMatter(previousBytes.toString("utf8"))
+      : null;
+    const protectedDraft =
+      previous &&
+      (previous.data.edited ||
+        previous.data.source !== "obsidian" ||
+        previous.data.importHash !== digest(previous.content, previous.data));
+    const assets = new Map();
+    const converted = await convertNote(entry.content, {
+      auditOnly,
+      resolveNote(target, markdown) {
+        const decoded = localTarget(target, markdown).replace(/\.md$/i, "");
+        if (!decoded) return undefined;
+        const relative = slash(
+          path.relative(root, path.resolve(path.dirname(entry.file), decoded))
+        );
+        const candidates = entries.filter(
+          (candidate) => candidate.folder === entry.folder
+        );
+        const exact = candidates.filter((candidate) =>
+          [decoded.replace(/^\/+/, ""), relative].some(
+            (p) =>
+              pathKey(candidate.identity.replace(/\.md$/i, "")) === pathKey(p)
+          )
+        );
+        if (exact.length === 1) return exact[0];
+        const aliases = candidates.filter((candidate) =>
+          [name(candidate.file), candidate.info.title].some(
+            (title) => pathKey(title) === pathKey(decoded)
+          )
+        );
+        return aliases.length === 1 ? aliases[0] : undefined;
+      },
+      async attachment(target, markdown, image) {
+        const { status, files } = resolveAttachment(
+          entry.file,
+          target,
+          markdown || settings.useMarkdownLinks === true
+        );
+        const candidates = files.map((file) =>
+          slash(path.relative(root, file))
+        );
+        if (status !== "found") return { status, candidates };
+        const [file] = files;
+        const identity = candidates[0];
+        const safePath = await realpath(file);
+        if (!below(root, safePath))
+          return { status: "outside vault", candidates: [] };
+        if (auditOnly) {
+          return {
+            status,
+            candidates,
+            url: "/audit-attachment",
+            alt: name(file),
+            width: 1,
+            height: 1,
+          };
+        }
+        let item = assets.get(identity);
+        if (!item) {
+          const prepared = await prepareAsset(safePath, image).catch(
+            () => null
+          );
+          if (!prepared)
+            return { status: "unsupported or unreadable", candidates };
+          item = {
+            ...prepared,
+            image,
+            filename: hash(identity).slice(0, 16) + prepared.extension,
+          };
+          assets.set(identity, item);
+        }
+        return {
+          status,
+          candidates,
+          width: item.width,
+          height: item.height,
+          url: "/_drafts/" + entry.slug + "/" + item.filename,
+          alt: name(file),
+        };
+      },
+    });
+    entry.result = converted;
+    if (!converted.fidelity)
+      failures.push(entry.identity + ": fidelity check failed");
+    const slugId = "EX-" + hash(entry.identity).slice(0, 10).toUpperCase();
+    const data = {
+      ...entry.info,
+      id: previous?.data.id ?? slugId,
+      draft: true,
+      edited: false,
+      source: "obsidian",
+      sourceHash: entry.sourceHash,
+    };
+    entry.job = { assets, output, data, protectedDraft, previousBytes };
+  }
+  if (!auditOnly && failures.length === 0) {
+    for (const entry of entries) {
+      const { assets, output, data, protectedDraft, previousBytes } = entry.job;
+      if (protectedDraft) {
+        counts.protected++;
+        continue;
+      }
+      const body = entry.result.output.trimEnd() + "\n";
+      const document = matter.stringify(body, {
+        ...data,
+        importHash: digest(body, data),
+      });
+      const assetFolder = path.join(draftAssets, entry.slug);
+      for (const asset of assets.values()) {
+        const output = path.join(assetFolder, asset.filename);
+        if ((await readOptional(output))?.equals(asset.bytes)) continue;
+        await mkdir(assetFolder, { recursive: true });
+        await writeFile(output, asset.bytes);
+        counts.bytes += asset.bytes.length;
+        if (asset.image) counts.images++;
+      }
+      if (previousBytes?.equals(Buffer.from(document))) counts.unchanged++;
+      else {
+        await mkdir(operations, { recursive: true });
+        await writeFile(output, document);
+        counts.written++;
+      }
+    }
+  }
+  const metric = (entry, key) =>
+    entry.result.source[key] + " → " + entry.result.converted[key];
   const report = [
     "# Obsidian import report",
     "",
-    "Only publish writeups for retired or ended challenges, and respect each platform’s and event’s rules on public writeups.",
+    "Vault: " + root,
+    "Obsidian app.json: " + JSON.stringify(settings),
     "",
-    `Mode: ${auditOnly ? "audit only" : metadataOnly ? "metadata-only draft import" : "draft import"}`,
-    `Notes: ${counts.found}; written: ${counts.written}; unchanged: ${counts.unchanged}; protected: ${counts.protected}; flagged: ${counts.flagged}`,
-    `Images written: ${inventory.size}, ${bytes} bytes`,
-    ...(bytes > 20_000_000 ? ["Warning: this import added over 20 MB."] : []),
+    "Review flags, IP addresses and screenshot contents locally. Publish only after the event ends and its rules permit publication.",
     "",
-    "## Privacy and secret scan",
+    "## Flag, IP and credential findings",
     "",
-    list(findings),
+    ...(findings.length
+      ? findings.map(
+          ({ title, line, type }) =>
+            "- " + cell(title) + " · line " + line + ": " + type
+        )
+      : ["- None"]),
     "",
-    "## Per-note inventory",
+    "## Fidelity",
     "",
-    "| Title | Event | Field | Words | Images found | Images missing | Findings (type and line) | Result |",
-    "| --- | --- | --- | ---: | ---: | ---: | --- | --- |",
-    ...noteSummaries.map(
-      (row) =>
-        "| " +
-        [
-          row.title,
-          row.ctf,
-          row.field,
-          row.words,
-          row.foundImages,
-          row.missingImages,
-          row.flags
-            .map(({ type, line }) => `${type} (line ${line})`)
-            .join("; ") || "—",
-          row.result,
-        ]
-          .map(cell)
-          .join(" | ") +
-        " |"
+    "Counts show source → converted. Missing and ambiguous references are reported explicitly.",
+    "",
+    ...table([
+      [
+        "Note",
+        "Event",
+        "Headings",
+        "Code",
+        "Images",
+        "Links",
+        "Words",
+        "Result",
+      ],
+      ["---", "---", "---", "---", "---", "---", "---", "---"],
+      ...entries.map((entry) => [
+        entry.info.title,
+        entry.info.event,
+        ...["headings", "code", "images", "links", "words"].map((key) =>
+          metric(entry, key)
+        ),
+        entry.result.fidelity ? "OK" : "Review",
+      ]),
+    ]),
+    "",
+    "## Image references",
+    "",
+    ...entries.flatMap(({ info, result }) =>
+      result.images.map(
+        ({ target, status, candidates }) =>
+          "- " +
+          cell(info.title) +
+          ": " +
+          cell(target) +
+          " · " +
+          status +
+          (candidates.length ? " · " + candidates.map(cell).join(", ") : "")
+      )
     ),
     "",
-    "## Import diagnostics",
+    "## Other references and failures",
     "",
-    list(diagnostics),
+    ...entries.flatMap(({ info, result }) =>
+      result.diagnostics
+        .filter(({ image }) => !image)
+        .map(
+          ({ target, status }) =>
+            "- " + cell(info.title) + ": " + cell(target) + " · " + status
+        )
+    ),
+    ...failures.map((failure) => "- " + cell(failure)),
+    "",
+    "Totals: " + JSON.stringify(counts),
     "",
   ].join("\n");
   await mkdir(path.dirname(reportFile), { recursive: true });
   await writeFile(reportFile, report, "utf8");
-  return counts;
+  if (failures.length && !auditOnly)
+    throw new Error(
+      "Import stopped before writing drafts. " + failures.join("\n")
+    );
+  return { ...counts, root, settings, report, failures };
 }
 
 if (
   process.argv[1] &&
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
-  const staging = path.join("docs", "reference", "obsidian-ctf");
-  const counts = await importObsidian({
-    notes: path.join(staging, "notes"),
-    attachments: path.join(staging, "attachments"),
-    operations: path.join("content", "operations"),
-    publicEntries: path.join("public", "entries"),
-    report: path.join("docs", "reference", "import-report.md"),
-    auditOnly: process.argv.includes("--audit-only"),
-    metadataOnly: process.argv.includes("--metadata-only"),
-    events: process.argv.includes("--ctf-batch") ? ["kpmg", "zephyr"] : [],
+  const { values } = parseArgs({
+    options: {
+      vault: { type: "string" },
+      notes: { type: "string", multiple: true },
+      "audit-only": { type: "boolean" },
+    },
   });
+  const base =
+    process.platform === "win32"
+      ? "C:/Users/xoabi/Documents/D/obsidian"
+      : "/mnt/c/Users/xoabi/Documents/D/obsidian";
+  let vault = values.vault;
+  if (!vault && !values.notes) {
+    const current = path.join(base, "vault");
+    const exists = await stat(path.join(current, "kpmg")).catch(() => null);
+    const zephyr = await stat(path.join(current, "zephyr")).catch(() => null);
+    vault =
+      exists?.isDirectory() && zephyr?.isDirectory()
+        ? current
+        : path.join(base, "notion");
+  }
+  const notes =
+    values.notes?.map((folder) =>
+      vault ? path.resolve(vault, folder) : path.resolve(folder)
+    ) ?? [...eventNames.keys()].map((folder) => path.join(vault, folder));
+  const result = await importObsidian({
+    vault,
+    notes,
+    operations: path.resolve("content/_drafts/operations"),
+    draftAssets: path.resolve("content/_drafts/assets"),
+    report: path.resolve("docs/reference/import-report.md"),
+    auditOnly: values["audit-only"] || !values.notes,
+  });
+  console.log("Vault:", result.root);
+  console.log(".obsidian/app.json:", JSON.stringify(result.settings, null, 2));
   console.log(
-    `Scanned ${counts.found} notes, wrote ${counts.written} drafts. Review docs/reference/import-report.md.`
+    "Scanned " + result.found + " notes. Wrote " + result.written + " drafts."
   );
+  console.log(
+    "Review docs/reference/import-report.md for the per-note inventory."
+  );
+  if (result.failures.length) {
+    console.error(
+      result.failures.length + " notes need fidelity review. See the report."
+    );
+    process.exitCode = 1;
+  }
 }
