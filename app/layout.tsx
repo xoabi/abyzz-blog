@@ -30,18 +30,18 @@ const serif = localFont({
   display: "swap",
   adjustFontFallback: "Times New Roman",
 });
-const handjet = localFont({
-  src: "./fonts/handjet-latin.woff2",
-  weight: "100 900",
+const pixel = localFont({
+  src: "./fonts/tiny5-latin.woff2",
+  weight: "400",
   style: "normal",
   display: "swap",
-  variable: "--font-handjet",
+  variable: "--font-pixel",
   adjustFontFallback: false,
   declarations: [
-    { prop: "size-adjust", value: "129.625%" },
     {
       prop: "unicode-range",
-      value: "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+      value:
+        "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
     },
   ],
 });
@@ -87,13 +87,22 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={[
         serif.variable,
-        handjet.variable,
+        pixel.variable,
         japanese.variable,
         display.variable,
       ].join(" ")}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(()=>{function update(){const ratio=window.devicePixelRatio||1;document.documentElement.style.setProperty('--device-pixel',1/ratio+'px');matchMedia('(resolution: '+ratio+'dppx)').addEventListener('change',update,{once:true})}update()})()",
+          }}
+        />
+      </head>
       <body>
         <ReadingPreferences>
           <FolioMotion />

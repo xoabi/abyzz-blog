@@ -17,14 +17,14 @@ The interface uses one dark ground. Alpha (orange) and Beta (red) change the pag
 | Evidence tag | Paper ink background with dark type and `--tag-caption-ink` |
 | Article type | EB Garamond, weight 500, with 700 available in Reading settings |
 | Headings and wordmark | EB Garamond 700–800 |
-| Controls and metadata | Proportional Handjet, with DotGothic16 for Japanese glyphs |
+| Controls and metadata | Tiny5, with DotGothic16 for Japanese glyphs |
 | Digit controls and ordinals | Doto with the ROND axis resting at 50 |
 | Drop initials | EB Garamond Initials F2 |
 | Nixie lettering | Meter-only BO NX Medium, Silhouette and Frame subsets |
 
 The three reading measures are 54ch, 66ch and 80ch. Reading settings support 85–140% text size, line and letter spacing, paragraph spacing, and stronger prose. Defaults use a 1.55 leading and 66ch measure. Truncated player labels use 1.3 leading and block padding so the descenders have room at every text setting. Both accents meet AA against the brightest theoretical wallpaper blend.
 
-`--font-ui` uses a preloaded Latin Handjet subset with its default element grid and shape, a variable weight axis, and a 129.625% face scale. UI text uses weight 500 where specified and 0.01em tracking. The swap fallback uses matched widths and vertical metrics. The Japanese-only DotGothic16 subset loads when Japanese glyphs need it. Code uses a system monospace face.
+`--font-ui` uses the preloaded Latin Tiny5 regular face. Its 128-unit step on a 1024-unit em yields an eight-step grid. Control sizes round to this grid in device pixels. Labels use zero extra tracking, native weight and speed-oriented text rendering. The evidence tag rotates only its paper. DotGothic16 covers Japanese glyphs, and code uses a system monospace face.
 
 ## Edges and controls
 
@@ -46,7 +46,7 @@ ZzFX cues are opt-in. They indicate button interaction or state changes, and the
 | --- | --- |
 | Nixie bloom | It depicts the light emitted inside a tube. Keep the effect inside the meter. |
 | Serif display face | EB Garamond carries the notebook’s editorial hierarchy and oversized wordmark. |
-| Pixel fonts | Handjet separates labels from prose, DotGothic16 covers Japanese glyphs, and Doto gives numeric displays a consistent voice. |
+| Pixel fonts | Tiny5 separates labels from prose, DotGothic16 covers Japanese glyphs, and Doto gives numeric displays a consistent voice. |
 | Lab badge | The supplied vectorisation is the settings affordance and anchors the theme. The gear rotates inside the fixed outline. |
 
 Sources, licences and permissions are tracked in [Sources and credits](SOURCES_AND_CREDITS.md).

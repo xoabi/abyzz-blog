@@ -133,14 +133,17 @@ body {
   display: flex;
   flex-wrap: wrap;
   min-width: 0;
-  gap: 15px 30px;
+  gap: round(nearest, 15px, var(--device-pixel))
+    round(nearest, 30px, var(--device-pixel));
 }
 .folio-head nav a {
   display: flex;
-  gap: 8px;
+  gap: round(nearest, 8px, var(--device-pixel));
   align-items: baseline;
-  font: 500 calc(17px * var(--text-scale)) var(--font-ui);
-  letter-spacing: var(--ui-tracking);
+  font: 400 round(nearest, calc(17px * var(--text-scale)), var(--ui-grid)) var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
 }
 .folio-head nav a[aria-current="page"],
 .index-number {
@@ -162,8 +165,10 @@ body {
 .field-label,
 .folio-footer-actions,
 .entry-index header a {
-  font: 500 calc(15px * var(--text-scale)) var(--font-ui);
-  letter-spacing: var(--ui-tracking);
+  font: 400 round(nearest, calc(15px * var(--text-scale)), var(--ui-grid)) var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
   color: var(--ink-dim);
 }
 .folio-footer {
@@ -223,8 +228,10 @@ body {
   align-items: stretch;
   background: var(--nixie);
   color: var(--bg);
-  font: 500 calc(19px * var(--text-scale)) var(--font-ui);
-  letter-spacing: var(--ui-tracking);
+  font: 400 round(nearest, calc(19px * var(--text-scale)), var(--ui-grid)) var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
 }
 .stub span:first-child {
   padding: 14px 20px 14px 24px;
@@ -266,25 +273,32 @@ body {
 }
 .tag-hanger {
   position: relative;
-  transform: rotate(2deg);
   margin-top: 16px;
 }
 .tag-hanger::before {
   content: "";
   position: absolute;
-  left: calc(50% - 3.5px);
+  left: calc(50% + 4px);
   top: -64px;
   height: 70px;
   border-left: 3px solid var(--red-art);
 }
 .tag-paper {
-  background: var(--ink);
   color: var(--bg);
   padding: 58px 28px 26px;
   container-type: inline-size;
   position: relative;
+  isolation: isolate;
 }
-.tag-paper::before {
+.tag-stock {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink);
+  transform: rotate(2deg);
+  pointer-events: none;
+}
+.tag-stock::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -301,13 +315,15 @@ body {
   margin-bottom: 14px;
 }
 .tag-paper p {
-  font: 500 calc(17px * var(--text-scale))/1.8 var(--font-ui);
-  letter-spacing: var(--ui-tracking);
+  font: 400 round(nearest, calc(17px * var(--text-scale)), var(--ui-grid))/1.8 var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
   margin-top: 12px;
 }
 .tag-paper .tag-caption {
   color: var(--tag-caption-ink);
-  font-size: calc(15px * var(--text-scale));
+  font-size: round(nearest, calc(15px * var(--text-scale)), var(--ui-grid));
   line-height: normal;
   margin-top: 10px;
 }
@@ -379,8 +395,10 @@ body {
   transform: translateY(-7px);
 }
 .entry-meta {
-  font: 500 calc(16px * var(--text-scale)) var(--font-ui);
-  letter-spacing: var(--ui-tracking);
+  font: 400 round(nearest, calc(16px * var(--text-scale)), var(--ui-grid)) var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
   color: var(--ink-dim);
   max-width: 38%;
   overflow-wrap: anywhere;
@@ -486,7 +504,7 @@ body {
     font-size: calc(var(--folio-type) * 1.5);
   }
   .folio-head nav a {
-    font-size: calc(var(--folio-type) * 0.85 * var(--text-scale));
+    font-size: round(nearest, calc(var(--folio-type) * 0.85 * var(--text-scale)), var(--ui-grid));
   }
   .folio-lead {
     font-size: calc(var(--folio-type) * 1.35 * var(--text-scale));
@@ -517,7 +535,7 @@ body {
   .folio-head nav a {
     flex: none;
     gap: 5px;
-    font-size: calc(14px * var(--text-scale));
+    font-size: round(nearest, calc(14px * var(--text-scale)), var(--ui-grid));
   }
   .folio-footer {
     padding-block: 6px 8px;
@@ -603,7 +621,7 @@ html {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .folio-head nav a {
-    font-size: min(calc(17px * var(--text-scale)), max(18px, 4.8vw));
+    font-size: round(nearest, min(calc(17px * var(--text-scale)), max(18px, 4.8vw)), var(--ui-grid));
   }
 }
 .folio-nav a::before,
@@ -754,8 +772,10 @@ html {
 .ticket-address,
 .ticket-status {
   font-family: var(--font-ui);
-  font-weight: 500;
-  letter-spacing: var(--ui-tracking);
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
 }
 .d-mail-ticket {
   margin-top: 36px;

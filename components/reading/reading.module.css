@@ -6,8 +6,10 @@
   margin-top: 16px;
   color: var(--ink-dim);
   font-family: var(--font-ui);
-  font-weight: 500;
-  letter-spacing: var(--ui-tracking);
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
   font-size: calc(16px * var(--text-scale));
   line-height: 1.5;
 }
@@ -274,8 +276,10 @@
 .entryKicker,
 .entryMeta {
   grid-area: details;
-  font: 500 calc(16px * var(--text-scale))/1.5 var(--font-ui);
-  letter-spacing: var(--ui-tracking);
+  font: 400 round(nearest, calc(16px * var(--text-scale)), var(--ui-grid))/1.5 var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
   color: var(--ink-dim);
 }
 .entryMeta {
@@ -328,8 +332,10 @@
   max-height: calc(100svh - var(--masthead-clearance) - 30px);
   overflow: auto;
   scrollbar-width: thin;
-  font: 500 calc(15px * var(--text-scale))/1.5 var(--font-ui);
-  letter-spacing: var(--ui-tracking);
+  font: 400 round(nearest, calc(15px * var(--text-scale)), var(--ui-grid))/1.5 var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
 }
 .contents h2,
 .provenance h2 {
@@ -354,8 +360,10 @@
 .entryMargin {
   grid-area: margin;
   min-width: 0;
-  font: 500 calc(16px * var(--text-scale))/1.55 var(--font-ui);
-  letter-spacing: var(--ui-tracking);
+  font: 400 round(nearest, calc(16px * var(--text-scale)), var(--ui-grid))/1.55 var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
 }
 .annotations {
   margin-block-end: 20px;
@@ -388,8 +396,10 @@
 .provenance dl {
   display: grid;
   grid-template-columns: minmax(78px, 110px) minmax(0, 1fr);
-  font: 500 calc(16px * var(--text-scale))/1.9 var(--font-ui);
-  letter-spacing: var(--ui-tracking);
+  font: 400 round(nearest, calc(16px * var(--text-scale)), var(--ui-grid))/1.9 var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
 }
 .provenance dt {
   color: var(--ink-dim);
@@ -408,8 +418,10 @@
   padding-inline: 10px;
   --corner: 7px;
   background: var(--key-fill);
-  font: 500 calc(15px * var(--text-scale))/1.2 var(--font-ui);
-  letter-spacing: var(--ui-tracking);
+  font: 400 round(nearest, calc(15px * var(--text-scale)), var(--ui-grid))/1.2 var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
   cursor: pointer;
 }
 .copyButton:focus-visible,

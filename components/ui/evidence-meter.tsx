@@ -111,8 +111,13 @@ function EvidenceReading({
     );
   }, []);
   return (
-    <div className={home ? "tag-paper scoop" : "record-meter"}>
-      {home && <h2 className="caps">Evidence tag</h2>}
+    <div className={home ? "tag-paper" : "record-meter"}>
+      {home && (
+        <>
+          <span className="tag-stock scoop" aria-hidden="true" />
+          <h2 className="caps">Evidence tag</h2>
+        </>
+      )}
       <DivergenceMeter
         mode={mode}
         value={value}

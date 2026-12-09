@@ -21,7 +21,7 @@ async function trace({ width, delay = false, route = false }) {
     const uiPreloads = fonts.filter((url) => !url.includes("garamond"));
     assert.equal(uiPreloads.length, 1, "Only one UI font is preloaded");
     const [latin] = uiPreloads;
-    assert.match(latin, /\/handjet[-_]latin[^/]*\.woff2$/);
+    assert.match(latin, /\/(?:handjet|tiny5)[-_]latin[^/]*\.woff2$/);
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });

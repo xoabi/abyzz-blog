@@ -57,8 +57,10 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
   background: var(--bg-raised);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-weight: 500;
-  letter-spacing: var(--ui-tracking);
+  font-weight: 400;
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  letter-spacing: 0;
   line-height: normal;
   view-transition-name: reading-settings;
 }

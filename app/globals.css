@@ -1,14 +1,11 @@
 @import "tailwindcss";
 
 @font-face {
-  font-family: "Handjet UI Fallback";
+  font-family: "Pixel UI Fallback";
   src: local("Arial"), local("Liberation Sans");
-  font-weight: 100 900;
-  /* Match the widths of the English UI labels and Handjet's 7200/-1920/0
-     vertical metrics after the local face's 129.625% scale. */
-  size-adjust: 93.5%;
-  ascent-override: 122.33%;
-  descent-override: 32.62%;
+  font-weight: 400;
+  ascent-override: 87.5%;
+  descent-override: 25%;
   line-gap-override: 0%;
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
@@ -32,8 +29,9 @@
   --foreground: var(--ink);
   --ring: var(--nixie);
   --text-primary: var(--ink);
-  --font-ui: var(--font-handjet), "Handjet UI Fallback", var(--font-japanese), sans-serif;
-  --ui-tracking: 0.01em;
+  --font-ui: var(--font-pixel), "Pixel UI Fallback", var(--font-japanese), sans-serif;
+  --device-pixel: 1px;
+  --ui-grid: calc(8 * var(--device-pixel));
   --dur-base: 200ms;
   --sk-card: var(--bg-raised);
   --sk-ink: var(--ink);
@@ -41,6 +39,19 @@
   --sk-acc: var(--nixie);
   --sk-btn-line: var(--ink);
   --sk-fill: var(--nixie);
+}
+
+@media (min-resolution: 1.25dppx) {
+  :root { --device-pixel: 0.8px; }
+}
+@media (min-resolution: 1.5dppx) {
+  :root { --device-pixel: 0.666667px; }
+}
+@media (min-resolution: 1.75dppx) {
+  :root { --device-pixel: 0.571429px; }
+}
+@media (min-resolution: 2dppx) {
+  :root { --device-pixel: 0.5px; }
 }
 
 @theme inline {
