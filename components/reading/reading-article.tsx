@@ -44,6 +44,7 @@ type ReadingArticleProps = {
     difficulty?: string;
     finished?: string;
     status?: string;
+    points?: string | number;
     tags?: string[];
     draft?: boolean;
     annotations?: string[];
@@ -128,6 +129,9 @@ export async function ReadingArticle({
             <span>{observationTime(source)}</span>
             {frontmatter.event && <span>{frontmatter.event}</span>}
             {frontmatter.difficulty && <span>{frontmatter.difficulty}</span>}
+            {frontmatter.points !== undefined && (
+              <span>{frontmatter.points} points</span>
+            )}
           </div>
         </header>
 

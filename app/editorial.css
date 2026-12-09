@@ -384,6 +384,53 @@ body {
   font-size: 0.95em;
   overflow-wrap: anywhere;
 }
+.prose-content .obsidian-callout {
+  padding: 14px 20px;
+  background: var(--bg-raised);
+}
+.prose-content mark {
+  background: var(--nixie);
+  color: var(--bg);
+}
+.prose-content img {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+.experiment-filters {
+  display: grid;
+  gap: 12px;
+  padding-block: 18px;
+  font: 400 round(nearest, calc(16px * var(--text-scale)), var(--ui-grid)) / 1.4 var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+}
+.experiment-filters input,
+.filter-chip {
+  --corner: 7px;
+  min-block-size: 44px;
+  padding: 8px 14px;
+  background: var(--bg-raised);
+  color: var(--ink);
+}
+.experiment-filters input {
+  inline-size: min(100%, 35ch);
+}
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.filter-chip {
+  cursor: pointer;
+}
+.filter-chip[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--nixie);
+}
+.experiment-filters :focus-visible,
+.filter-chip:focus-visible {
+  mask: none;
+}
 .pulley {
   position: absolute;
   left: 0;

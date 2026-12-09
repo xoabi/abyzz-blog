@@ -61,7 +61,8 @@ export default async function OperationPage({ params }: OperationPageProps) {
 
   const { default: Content } = await evaluateReadingMdx(
     operation.source,
-    import.meta.url
+    import.meta.url,
+    operation.format
   );
 
   const operations = await getAllOperations();

@@ -6,17 +6,20 @@ import {
   METER_RENDER_TIME,
 } from "@/lib/meter-catalog";
 import type { ReadingPath, ReadingRecord } from "./reading-format";
+import type { ReactNode } from "react";
 
 export async function ReadingList({
   entries,
   title,
   description,
   path,
+  index,
 }: {
   entries: ReadingRecord[];
   title: string;
   description?: string;
   path?: ReadingPath;
+  index?: ReactNode;
 }) {
   const count = (await getPublishedMeterRecords()).length;
   return (
@@ -37,21 +40,23 @@ export async function ReadingList({
           builtAt={METER_RENDER_TIME}
         />
       </header>
-      <BeltIndex
-        items={entries.map((entry) => ({
-          id: (path ? "" : entry.path.slice(1) + "-") + "log-" + entry.number,
-          title: entry.title,
-          href: entry.path + "/" + encodeURIComponent(entry.slug),
-          meta: (
-            <>
-              {entry.path === "/archive" ? "LN-" : "EX-"}
-              {String(entry.number).padStart(3, "0")} ·{" "}
-              <time dateTime={entry.date}>{entry.date}</time>
-              {entry.draft && " · Draft"}
-            </>
-          ),
-        }))}
-      />
+      {index ?? (
+        <BeltIndex
+          items={entries.map((entry) => ({
+            id: (path ? "" : entry.path.slice(1) + "-") + "log-" + entry.number,
+            title: entry.title,
+            href: entry.path + "/" + encodeURIComponent(entry.slug),
+            meta: (
+              <>
+                {entry.path === "/archive" ? "LN-" : "EX-"}
+                {String(entry.number).padStart(3, "0")} ·{" "}
+                <time dateTime={entry.date}>{entry.date}</time>
+                {entry.draft && " · Draft"}
+              </>
+            ),
+          }))}
+        />
+      )}
     </main>
   );
 }

@@ -22,6 +22,8 @@
 /out/
 /public/audio/local/
 /docs/reference/
+/content/operations/obsidian-*.md
+/public/entries/obsidian-*/
 
 # production
 /build

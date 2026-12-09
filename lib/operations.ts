@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import matter from "gray-matter";
+import { parseContentMatter } from "./content-matter.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
@@ -14,6 +14,10 @@ export type OperationFrontmatter = {
   category: string;
   summary: string;
   difficulty?: string;
+  field?: string;
+  ctf?: string;
+  points?: number | string;
+  status?: string;
   tags?: string[];
   draft?: boolean;
 };
@@ -29,9 +33,13 @@ async function getOperationSlugs(): Promise<string[]> {
   try {
     const files = await fs.readdir(operationsDirectory);
 
-    return files
-      .filter((file) => file.endsWith(".mdx"))
-      .map((file) => file.replace(/\.mdx$/, ""));
+    return [
+      ...new Set(
+        files
+          .filter((file) => /\.mdx?$/.test(file))
+          .map((file) => file.replace(/\.mdx?$/, ""))
+      ),
+    ];
   } catch {
     return [];
   }
@@ -44,23 +52,47 @@ export const getOperationBySlug = cache(
     frontmatter: OperationFrontmatter;
     source: string;
     sha256: string;
+    format: "md" | "mdx";
   } | null> => {
     if (!slug || slug === "." || slug === ".." || /[/\\\0]/.test(slug)) {
       return null;
     }
 
     try {
-      const filePath = path.join(operationsDirectory, `${slug}.mdx`);
+      let format: "md" | "mdx" = "mdx";
+      let raw: string;
+      try {
+        raw = await fs.readFile(
+          path.join(operationsDirectory, `${slug}.mdx`),
+          "utf8"
+        );
+      } catch (error) {
+        if (
+          !(
+            error &&
+            typeof error === "object" &&
+            "code" in error &&
+            error.code === "ENOENT"
+          )
+        )
+          throw error;
+        format = "md";
+        raw = await fs.readFile(
+          path.join(operationsDirectory, `${slug}.md`),
+          "utf8"
+        );
+      }
+      const { data, content } = parseContentMatter(raw);
+      const frontmatter = data as OperationFrontmatter;
 
-      const raw = await fs.readFile(filePath, "utf8");
-      const { data, content } = matter(raw);
-
-      if (process.env.NODE_ENV === "production" && data.draft) return null;
+      if (process.env.NODE_ENV === "production" && frontmatter.draft)
+        return null;
 
       return {
-        frontmatter: data as OperationFrontmatter,
+        frontmatter,
         source: content,
         sha256: createHash("sha256").update(raw, "utf8").digest("hex"),
+        format,
       };
     } catch {
       return null;

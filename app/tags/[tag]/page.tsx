@@ -56,7 +56,7 @@ export async function generateMetadata({
     title: `Attractor field: ${field.name}`,
     description: `Lab notes and experiments tagged ${field.name}.`,
     path: attractorFieldHref(field.slug),
-    noIndex: field.entries.every((entry) => entry.draft),
+    noIndex: true,
   });
 }
 

@@ -1,0 +1,38 @@
+import { cache } from "react";
+import { getAllOperations } from "./operations";
+import { getAttractorFields } from "./attractor-fields";
+
+export type ExperimentIndexEntry = {
+  slug: string;
+  title: string;
+  summary: string;
+  number: number;
+  date: string;
+  draft: boolean;
+  field: string;
+  ctf: string;
+  tags: { name: string; slug: string }[];
+};
+
+const slugify = (label: string) =>
+  label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+export const getExperimentIndex = cache(
+  async (): Promise<ExperimentIndexEntry[]> => {
+    const entries = await getAllOperations();
+    return entries.map((entry, index) => ({
+      slug: entry.slug,
+      title: entry.title,
+      summary: entry.summary,
+      number: entries.length - index,
+      date: entry.date,
+      draft: Boolean(entry.draft),
+      field: slugify(entry.field ?? entry.category ?? "misc") || "misc",
+      ctf: entry.ctf ?? entry.event ?? "",
+      tags: getAttractorFields(entry.tags),
+    }));
+  }
+);

@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { ReadingList } from "@/components/reading/reading-list";
 import { numberReadingEntries } from "@/components/reading/reading-format";
 import type { ReactNode } from "react";
+import { getExperimentIndex } from "@/lib/experiment-index";
+import { ExperimentFilters } from "@/components/reading/experiment-filters";
 
 export const metadata: Metadata = createMetadata({
   title: sitePages.operations.label,
@@ -14,7 +16,10 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default async function OperationsPage(): Promise<ReactNode> {
-  const operations = await getAllOperations();
+  const [operations, index] = await Promise.all([
+    getAllOperations(),
+    getExperimentIndex(),
+  ]);
 
   return (
     <ReadingList
@@ -22,6 +27,7 @@ export default async function OperationsPage(): Promise<ReactNode> {
       title={sitePages.operations.label}
       description="Challenge writeups, investigations, and technical breakdowns."
       path={sitePages.operations.href}
+      index={<ExperimentFilters entries={index} />}
     />
   );
 }

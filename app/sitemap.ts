@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/metadata";
 import { getAllArchiveEntries } from "@/lib/archive";
-import { attractorFieldHref, getAttractorFields } from "@/lib/attractor-fields";
 import { getAllOperations } from "@/lib/operations";
 import { getGadgets } from "@/lib/gadgets";
 
@@ -12,13 +11,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getAllOperations(),
     getGadgets(),
   ]);
-  const tags = new Set(
-    [...entries, ...operations]
-      .filter((entry) => !entry.draft)
-      .flatMap((entry) =>
-        getAttractorFields(entry.tags).map(({ slug }) => slug)
-      )
-  );
 
   return [
     {
@@ -27,11 +19,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 1,
     },
-    ...["/about", "/projects", "/members", "/license", "/archive", "/operations"].map(
-      (route) => ({
-        url: `${baseUrl}${route}`,
-      })
-    ),
+    ...[
+      "/about",
+      "/projects",
+      "/members",
+      "/license",
+      "/archive",
+      "/operations",
+    ].map((route) => ({
+      url: `${baseUrl}${route}`,
+    })),
     ...entries
       .filter((entry) => !entry.draft)
       .map((entry) => ({
@@ -50,8 +47,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${baseUrl}/projects/${slug}`,
         lastModified: new Date(frontmatter.finished ?? frontmatter.started),
       })),
-    ...Array.from(tags, (tag) => ({
-      url: `${baseUrl}${attractorFieldHref(tag)}`,
-    })),
   ];
 }

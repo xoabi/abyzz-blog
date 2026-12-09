@@ -10,6 +10,7 @@
     "clean:artifacts": "node scripts/clean-artifacts.mjs",
     "new:entry": "node scripts/new-entry.mjs",
     "new:member": "node scripts/new-member.mjs",
+    "import:obsidian": "node scripts/import-obsidian.mjs",
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx,.mjs",
     "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx,.mjs --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,json,css,md}\"",
@@ -24,7 +25,8 @@
     "next": "^16.4.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "rehype-highlight": "^7.0.2"
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "4.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

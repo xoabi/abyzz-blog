@@ -79,3 +79,17 @@ stored in `content/members.json`. Add a `blog` HTTPS URL to prefer it over the
 member's main site for the Visit button.
 
 [Design record](DESIGN.md) · [Sources and credits](SOURCES_AND_CREDITS.md)
+
+## Obsidian drafts
+
+Stage notes and referenced images in `docs/reference/obsidian-ctf/notes/` and
+`docs/reference/obsidian-ctf/attachments/`. Run `npm run import:obsidian -- --audit-only`
+to produce the ignored report without creating drafts. Run `npm run import:obsidian`
+on reviewed notes to generate local Markdown drafts and WebP images. The report lists
+links requiring attention, file sizes and possible secrets or personal information.
+Imports skip flagged notes and preserve local edits. Set `edited: true` to keep a draft
+under manual control. Generated notes and images are excluded from routine deploys.
+
+Only publish an edited, reviewed copy for a challenge that has ended or been retired
+and whose event rules allow writeups. Move approved assets into a reviewed public
+location with the same entry structure when preparing a publication.
