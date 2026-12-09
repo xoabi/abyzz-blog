@@ -1,0 +1,41 @@
+---
+id: G-01
+title: HybridScope
+summary: Python DFIR triage for Windows and WSL. It correlates Chromium downloads with shell history in one timeline.
+repo: https://github.com/xoabi/hybridscope
+started: "2026-05"
+finished: "2026-07"
+status: Completed prototype
+stack: [Python, SQLite, Jinja]
+highlights:
+  - Correlates Chromium downloads with Bash or Zsh history
+  - Exports JSON and a standalone HTML report
+  - 20 automated tests
+draft: false
+---
+
+## What it does
+
+HybridScope reconstructs activity that crosses between Windows and Windows Subsystem for Linux. It reads downloaded-file records from a Chromium-compatible History database and shell history from Bash or Zsh, then combines the records in one forensic timeline. It exports the timeline and findings as JSON and writes a standalone HTML report that can be read offline.
+
+## How it works
+
+The parsers normalise both evidence sources into a common event model with timestamps and source references. Events without usable timestamps remain in the timeline at the end. The correlation step looks for a downloaded file referenced in a later shell command. A full WSL-mounted path match carries more confidence than a filename-only match, and reports separate observations from analytical findings.
+
+The prototype works with acquired or working copies of artefacts. It does not acquire evidence, and a correlation is a lead for follow-up.
+
+## Usage
+
+Install the dependencies with Python 3.12 or later and use the repository’s synthetic case for a first run.
+
+```bash
+python -m pip install -r requirements.txt
+python sample_cases/case01/create_chromium_history.py
+python -m hybridscope.cli analyse \
+  --wsl-history sample_cases/case01/wsl_home/.zsh_history \
+  --chromium-history sample_cases/case01/windows/History \
+  --case-name "Case 01" \
+  --out output/case01
+```
+
+The output directory contains `timeline.json`, `findings.json` and `report.html`. The repository links below include the usage reference, sample investigation and automated tests.

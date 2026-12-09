@@ -3,12 +3,14 @@ import { siteConfig } from "@/lib/metadata";
 import { getAllArchiveEntries } from "@/lib/archive";
 import { attractorFieldHref, getAttractorFields } from "@/lib/attractor-fields";
 import { getAllOperations } from "@/lib/operations";
+import { getGadgets } from "@/lib/gadgets";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.url;
-  const [entries, operations] = await Promise.all([
+  const [entries, operations, gadgets] = await Promise.all([
     getAllArchiveEntries(),
     getAllOperations(),
+    getGadgets(),
   ]);
   const tags = new Set(
     [...entries, ...operations]
@@ -41,6 +43,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .map((operation) => ({
         url: `${baseUrl}/operations/${encodeURIComponent(operation.slug)}`,
         lastModified: new Date(operation.date),
+      })),
+    ...gadgets
+      .filter(({ frontmatter }) => !frontmatter.draft)
+      .map(({ slug, frontmatter }) => ({
+        url: `${baseUrl}/projects/${slug}`,
+        lastModified: new Date(frontmatter.finished ?? frontmatter.started),
       })),
     ...Array.from(tags, (tag) => ({
       url: `${baseUrl}${attractorFieldHref(tag)}`,

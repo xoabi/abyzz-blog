@@ -21,6 +21,28 @@ export function StubLabel({ children }: { children: ReactNode }) {
   );
 }
 
+export function ExternalStubLink({
+  href,
+  label,
+  accessibleName = label,
+}: {
+  href: string;
+  label: string;
+  accessibleName?: string;
+}) {
+  return (
+    <a
+      href={href}
+      className="stub stub-secondary scoop"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={accessibleName + " (opens in a new tab)"}
+    >
+      <StubLabel>{label}</StubLabel>
+    </a>
+  );
+}
+
 export function StubLink({
   href,
   children,

@@ -42,6 +42,8 @@ type ReadingArticleProps = {
     category: string;
     event?: string;
     difficulty?: string;
+    finished?: string;
+    status?: string;
     tags?: string[];
     draft?: boolean;
     annotations?: string[];
@@ -76,7 +78,9 @@ export async function ReadingArticle({
     typeof frontmatter.revision === "string" && frontmatter.revision.trim()
       ? frontmatter.revision
       : lastRevision || "A";
-  const status = frontmatter.draft ? "Draft" : "Published";
+  const status = frontmatter.draft
+    ? "Draft"
+    : (frontmatter.status ?? "Published");
   const annotations = Array.isArray(frontmatter.annotations)
     ? frontmatter.annotations.filter(
         (note) => typeof note === "string" && note.trim()
@@ -111,6 +115,14 @@ export async function ReadingArticle({
               Born <time dateTime={frontmatter.date}>{frontmatter.date}</time>
             </span>
             <span>Rev {revision}</span>
+            {frontmatter.finished && (
+              <span>
+                Finished{" "}
+                <time dateTime={frontmatter.finished}>
+                  {frontmatter.finished}
+                </time>
+              </span>
+            )}
             <span>Field {frontmatter.category}</span>
             <span>{status}</span>
             <span>{observationTime(source)}</span>

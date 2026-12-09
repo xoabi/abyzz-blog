@@ -375,6 +375,15 @@ body {
   overflow-wrap: anywhere;
   min-inline-size: 0;
 }
+.belt-label {
+  display: grid;
+  min-inline-size: 0;
+}
+.belt-label > span {
+  color: var(--ink-dim);
+  font-size: 0.95em;
+  overflow-wrap: anywhere;
+}
 .pulley {
   position: absolute;
   left: 0;
