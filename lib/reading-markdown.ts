@@ -34,21 +34,27 @@ export function safeReadingMarkdown() {
           continue;
         }
         if (node.type === "image") {
-          if (!/^\/entries\/[a-z0-9-]+\/[a-f\d]{16}\.webp$/.test(node.url)) {
+          if (
+            !/^\/(?:entries|_drafts)\/[a-z0-9-]+\/[a-f\d]{16}\.(?:png|webp)$/.test(
+              node.url
+            )
+          ) {
             parent.children.splice(index, 1, {
               type: "text",
               value: node.alt ?? "",
             });
             continue;
           }
-          const width = /^obsidian-width:(\d{1,4})$/.exec(
+          const size = /^obsidian-image:(\d{1,4})x(\d{1,5})$/.exec(
             node.title ?? ""
-          )?.[1];
+          );
           node.title = null;
           node.data = {
             hProperties: {
               loading: "lazy",
-              ...(width ? { width: Math.min(Number(width), 1600) } : {}),
+              ...(size
+                ? { width: Number(size[1]), height: Number(size[2]) }
+                : {}),
             },
           };
         }
@@ -100,26 +106,39 @@ export function safeReadingMarkdown() {
             paragraph?.type === "paragraph" ? paragraph.children[0] : undefined;
           const match =
             lead?.type === "text"
-              ? /^\[!([\w-]+)\][+-]? *(.*)(?:\n|$)/.exec(lead.value)
+              ? /^\[!([\w-]+)\]([+-])? *(.*)(?:\n|$)/.exec(lead.value)
               : null;
           if (
             match &&
             paragraph?.type === "paragraph" &&
             lead?.type === "text"
           ) {
-            const title = match[2]?.trim() || match[1] || "Note";
+            const title = match[3]?.trim() || match[1] || "Note";
             lead.value = lead.value.slice(match[0].length);
-            paragraph.children.unshift({
-              type: "strong",
+            const heading = {
+              type: "strong" as const,
               children: [
                 {
-                  type: "text",
+                  type: "text" as const,
                   value: title.charAt(0).toUpperCase() + title.slice(1),
                 },
               ],
-            });
+            };
+            if (match[2]) {
+              node.children.unshift({
+                type: "paragraph",
+                children: [heading],
+                data: { hName: "summary" },
+              });
+            } else {
+              paragraph.children.unshift(heading, { type: "break" });
+            }
             node.data = {
-              hProperties: { className: ["obsidian-callout", "scoop"] },
+              ...(match[2] ? { hName: "details" } : {}),
+              hProperties: {
+                className: ["obsidian-callout", "scoop"],
+                ...(match[2] === "+" ? { open: true } : {}),
+              },
             };
           }
         }
@@ -127,5 +146,24 @@ export function safeReadingMarkdown() {
       }
     }
     walk(tree);
+    function hardBreaks(parent: Parent, inParagraph = false) {
+      const inside = inParagraph || parent.type === "paragraph";
+      for (let index = parent.children.length - 1; index >= 0; index--) {
+        const child = parent.children[index];
+        if (!child) continue;
+        if (inside && child.type === "text" && child.value.includes("\n")) {
+          const lines = child.value.split("\n");
+          const replacement = lines.flatMap((value, line) =>
+            line
+              ? [{ type: "break" as const }, { type: "text" as const, value }]
+              : [{ type: "text" as const, value }]
+          );
+          parent.children.splice(index, 1, ...replacement);
+        } else if ("children" in child) {
+          hardBreaks(child, inside);
+        }
+      }
+    }
+    hardBreaks(tree);
   };
 }

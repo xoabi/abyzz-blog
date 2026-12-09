@@ -436,6 +436,9 @@ export async function importObsidian({
     "",
     "Vault: " + root,
     "Obsidian app.json: " + JSON.stringify(settings),
+    auditOnly
+      ? "Mode: read-only audit. Output counts describe an in-memory conversion. No draft text or assets were written."
+      : "Mode: local drafts.",
     "",
     "Review flags, IP addresses and screenshot contents locally. Publish only after the event ends and its rules permit publication.",
     "",
@@ -450,7 +453,7 @@ export async function importObsidian({
     "",
     "## Fidelity",
     "",
-    "Counts show source → converted. Missing and ambiguous references are reported explicitly.",
+    "Counts show source → converted after credential redaction. Missing and ambiguous references are reported explicitly.",
     "",
     ...table([
       [

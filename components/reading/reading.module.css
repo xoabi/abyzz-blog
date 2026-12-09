@@ -39,6 +39,7 @@
   letter-spacing: var(--tracking);
   font-weight: var(--prose-weight);
   max-width: var(--measure);
+  overflow-wrap: anywhere;
 }
 
 .prose :is(h1, h2, h3, h4, h5, h6) {
@@ -132,6 +133,8 @@
 
 .codeBlock pre,
 .table {
+  min-inline-size: 0;
+  max-inline-size: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
 }
@@ -141,6 +144,8 @@
   font-family: ui-monospace, monospace;
   font-size: calc(17px * var(--text-scale));
   line-height: 1.7;
+  overflow-wrap: normal;
+  white-space: pre;
 }
 
 .codeBlock pre code {
@@ -195,6 +200,7 @@
 
 .table :is(th, td) {
   padding: 8px 12px;
+  overflow-wrap: anywhere;
 }
 
 .table th {
@@ -206,6 +212,8 @@
 }
 
 .entryPage {
+  --entry-sidebar: clamp(120px, 11vw, 170px);
+  --entry-gap: clamp(18px, 2.3vw, 40px);
   width: 100%;
   max-inline-size: var(--folio-width);
   margin-inline: auto;
@@ -255,9 +263,9 @@
   grid-area: title;
 }
 .entryHeader h1 {
-  margin: 10px 0 12px;
+  margin: 10px 0 max(12px, 0.18em);
   font:
-    800 calc(clamp(50px, 8.75vw, 112px) * var(--text-scale))/0.9
+    800 calc(clamp(50px, 8.75vw, 112px) * var(--text-scale))/0.98
       var(--font-garamond),
     serif;
   letter-spacing: -0.03em;
@@ -285,22 +293,21 @@
 .entryMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 12px;
-  font-size: calc(17px * var(--text-scale));
+  gap: 2px 10px;
 }
-.entryMeta span + span::before {
-  content: "·";
-  margin-inline-end: 12px;
+.entryMeta > span {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.entryMeta > span + span::before {
+  content: "·\00a0";
 }
 .entryColumns {
   display: grid;
-  grid-template-columns: minmax(110px, 1fr) minmax(0, var(--measure)) minmax(
-      168px,
-      1.2fr
-    );
-  grid-template-areas: "contents article margin" "contents record margin";
+  grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr);
+  grid-template-areas: "article margin";
   align-items: start;
-  gap: 26px clamp(18px, 2.3vw, 40px);
+  gap: 26px var(--entry-gap);
   margin-block-start: 36px;
   font-family: var(--font-garamond), serif;
   font-size: calc(21px * var(--text-scale));
@@ -316,14 +323,39 @@
   letter-spacing: var(--tracking);
   color: var(--ink-dim);
 }
-.prose > p:first-of-type::first-letter {
-  float: left;
-  margin: 0.071em 0.107em 0 0;
+.prose[data-drop-initial="true"] > p:first-of-type::first-letter {
   color: var(--nixie);
   font-family: var(--font-initials), var(--font-garamond), serif;
-  font-size: 5.333em;
-  line-height: 0.78;
   font-weight: 800;
+  -webkit-initial-letter: 3;
+  initial-letter: 3;
+  margin-inline-end: 0;
+}
+@supports not (initial-letter: 3) {
+  .prose[data-drop-initial="true"] > p:first-of-type::first-letter {
+    float: left;
+    font-size: calc(3 * var(--leading) * 1em);
+    line-height: 1;
+  }
+}
+@media (min-width: 1100px) {
+  .entryColumns {
+    grid-template-columns: minmax(0, var(--measure)) minmax(230px, 1fr);
+  }
+  [data-entry-contents="true"] .entryHeader {
+    padding-inline-start: calc(var(--entry-sidebar) + var(--entry-gap));
+  }
+  [data-entry-contents="true"] .entryColumns {
+    grid-template-columns: var(--entry-sidebar) minmax(
+        0,
+        var(--measure)
+      ) minmax(230px, 1fr);
+    grid-template-areas: "contents article margin";
+  }
+}
+.entrySide {
+  grid-area: margin;
+  min-inline-size: 0;
 }
 .contents {
   grid-area: contents;
@@ -358,7 +390,6 @@
 }
 
 .entryMargin {
-  grid-area: margin;
   min-width: 0;
   font: 400 var(--ui-medium)/1.55 var(--font-ui);
   font-synthesis: none;
@@ -384,9 +415,9 @@
   font-size: calc(20px * var(--text-scale));
 }
 .provenance {
-  grid-area: record;
   min-width: 0;
-  padding: 22px 26px;
+  container-type: inline-size;
+  padding: 20px clamp(14px, 1.4vw, 24px);
   background: var(--bg-raised);
 }
 .provenance h2 {
@@ -395,8 +426,9 @@
 }
 .provenance dl {
   display: grid;
-  grid-template-columns: minmax(78px, 110px) minmax(0, 1fr);
-  font: 400 var(--ui-medium)/1.9 var(--font-ui);
+  grid-template-columns: minmax(0, 27%) minmax(0, 1fr);
+  column-gap: 0.55em;
+  font: 400 var(--ui-small)/1.45 var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
   letter-spacing: 0;
@@ -406,6 +438,14 @@
 }
 .provenance dd {
   overflow-wrap: anywhere;
+}
+@container (max-width: 240px) {
+  .provenance dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .provenance dd + dt {
+    margin-block-start: 0.45em;
+  }
 }
 
 .copyButton {
@@ -520,10 +560,10 @@
 @media (max-width: 1099px) {
   .entryColumns {
     grid-template-columns: minmax(0, var(--measure));
-    grid-template-areas: "contents" "article" "record";
+    grid-template-areas: "article" "margin";
   }
-  .entryColumns[data-annotated="true"] {
-    grid-template-areas: "contents" "article" "margin" "record";
+  [data-entry-contents="true"] .entryColumns {
+    grid-template-areas: "contents" "article" "margin";
   }
   .contents {
     position: static;
@@ -565,10 +605,49 @@
   .provenance {
     padding-inline: 18px;
   }
-  .provenance dl {
-    grid-template-columns: minmax(66px, 30%) minmax(0, 1fr);
-  }
-  .prose > p:first-of-type::first-letter {
-    font-size: 3.6em;
-  }
+}
+
+.imageTrigger {
+  display: inline-grid;
+  max-inline-size: 100%;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  place-items: center;
+  vertical-align: middle;
+  cursor: zoom-in;
+}
+.imageTrigger img,
+.lightbox img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+.lightbox {
+  inset: 0;
+  margin: auto;
+  max-inline-size: calc(100vw - 24px);
+  max-block-size: calc(100dvh - 24px);
+  color: var(--ink);
+  background: transparent;
+  padding: 4px;
+}
+.lightbox::backdrop {
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+}
+.lightboxPaper {
+  display: grid;
+  max-inline-size: 100%;
+  gap: 8px;
+  padding: 12px;
+  background: var(--bg-raised);
+}
+.lightboxPaper img {
+  width: auto;
+  max-block-size: max(80px, calc(100dvh - 112px));
+  object-fit: contain;
+  justify-self: center;
+}
+.prose :global(details.obsidian-callout) summary {
+  cursor: pointer;
+  padding-block: 8px;
 }

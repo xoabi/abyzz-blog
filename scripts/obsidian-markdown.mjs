@@ -23,7 +23,9 @@ export function inspectMarkdown(body) {
         return;
       case "text":
         totals.words += wordCount(
-          node.value.replace(/\[image (?:not found|ambiguous):\s*/g, "")
+          node.value
+            .replace(/\[image (?:not found|ambiguous):\s*/g, "")
+            .replace(/\$\$/g, "")
         );
         break;
       case "image":
@@ -54,6 +56,16 @@ const fragment = (value) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
+const codeSpan = (value) => {
+  const mark = "\x60".repeat(
+    1 +
+      Math.max(
+        0,
+        ...Array.from(value.matchAll(/\x60+/g), (part) => part[0].length)
+      )
+  );
+  return mark + " " + value + " " + mark;
+};
 
 export async function convertNote(
   body,
@@ -75,6 +87,19 @@ export async function convertNote(
     if (blocked.some((item) => overlaps(match.index, end, item))) continue;
     blocked.push([match.index, end]);
     add(match.index, end, "");
+  }
+  for (const match of body.matchAll(/^\$\$[ \t]*\n([\s\S]*?)\n\$\$[ \t]*$/gm)) {
+    const end = match.index + match[0].length;
+    if (blocked.some((item) => overlaps(match.index, end, item))) continue;
+    blocked.push([match.index, end]);
+    add(
+      match.index,
+      end,
+      match[1]
+        .split("\n")
+        .map((line) => (line.trim() ? codeSpan(line) : ""))
+        .join("\n")
+    );
   }
   async function asset(target, alt, width, markdown, position, image) {
     const result = await attachment(target, markdown, image);
@@ -192,14 +217,7 @@ export async function convertNote(
       )
     )
       continue;
-    const delimiter = "\x60".repeat(
-      1 +
-        Math.max(
-          0,
-          ...Array.from(match[1].matchAll(/\x60+/g), (part) => part[0].length)
-        )
-    );
-    add(match.index, end, delimiter + " " + match[1] + " " + delimiter);
+    add(match.index, end, codeSpan(match[1]));
   }
   let output = "";
   let cursor = 0;

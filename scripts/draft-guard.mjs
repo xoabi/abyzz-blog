@@ -45,6 +45,21 @@ export function assertProductionDraftIsolation(root = process.cwd()) {
     scan(publicDrafts, fail);
   }
   scan(path.join(root, "public"), () => {});
+  for (const directory of ["app", "components", "lib"]) {
+    scan(path.join(root, directory), (file) => {
+      if (!/\.[cm]?[jt]sx?$/.test(file)) return;
+      const source = readFileSync(file, "utf8");
+      const imports = source.matchAll(
+        /(?:\bfrom\s+|\bimport\s*(?:\(\s*)?|\brequire\s*\(\s*)(['"])([^'"\r\n]+)\1/g
+      );
+      for (const [, , specifier] of imports) {
+        const target = specifier.startsWith("@/")
+          ? path.resolve(root, specifier.slice(2))
+          : path.resolve(path.dirname(file), specifier);
+        if (inside(target)) fail(file);
+      }
+    });
+  }
   for (const collection of ["archive", "operations", "gadgets"]) {
     scan(path.join(root, "content", collection), (file) => {
       if (!/\.mdx?$/i.test(file)) return;

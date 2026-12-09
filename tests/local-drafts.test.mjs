@@ -47,6 +47,13 @@ test("production guard refuses public draft media and published references to lo
   await mkdir(path.dirname(entry), { recursive: true });
   await writeFile(entry, text.replace("draft: true", "draft: false"));
   assert.throws(() => assertProductionDraftIsolation(root), /production build/);
+  await rm(entry);
+  await mkdir(path.join(root, "app"));
+  await writeFile(
+    path.join(root, "app", "preview.ts"),
+    'import entry from "@/content/_drafts/operations/vault-exhibit.md";\n'
+  );
+  assert.throws(() => assertProductionDraftIsolation(root), /production build/);
 });
 
 test("publish refuses credentials, then moves clean Markdown and its referenced media in both directions", async (t) => {

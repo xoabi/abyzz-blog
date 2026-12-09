@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./reading.module.css";
 
-export function EntryContents() {
-  const [headings, setHeadings] = useState<
-    { id: string; title: string; level: string }[]
-  >([]);
+export function EntryContents({
+  headings,
+}: {
+  headings: { id: string; title: string; level: string }[];
+}) {
   const [current, setCurrent] = useState("");
   const [open, setOpen] = useState(false);
   const nav = useRef<HTMLElement>(null);
@@ -18,22 +19,9 @@ export function EntryContents() {
     if (!prose) return;
     const elements = Array.from(
       prose.querySelectorAll<HTMLElement>("h2,h3,h4,h5,h6")
-    );
-    const ids = new Set<string>();
-    const items = elements.map((heading, index) => {
-      const title = heading.textContent?.trim() ?? "";
-      const base =
-        heading.id ||
-        title
-          .toLowerCase()
-          .replace(/[^\p{L}\p{N}]+/gu, "-")
-          .replace(/^-|-$/g, "") ||
-        "section-" + (index + 1);
-      let id = base;
-      for (let suffix = 2; ids.has(id); suffix++) id = base + "-" + suffix;
-      ids.add(id);
-      heading.id = id;
-      return { id, title, level: heading.tagName };
+    ).filter((heading) => !heading.closest("[data-footnotes]"));
+    elements.forEach((heading, index) => {
+      if (headings[index]) heading.id = headings[index].id;
     });
     let frame = 0;
     function update() {
@@ -53,10 +41,7 @@ export function EntryContents() {
         active = elements.at(-1);
       setCurrent(active?.id ?? "");
     }
-    const initial = requestAnimationFrame(() => {
-      setHeadings(items);
-      update();
-    });
+    const initial = requestAnimationFrame(update);
     function queue() {
       if (!frame) frame = requestAnimationFrame(update);
     }
@@ -68,7 +53,7 @@ export function EntryContents() {
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
     };
-  }, []);
+  }, [headings]);
 
   return (
     <nav

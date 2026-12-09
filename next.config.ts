@@ -26,6 +26,12 @@ export default function config(phase: string): NextConfig {
   if (phase === PHASE_DEVELOPMENT_SERVER) {
     return {
       ...nextConfig,
+      ...(process.env.ABYZZ_DRAFT_FIXTURE === "1"
+        ? {
+            distDir: ".next/draft-fixture",
+            typescript: { tsconfigPath: "tsconfig.abyzz-draft-fixture.json" },
+          }
+        : {}),
       async rewrites() {
         return [
           {

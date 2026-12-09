@@ -11,6 +11,8 @@ import { AttractorFieldLinks } from "./attractor-field-links";
 import { CodeBlock } from "./code-block";
 import { observationTime } from "./reading-format";
 import { EntryContents } from "./entry-contents";
+import { EntryImage } from "./entry-image";
+import { getEntryLayout } from "@/lib/reading-mdx";
 import styles from "./reading.module.css";
 
 const initials = localFont({
@@ -22,6 +24,17 @@ const initials = localFont({
 
 export const readingComponents = {
   pre: CodeBlock,
+  img: ({ src, alt, width, height }: ComponentProps<"img">) =>
+    typeof src === "string" && Number(width) > 0 && Number(height) > 0 ? (
+      <EntryImage
+        src={src}
+        alt={alt || "Entry illustration"}
+        width={Number(width)}
+        height={Number(height)}
+      />
+    ) : (
+      alt
+    ),
   table: (props: ComponentProps<"table">) => (
     <div className={styles.table} role="region" aria-label="Table" tabIndex={0}>
       <table {...props} />
@@ -41,6 +54,7 @@ type ReadingArticleProps = {
     date: string;
     category: string;
     event?: string;
+    challenge?: string;
     difficulty?: string;
     finished?: string;
     status?: string;
@@ -63,6 +77,8 @@ export async function ReadingArticle({
   children,
 }: ReadingArticleProps) {
   const count = (await getPublishedMeterRecords()).length;
+  const { headings, dropInitial } = getEntryLayout(source);
+  const hasHeadings = headings.length > 0;
   const suppliedId =
     typeof frontmatter.id === "string" ? frontmatter.id.trim() : "";
   const record =
@@ -94,7 +110,7 @@ export async function ReadingArticle({
       tabIndex={-1}
       className={`${styles.entryPage} ${initials.variable}`}
     >
-      <article data-post="">
+      <article data-post="" data-entry-contents={hasHeadings}>
         <header id="overview" className={styles.entryHeader}>
           <div className={styles.entryHeadline}>
             <div className={styles.entryKicker}>
@@ -125,9 +141,10 @@ export async function ReadingArticle({
               </span>
             )}
             <span>Field {frontmatter.category}</span>
-            <span>{status}</span>
+            <span>Status {frontmatter.draft ? "DRAFT" : status}</span>
             <span>{observationTime(source)}</span>
             {frontmatter.event && <span>{frontmatter.event}</span>}
+            {frontmatter.challenge && <span>{frontmatter.challenge}</span>}
             {frontmatter.difficulty && <span>{frontmatter.difficulty}</span>}
             {frontmatter.points !== undefined && (
               <span>{frontmatter.points} points</span>
@@ -135,54 +152,62 @@ export async function ReadingArticle({
           </div>
         </header>
 
-        <div
-          className={styles.entryColumns}
-          data-annotated={annotations.length > 0}
-        >
-          <EntryContents />
+        <div className={styles.entryColumns}>
+          {hasHeadings && <EntryContents headings={headings} />}
           <div className={styles.entryColumn} data-entry-column>
-            <p className={styles.entryIntro}>{frontmatter.summary}</p>
+            {frontmatter.summary && (
+              <p className={styles.entryIntro}>{frontmatter.summary}</p>
+            )}
             <AttractorFieldLinks tags={frontmatter.tags} />
-            <div className={`prose-content ${styles.prose}`} data-entry-prose>
+            <div
+              className={`prose-content ${styles.prose}`}
+              data-entry-prose
+              data-drop-initial={dropInitial}
+            >
               {children}
             </div>
           </div>
-          {annotations.length > 0 && (
-            <aside className={styles.entryMargin} aria-label="Annotations">
-              <ol className={styles.annotations} aria-label="Annotations">
-                {annotations.map((annotation, index) => (
-                  <li key={index}>
-                    <span className="index-number" aria-hidden="true">
-                      {index + 1}
-                    </span>
-                    {annotation}
-                  </li>
-                ))}
-              </ol>
-            </aside>
-          )}
-          <section
-            className={`${styles.provenance} scoop`}
-            aria-labelledby="provenance-heading"
+          <aside
+            className={styles.entrySide}
+            aria-label="Entry notes and provenance"
           >
-            <h2 className="caps" id="provenance-heading">
-              Provenance
-            </h2>
-            <dl>
-              <dt>ID</dt>
-              <dd>{record}</dd>
-              <dt>Born</dt>
-              <dd>{frontmatter.date}</dd>
-              <dt>Rev</dt>
-              <dd>{revision}</dd>
-              <dt>Status</dt>
-              <dd>{status}</dd>
-              <dt>Field</dt>
-              <dd>{frontmatter.category}</dd>
-              <dt>SHA-256</dt>
-              <dd>{sha256}</dd>
-            </dl>
-          </section>
+            {annotations.length > 0 && (
+              <div className={styles.entryMargin}>
+                <ol className={styles.annotations} aria-label="Annotations">
+                  {annotations.map((annotation, index) => (
+                    <li key={index}>
+                      <span className="index-number" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      {annotation}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            <section
+              className={`${styles.provenance} scoop`}
+              aria-labelledby="provenance-heading"
+            >
+              <h2 className="caps" id="provenance-heading">
+                Provenance
+              </h2>
+              <dl>
+                <dt>ID</dt>
+                <dd>{record}</dd>
+                <dt>Born</dt>
+                <dd>{frontmatter.date}</dd>
+                <dt>Rev</dt>
+                <dd>{revision}</dd>
+                <dt>Status</dt>
+                <dd>{status}</dd>
+                <dt>Field</dt>
+                <dd>{frontmatter.category}</dd>
+                <dt>SHA-256</dt>
+                <dd>{sha256}</dd>
+              </dl>
+            </section>
+          </aside>
         </div>
       </article>
     </main>
