@@ -70,4 +70,12 @@ The published-entry sweeps use a local QA build built with the two example entri
 
 Playwright output goes to `abyzz-blog-browser-artifacts` inside the OS temporary directory. Passed suites delete their output. Failed suites keep up to 20 files in total. Run `npm run clean:artifacts -- --dry-run` to preview the allowlist and `npm run clean:artifacts` after stopping the preview to clear generated artifacts.
 
+
+## Lab Members
+
+Get consent before adding someone to Lab Members. Add entries in consent order
+with `npm run new:member -- "Name" https://site "One-line tagline"`. The list is
+stored in `content/members.json`. Add a `blog` HTTPS URL to prefer it over the
+member's main site for the Visit button.
+
 [Design record](DESIGN.md) · [Sources and credits](SOURCES_AND_CREDITS.md)

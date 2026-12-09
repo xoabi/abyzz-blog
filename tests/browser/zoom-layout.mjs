@@ -23,6 +23,8 @@ const routes = [
   "/operations",
   "/operations/example-operation",
   "/projects",
+  "/projects/hybridscope",
+  "/members",
   "/about",
   "/about#d-mail",
   "/license",

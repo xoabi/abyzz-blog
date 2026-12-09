@@ -12,6 +12,7 @@ const routes = [
   ["/operations", "operations"],
   ["/projects", "gadgets"],
   ["/about", "about"],
+  ["/members", "members"],
   ["/about#d-mail", "d-mail"],
 ];
 const browser = await chromium.launch({
@@ -124,7 +125,7 @@ try {
       await page.waitForFunction(underlineFits, await link.elementHandle());
       if (size === 100) await capture("masthead-" + name, masthead);
     }
-    console.log("All five underline-to-label checks passed at", size + "%");
+    console.log("All six underline-to-label checks passed at", size + "%");
   }
 
   const angles = await browser.newPage({

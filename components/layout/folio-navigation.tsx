@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { sitePages } from "@/lib/site-pages";
 
 const links = [
@@ -10,8 +10,10 @@ const links = [
   sitePages.operations,
   sitePages.projects,
   { href: "/about", label: "About" },
+  sitePages.members,
   sitePages.contact,
 ];
+const routeEvent = "abyzz:route-committed";
 
 function subscribe(callback: () => void) {
   const observer = new MutationObserver((records) => {
@@ -31,10 +33,12 @@ function subscribe(callback: () => void) {
   if (folio) observer.observe(folio, { childList: true, subtree: true });
   window.addEventListener("hashchange", callback);
   window.addEventListener("popstate", callback);
+  window.addEventListener(routeEvent, callback);
   return () => {
     observer.disconnect();
     window.removeEventListener("hashchange", callback);
     window.removeEventListener("popstate", callback);
+    window.removeEventListener(routeEvent, callback);
   };
 }
 
@@ -48,6 +52,9 @@ export function FolioNavigation() {
   const nav = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const hash = useSyncExternalStore(subscribe, readLocation, () => "");
+  useEffect(() => {
+    window.dispatchEvent(new Event(routeEvent));
+  }, [pathname]);
   const active =
     hash === "missing"
       ? undefined

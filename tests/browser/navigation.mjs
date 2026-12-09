@@ -63,6 +63,7 @@ try {
       : []),
     ["/projects", /Gadgets/],
     ["/about", /About/],
+    ["/members", /Lab Members/],
     ["/", null],
   ];
   for (const [path, label, entry] of sequence) {

@@ -14,6 +14,8 @@ try {
     "/operations",
     "/about",
     "/projects",
+    "/projects/hybridscope",
+    "/members",
     "/license",
   ]) {
     const response = await page.goto(new URL(route, origin).href);

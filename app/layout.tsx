@@ -123,7 +123,10 @@ export default function RootLayout({
             <footer className="folio-footer">
               <span className="caps">El Psy Kongroo</span>
               <div className="folio-footer-actions">
-                <FooterCredits /> ·{" "}
+                <Link href="/members" prefetch={false} scroll={false}>
+                  Lab Members
+                </Link>{" "}
+                · <FooterCredits /> ·{" "}
                 <a href="https://github.com/xoabi/abyzz-blog">Source</a>
               </div>
             </footer>

@@ -536,18 +536,23 @@ body {
     padding-block: 4px 0;
   }
   .folio-head nav {
-    flex-wrap: nowrap;
-    gap: 10px;
-    overflow-x: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px 6px;
     padding-block-end: 10px;
   }
   .folio-head nav a {
-    flex: none;
+    justify-self: start;
     gap: 5px;
-    font-size: round(nearest, calc(14px * var(--text-scale)), var(--ui-grid));
+    font-size: round(nearest, max(12px, min(calc(14px * var(--text-scale)), 3.5vw)), var(--ui-grid));
   }
   .folio-footer {
     padding-block: 6px 8px;
+  }
+}
+@media (max-width: 460px) and (max-height: 300px) {
+  .folio-head nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
