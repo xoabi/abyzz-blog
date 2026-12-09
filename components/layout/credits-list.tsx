@@ -31,8 +31,8 @@ export default function CreditsList() {
         .
       </li>
       <li>
-        EB Garamond, EB Garamond Initials, Tiny5, DotGothic16 and Doto are
-        distributed under the SIL Open Font License. Tiny5 supplies the UI
+        EB Garamond, EB Garamond Initials, VT323, DotGothic16 and Doto are
+        distributed under the SIL Open Font License. VT323 supplies the UI
         text, and DotGothic16 covers Japanese glyphs.
       </li>
       <li>

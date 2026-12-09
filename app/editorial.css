@@ -76,8 +76,9 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-inline: max(112px, (100vw - var(--folio-width)) / 2)
-    max(100px, (100vw - var(--folio-width)) / 2);
+  padding-inline:
+    round(nearest, max(112px, (100vw - var(--folio-width)) / 2), var(--device-pixel))
+    round(nearest, max(100px, (100vw - var(--folio-width)) / 2), var(--device-pixel));
 }
 .folio-content {
   flex: 1 0 auto;
@@ -130,17 +131,18 @@ body {
   font-weight: 800;
 }
 .folio-head nav {
+  --font-ui: var(--font-pixel), "Pixel Nav Fallback", var(--font-japanese), sans-serif;
   display: flex;
   flex-wrap: wrap;
   min-width: 0;
   gap: round(nearest, 15px, var(--device-pixel))
-    round(nearest, 30px, var(--device-pixel));
+    round(nearest, clamp(12px, 1.35vw, 24px), var(--device-pixel));
 }
 .folio-head nav a {
   display: flex;
-  gap: round(nearest, 8px, var(--device-pixel));
+  gap: round(nearest, 6px, var(--device-pixel));
   align-items: baseline;
-  font: 400 round(nearest, calc(17px * var(--text-scale)), var(--ui-grid)) var(--font-ui);
+  font: 400 round(nearest, calc(28px * var(--text-scale)), var(--ui-grid)) var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
   letter-spacing: 0;
@@ -148,6 +150,9 @@ body {
 .folio-head nav a[aria-current="page"],
 .index-number {
   color: var(--nixie);
+}
+.folio-nav .index-number {
+  font-size: round(nearest, calc(17px * var(--text-scale)), var(--ui-grid));
 }
 .index-number {
   font-family: var(--font-display), monospace;
@@ -165,11 +170,15 @@ body {
 .field-label,
 .folio-footer-actions,
 .entry-index header a {
-  font: 400 round(nearest, calc(15px * var(--text-scale)), var(--ui-grid)) var(--font-ui);
+  font: 400 var(--ui-small) var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
   letter-spacing: 0;
   color: var(--ink-dim);
+}
+.field-label {
+  min-inline-size: calc(4.4 * var(--ui-small));
+  text-align: end;
 }
 .folio-footer {
   margin-top: 30px;
@@ -220,6 +229,7 @@ body {
 }
 .profile-bio code {
   font-family: var(--font-ui);
+  font-size: var(--ui-medium);
   font-weight: 400;
   font-synthesis: none;
   text-rendering: optimizeSpeed;
@@ -254,7 +264,7 @@ body {
   display: block;
   min-block-size: 1.3em;
   color: var(--ink-dim);
-  font: 400 1em/1.3 var(--font-ui);
+  font: 400 var(--ui-small)/1.3 var(--font-ui);
 }
 .profile-copy .stub[data-copy="copied"] {
   --ticket-fill: var(--accent);
@@ -300,7 +310,7 @@ body {
   min-block-size: 44px;
   max-inline-size: 100%;
   color: var(--bg);
-  font: 400 round(nearest, calc(19px * var(--text-scale)), var(--ui-grid)) var(--font-ui);
+  font: 400 var(--ui-large) var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
   letter-spacing: 0;
@@ -360,32 +370,25 @@ body {
 }
 .tag-hanger {
   position: relative;
+  transform: rotate(2deg);
   margin-top: 16px;
 }
 .tag-hanger::before {
   content: "";
   position: absolute;
-  left: calc(50% + 4px);
+  left: calc(50% - 3.5px);
   top: -64px;
   height: 70px;
   border-left: 3px solid var(--red-art);
 }
 .tag-paper {
+  background: var(--ink);
   color: var(--bg);
   padding: 58px 28px 26px;
   container-type: inline-size;
   position: relative;
-  isolation: isolate;
 }
-.tag-stock {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--ink);
-  transform: rotate(2deg);
-  pointer-events: none;
-}
-.tag-stock::before {
+.tag-paper::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -402,7 +405,7 @@ body {
   margin-bottom: 14px;
 }
 .tag-paper p {
-  font: 400 round(nearest, calc(17px * var(--text-scale)), var(--ui-grid))/1.8 var(--font-ui);
+  font: 400 var(--ui-medium) / 1.45 var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
   letter-spacing: 0;
@@ -410,8 +413,8 @@ body {
 }
 .tag-paper .tag-caption {
   color: var(--tag-caption-ink);
-  font-size: round(nearest, calc(15px * var(--text-scale)), var(--ui-grid));
-  line-height: normal;
+  font-size: var(--ui-small);
+  line-height: 1.25;
   margin-top: 10px;
 }
 .tag-paper .divergence-meter {
@@ -484,7 +487,7 @@ body {
   display: grid;
   gap: 12px;
   padding-block: 18px;
-  font: 400 round(nearest, calc(16px * var(--text-scale)), var(--ui-grid)) / 1.4 var(--font-ui);
+  font: 400 var(--ui-medium) / 1.4 var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
 }
@@ -535,7 +538,7 @@ body {
   transform: translateY(-7px);
 }
 .entry-meta {
-  font: 400 round(nearest, calc(16px * var(--text-scale)), var(--ui-grid)) var(--font-ui);
+  font: 400 var(--ui-medium) var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
   letter-spacing: 0;
@@ -571,7 +574,7 @@ body {
     );
   }
   .folio {
-    padding-inline: 5vw;
+    padding-inline: round(nearest, 5vw, var(--device-pixel));
   }
   .folio-head nav {
     gap: 14px;
@@ -583,7 +586,7 @@ body {
 }
 @media (max-width: 800px) {
   .folio {
-    padding-inline: 6vw;
+    padding-inline: round(nearest, 6vw, var(--device-pixel));
   }
   :root {
     --masthead-clearance: 134px;
@@ -644,7 +647,7 @@ body {
     font-size: calc(var(--folio-type) * 1.5);
   }
   .folio-head nav a {
-    font-size: round(nearest, calc(var(--folio-type) * 0.85 * var(--text-scale)), var(--ui-grid));
+    font-size: round(nearest, calc(var(--folio-type) * 1.4 * var(--text-scale)), var(--ui-grid));
   }
   .folio-lead {
     font-size: calc(var(--folio-type) * 1.35 * var(--text-scale));
@@ -675,7 +678,7 @@ body {
   .folio-head nav a {
     justify-self: start;
     gap: 5px;
-    font-size: round(nearest, max(12px, min(calc(14px * var(--text-scale)), 3.5vw)), var(--ui-grid));
+    font-size: round(nearest, max(18px, min(calc(24px * var(--text-scale)), 4.5vw)), var(--ui-grid));
   }
   .folio-footer {
     padding-block: 6px 8px;
@@ -766,7 +769,12 @@ html {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .folio-head nav a {
-    font-size: round(nearest, min(calc(17px * var(--text-scale)), max(18px, 4.8vw)), var(--ui-grid));
+    font-size: round(nearest, min(calc(28px * var(--text-scale)), max(23px, 5.4vw)), var(--ui-grid));
+  }
+}
+@media (pointer: coarse) and (max-width: 400px) {
+  .folio-nav .index-number {
+    font-size: min(18px, round(nearest, calc(17px * var(--text-scale)), var(--ui-grid)));
   }
 }
 .folio-nav a::before,
@@ -917,6 +925,7 @@ html {
 .ticket-address,
 .ticket-status {
   font-family: var(--font-ui);
+  font-size: var(--ui-small);
   font-weight: 400;
   font-synthesis: none;
   text-rendering: optimizeSpeed;
@@ -937,7 +946,9 @@ html {
 }
 @media (min-width: 1000px) {
   .about-layout {
-    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-columns:
+      round(nearest, calc((100% - 48px) * 0.608), var(--device-pixel))
+      minmax(0, 1fr);
     gap: 48px;
   }
 }
@@ -958,7 +969,7 @@ html {
   font: 700 20px/1.2 var(--font-garamond), serif;
 }
 .field-ledger :is(ul, ol, p) {
-  font: 400 round(nearest, calc(16px * var(--text-scale)), var(--ui-grid)) / 1.4 var(--font-ui);
+  font: 400 var(--ui-small) / 1.4 var(--font-ui);
   overflow-wrap: anywhere;
 }
 .field-ledger li {
@@ -987,7 +998,6 @@ html {
   min-height: 44px;
   background: var(--key-fill);
   color: var(--ink);
-  font-size: calc(16px * var(--text-scale));
   text-align: center;
 }
 .editorial-key:is(button, a) {
@@ -1002,7 +1012,6 @@ html {
 }
 .ticket-address,
 .ticket-status {
-  font-size: calc(16px * var(--text-scale));
   color: var(--ink-dim);
   overflow-wrap: anywhere;
 }
@@ -1093,6 +1102,6 @@ html:has(.editorial-credits[open]) {
 }
 @media (max-width: 800px) and (hover: hover) and (pointer: fine) {
   .folio {
-    padding-inline-end: max(42px, 6vw);
+    padding-inline-end: round(nearest, max(42px, 6vw), var(--device-pixel));
   }
 }

@@ -95,7 +95,7 @@
   margin-block-start: 20px;
 }
 .tag-caption {
-  font: 400 round(nearest, calc(15px * var(--text-scale)), var(--ui-grid)) / 1.3 var(--font-ui);
+  font: 400 var(--ui-small) / 1.3 var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
   letter-spacing: 0;

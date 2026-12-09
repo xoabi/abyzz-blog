@@ -17,14 +17,14 @@ The interface uses one dark ground. Alpha (orange) and Beta (red) change the pag
 | Evidence tag | Paper ink background with dark type and `--tag-caption-ink` |
 | Article type | EB Garamond, weight 500, with 700 available in Reading settings |
 | Headings and wordmark | EB Garamond 700–800 |
-| Controls and metadata | Tiny5, with DotGothic16 for Japanese glyphs |
+| Controls and metadata | VT323, with DotGothic16 for Japanese glyphs |
 | Digit controls and ordinals | Doto with the ROND axis resting at 50 |
 | Drop initials | EB Garamond Initials F2 |
 | Nixie lettering | Meter-only BO NX Medium, Silhouette and Frame subsets |
 
 The three reading measures are 54ch, 66ch and 80ch. Reading settings support 85–140% text size, line and letter spacing, paragraph spacing, and stronger prose. Defaults use a 1.55 leading and 66ch measure. Truncated player labels use 1.3 leading and block padding so the descenders have room at every text setting. Both accents meet AA against the brightest theoretical wallpaper blend.
 
-`--font-ui` uses the preloaded Latin Tiny5 regular face. Its 128-unit step on a 1024-unit em yields an eight-step grid. Control sizes round to this grid in device pixels. Labels use zero extra tracking, native weight and speed-oriented text rendering. The evidence tag rotates only its paper. DotGothic16 covers Japanese glyphs, and code uses a system monospace face.
+`--font-ui` uses the preloaded Latin VT323 regular face, based on the DEC VT320 terminal bitmap. UI labels have 24, 27 and 29 px base sizes and round to whole device pixels. The masthead uses 28 px at standard widths. Labels use zero extra tracking, native weight and speed-oriented text rendering. The evidence tag rotates 2° as one piece, including its lettering and meter. DotGothic16 covers Japanese glyphs, and code uses a system monospace face.
 
 ## Edges and controls
 
@@ -46,7 +46,7 @@ ZzFX cues are opt-in. They indicate button interaction or state changes, and the
 | --- | --- |
 | Nixie bloom | It depicts the light emitted inside a tube. Keep the effect inside the meter. |
 | Serif display face | EB Garamond carries the notebook’s editorial hierarchy and oversized wordmark. |
-| Pixel fonts | Tiny5 separates labels from prose, DotGothic16 covers Japanese glyphs, and Doto gives numeric displays a consistent voice. |
+| Pixel fonts | VT323 separates labels from prose, DotGothic16 covers Japanese glyphs, and Doto gives numeric displays a consistent voice. |
 | Lab badge | The supplied vectorisation is the settings affordance and anchors the theme. The gear rotates inside the fixed outline. |
 
 Sources, licences and permissions are tracked in [Sources and credits](SOURCES_AND_CREDITS.md).

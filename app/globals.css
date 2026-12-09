@@ -4,10 +4,22 @@
   font-family: "Pixel UI Fallback";
   src: local("Arial"), local("Liberation Sans");
   font-weight: 400;
-  ascent-override: 87.5%;
+  size-adjust: 80%;
+  ascent-override: 100%;
   descent-override: 25%;
   line-gap-override: 0%;
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* Match the combined advance width of the six navigation labels. */
+@font-face {
+  font-family: "Pixel Nav Fallback";
+  src: local("Arial"), local("Liberation Sans");
+  font-weight: 400;
+  size-adjust: 77%;
+  ascent-override: 103.896%;
+  descent-override: 25.974%;
+  line-gap-override: 0%;
 }
 
 :root {
@@ -31,7 +43,10 @@
   --text-primary: var(--ink);
   --font-ui: var(--font-pixel), "Pixel UI Fallback", var(--font-japanese), sans-serif;
   --device-pixel: 1px;
-  --ui-grid: calc(8 * var(--device-pixel));
+  --ui-grid: var(--device-pixel);
+  --ui-small: round(nearest, calc(24px * var(--text-scale)), var(--ui-grid));
+  --ui-medium: round(nearest, calc(27px * var(--text-scale)), var(--ui-grid));
+  --ui-large: round(nearest, calc(29px * var(--text-scale)), var(--ui-grid));
   --dur-base: 200ms;
   --sk-card: var(--bg-raised);
   --sk-ink: var(--ink);

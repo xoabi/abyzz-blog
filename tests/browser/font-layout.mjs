@@ -21,7 +21,7 @@ async function trace({ width, delay = false, route = false }) {
     const uiPreloads = fonts.filter((url) => !url.includes("garamond"));
     assert.equal(uiPreloads.length, 1, "Only one UI font is preloaded");
     const [latin] = uiPreloads;
-    assert.match(latin, /\/(?:handjet|tiny5)[-_]latin[^/]*\.woff2$/);
+    assert.match(latin, /\/vt323[-_]latin[^/]*\.woff2$/);
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
@@ -54,7 +54,7 @@ async function trace({ width, delay = false, route = false }) {
           ".folio-brand",
           ".folio-nav",
           ".folio-content",
-          ".evidence-tag",
+          ".tag-hanger",
           ".folio-footer",
         ].map((selector) => {
           const node = document.querySelector(selector);
@@ -92,7 +92,7 @@ async function trace({ width, delay = false, route = false }) {
             performance.getEntriesByName("first-contentful-paint").length > 0
         );
         const before = await page.evaluate(() => {
-          performance.mark("handjet-release");
+          performance.mark("ui-font-release");
           return window.fontLayoutSnapshot();
         });
         releaseFont();
@@ -106,7 +106,7 @@ async function trace({ width, delay = false, route = false }) {
             )
         );
         const after = await page.evaluate(() => {
-          performance.mark("handjet-settled");
+          performance.mark("ui-font-settled");
           return window.fontLayoutSnapshot();
         });
         change = Math.max(
@@ -143,8 +143,8 @@ async function trace({ width, delay = false, route = false }) {
     );
     const ms = (items) =>
       Number((Math.max(0, ...items.map(({ dur }) => dur)) / 1000).toFixed(1));
-    const release = thread.find(({ name }) => name === "handjet-release")?.ts;
-    const settled = thread.find(({ name }) => name === "handjet-settled")?.ts;
+    const release = thread.find(({ name }) => name === "ui-font-release")?.ts;
+    const settled = thread.find(({ name }) => name === "ui-font-settled")?.ts;
     const timings = await page.evaluate(() => ({
       shifts: window.fontLayoutShifts,
       fcp: performance.getEntriesByName("first-contentful-paint")[0]?.startTime,
@@ -193,11 +193,11 @@ try {
       if (scenario.delay) {
         assert.ok(
           result.cls <= 0.002,
-          "Handjet swap keeps home CLS at or below 0.002"
+          "UI font swap keeps home CLS at or below 0.002"
         );
         assert.ok(
           result.geometryDelta <= 4,
-          "Handjet swap keeps shell geometry stable"
+          "UI font swap keeps shell geometry stable"
         );
       }
       console.log(JSON.stringify({ ...scenario, ...result }));

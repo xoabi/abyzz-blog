@@ -58,6 +58,7 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
   color: var(--ink);
   font-family: var(--font-ui);
   font-weight: 400;
+  font-size: var(--ui-small);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
   letter-spacing: 0;
@@ -88,7 +89,7 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
 .settings-label {
   display: block;
   margin: 12px 0 6px;
-  font-size: calc(15px * var(--text-scale));
+  font-size: var(--ui-small);
   color: var(--ink-dim);
 }
 .settings-options {
@@ -112,7 +113,7 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
   max-width: 100%;
   background: var(--key-fill);
   color: var(--ink);
-  font-size: calc(16px * var(--text-scale));
+  font-size: var(--ui-small);
   cursor: pointer;
 }
 .settings-key:disabled {
@@ -157,7 +158,7 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
 .settings-switch-row {
   gap: 10px;
   min-height: 46px;
-  font-size: calc(17px * var(--text-scale));
+  font-size: var(--ui-medium);
 }
 .settings-switch {
   position: relative;

@@ -31,7 +31,7 @@ const serif = localFont({
   adjustFontFallback: "Times New Roman",
 });
 const pixel = localFont({
-  src: "./fonts/tiny5-latin.woff2",
+  src: "./fonts/vt323-latin.woff2",
   weight: "400",
   style: "normal",
   display: "swap",
