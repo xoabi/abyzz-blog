@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { ContactCardCtas } from "./contact-card-ctas";
+import { ContactButton } from "./contact-button";
+import { SakugaPress } from "@/components/ui/sakuga-press";
 
 export function ContactCard(): ReactNode {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
@@ -19,8 +20,9 @@ export function ContactCard(): ReactNode {
           ? "Open a draft in your email app."
           : "The email action opens a blank draft."}
       </p>
-      {email && <p className="ticket-address">{email}</p>}
-      <ContactCardCtas email={email} />
+      <SakugaPress>
+        <ContactButton email={email} />
+      </SakugaPress>
     </section>
   );
 }

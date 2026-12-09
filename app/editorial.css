@@ -933,12 +933,53 @@ html {
   font-size: calc(34px * var(--text-scale));
   font-weight: 700;
 }
-.d-mail-ticket::before {
-  display: block;
-  height: 4px;
-  border-top: 4px dotted var(--perforation);
-  margin-bottom: 12px;
-  content: "";
+.about-layout {
+  display: grid;
+  gap: 36px;
+  align-items: start;
+}
+@media (min-width: 1000px) {
+  .about-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+}
+.field-log {
+  min-inline-size: 0;
+  padding-block: 20px;
+}
+.field-log h2 {
+  margin-bottom: 18px;
+  font: 700 32px/1.15 var(--font-garamond), serif;
+}
+.field-ledger {
+  margin-bottom: 24px;
+}
+.field-ledger h3 {
+  margin-bottom: 6px;
+  color: var(--ink-dim);
+  font: 700 20px/1.2 var(--font-garamond), serif;
+}
+.field-ledger :is(ul, ol, p) {
+  font: 400 round(nearest, calc(16px * var(--text-scale)), var(--ui-grid)) / 1.4 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+.field-ledger li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 6px;
+}
+.field-ledger .ledger-leader {
+  flex: 1 0 12px;
+  border-bottom: 2px dotted var(--perforation);
+}
+.field-ledger :is(time, .index-number) {
+  flex: none;
+  white-space: nowrap;
+}
+.ledger-detail {
+  color: var(--ink-dim);
 }
 .editorial-key {
   --corner: 7px;
