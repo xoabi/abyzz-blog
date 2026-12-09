@@ -117,7 +117,7 @@ try {
       "stationary wallpaper frames"
     );
   }
-  for (const path of ["/license", ...(fixture ? ["/tags/windows"] : [])]) {
+  for (const path of ["/profile", ...(fixture ? ["/tags/windows"] : [])]) {
     await page.goto(new URL(path, origin).href);
     await page.evaluate(() => document.fonts.ready);
     assert.deepEqual(

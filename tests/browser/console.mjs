@@ -14,7 +14,7 @@ const paths = [
   ...samples,
   "/about",
   "/projects",
-  "/license",
+  "/profile",
   ...(fixture
     ? ["windows", "dfir", "artifacts", "forensics", "testing"].map(
         (tag) => "/tags/" + tag

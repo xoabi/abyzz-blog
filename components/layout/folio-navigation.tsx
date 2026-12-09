@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 import { sitePages } from "@/lib/site-pages";
 
 const links = [
@@ -60,7 +65,10 @@ export function FolioNavigation() {
       ? undefined
       : links.find(({ href }) => {
           if (href === "/about")
-            return pathname === "/about" && hash !== "#d-mail";
+            return (
+              pathname === sitePages.profile.href ||
+              (pathname === "/about" && hash !== "#d-mail")
+            );
           if (href === sitePages.contact.href)
             return pathname === "/about" && hash === "#d-mail";
           return pathname === href || pathname.startsWith(href + "/");

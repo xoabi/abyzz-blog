@@ -38,15 +38,37 @@ const results = [
   },
 ] as const;
 
-export default function LicensePage(): ReactNode {
+export default function ProfilePage(): ReactNode {
   return (
     <main id="main-content" tabIndex={-1} className="editorial-page">
       <header id="profile" data-spine="Profile">
-        <p className="caps dossier-label">{sitePages.profile.label}</p>
+        <p className="caps dossier-label">Lab Member 001</p>
         <h1 className="editorial-title">Abijith Anna</h1>
-        <p className="editorial-lead reading-measure">
-          Cybersecurity · DFIR · CTF
-        </p>
+        <div className="profile-bio reading-measure">
+          <p>
+            Hey, I&apos;m Abijith, better known as <code>.abyzz</code> /{" "}
+            <code>xoabi</code>.
+          </p>
+          <p>
+            I&apos;m an undergrad CSE student. I like investigating stuff,
+            whether it&apos;s files, disks, images, or pretty much anything I
+            can get my hands on. I also like messing around with software,
+            seeing how things work, and occasionally going deeper than I
+            probably need to.
+          </p>
+          <p>
+            I enjoy playing CTFs with my cough{" "}
+            <Link href="/members" className="folio-link" scroll={false}>
+              lab members
+            </Link>{" "}
+            cough. I&apos;m a sucker for good design, a cat person, and someone
+            who spends way too much time on Twitter and YouTube.
+          </p>
+          <p>
+            I also have opinions on a lot of things. I just don&apos;t bother
+            arguing when I know I&apos;m not winning.
+          </p>
+        </div>
       </header>
 
       <div className="mt-12 grid items-start gap-10 lg:grid-cols-[3fr_2fr]">

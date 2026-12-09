@@ -2,6 +2,8 @@
 
 Personal notes on digital forensics, incident response, security tooling and experiments by Abijith Anna. The site uses Next.js, React, TypeScript, Tailwind CSS and MDX. Reading settings and playback preferences are saved in the browser.
 
+The author's bio and selected CTF placements are at `/profile`.
+
 ## Run and verify
 
 Use Node.js 22.18 or later in the 22.x series and npm. Run the commands in this checkout.

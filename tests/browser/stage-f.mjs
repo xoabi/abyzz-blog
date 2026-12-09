@@ -14,7 +14,7 @@ const routes = [
   ["gadgets", "/projects"],
   ["about", "/about"],
   ["d-mail", "/about#d-mail"],
-  ["profile", "/license"],
+  ["profile", "/profile"],
   ...["windows", "dfir", "artifacts", "forensics", "testing"].map((tag) => [
     "field-" + tag,
     "/tags/" + tag,

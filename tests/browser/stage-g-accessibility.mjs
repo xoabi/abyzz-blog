@@ -14,7 +14,7 @@ const routes = [
   "/projects",
   "/about",
   "/about#d-mail",
-  "/license",
+  "/profile",
   ...(published
     ? [
         "/archive/example-note",

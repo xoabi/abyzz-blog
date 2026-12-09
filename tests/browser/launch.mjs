@@ -8,6 +8,11 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage();
+  const redirect = await page.request.get(new URL("/license", origin).href, {
+    maxRedirects: 0,
+  });
+  assert.equal(redirect.status(), 308);
+  assert.equal(redirect.headers().location, "/profile");
   for (const route of [
     "/",
     "/archive",
@@ -16,7 +21,7 @@ try {
     "/projects",
     "/projects/hybridscope",
     "/members",
-    "/license",
+    "/profile",
   ]) {
     const response = await page.goto(new URL(route, origin).href);
     assert.equal(response.status(), 200, route);

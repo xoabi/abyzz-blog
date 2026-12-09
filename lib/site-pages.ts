@@ -6,5 +6,5 @@ export const sitePages = {
   projects: { href: "/projects", label: "Gadgets" },
   members: { href: "/members", label: "Lab Members" },
   contact: { href: "/about#d-mail", label: "D-Mail" },
-  profile: { href: "/license", label: "Profile" },
+  profile: { href: "/profile", label: "Profile" },
 } as const;

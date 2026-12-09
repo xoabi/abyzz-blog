@@ -123,6 +123,10 @@ export default function RootLayout({
             <footer className="folio-footer">
               <span className="caps">El Psy Kongroo</span>
               <div className="folio-footer-actions">
+                <Link href="/profile" prefetch={false} scroll={false}>
+                  Profile
+                </Link>{" "}
+                ·{" "}
                 <Link href="/members" prefetch={false} scroll={false}>
                   Lab Members
                 </Link>{" "}

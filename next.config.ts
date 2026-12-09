@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   agentRules: false,
   productionBrowserSourceMaps: false,
   devIndicators: false,
+  async redirects() {
+    return [{ source: "/license", destination: "/profile", permanent: true }];
+  },
 };
 
 export default function config(phase: string): NextConfig {

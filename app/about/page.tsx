@@ -27,7 +27,7 @@ export default function AboutPage(): ReactNode {
           I work on digital forensics, incident response, and security tooling.
           This blog collects my technical notes, experiments, and CTF writeups.
         </p>
-        <StubLink href="/license">View profile</StubLink>
+        <StubLink href="/profile">View profile</StubLink>
       </header>
 
       <ContactCard />

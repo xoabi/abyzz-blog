@@ -27,7 +27,7 @@ const routes = [
   "/members",
   "/about",
   "/about#d-mail",
-  "/license",
+  "/profile",
   ...["windows", "dfir", "artifacts", "forensics", "testing"].map(
     (tag) => "/tags/" + tag
   ),
