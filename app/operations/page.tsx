@@ -7,6 +7,7 @@ import { numberReadingEntries } from "@/components/reading/reading-format";
 import type { ReactNode } from "react";
 import { getExperimentIndex } from "@/lib/experiment-index";
 import { ExperimentFilters } from "@/components/reading/experiment-filters";
+import { BeltIndex } from "@/components/reading/belt-index";
 
 export const metadata: Metadata = createMetadata({
   title: sitePages.operations.label,
@@ -20,14 +21,37 @@ export default async function OperationsPage(): Promise<ReactNode> {
     getAllOperations(),
     getExperimentIndex(),
   ]);
+  const drafts = operations.filter(({ draft }) => draft);
 
   return (
     <ReadingList
-      entries={numberReadingEntries(operations, sitePages.operations.href)}
+      entries={numberReadingEntries(
+        operations.filter(({ draft }) => !draft),
+        sitePages.operations.href
+      )}
       title={sitePages.operations.label}
       description="Challenge writeups, investigations, and technical breakdowns."
       path={sitePages.operations.href}
-      index={<ExperimentFilters entries={index} />}
+      index={
+        <>
+          <ExperimentFilters entries={index} />
+          {drafts.length > 0 && (
+            <BeltIndex
+              heading="Local drafts"
+              items={drafts.map(({ slug, title, date, summary }) => ({
+                href: "/operations/" + encodeURIComponent(slug),
+                title,
+                summary,
+                meta: (
+                  <>
+                    DRAFT · <time dateTime={date}>{date}</time>
+                  </>
+                ),
+              }))}
+            />
+          )}
+        </>
+      }
     />
   );
 }

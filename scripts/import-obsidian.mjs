@@ -206,6 +206,7 @@ export async function importObsidian({
   vault,
   notes,
   operations,
+  publishedOperations,
   draftAssets,
   report: reportFile,
   auditOnly = false,
@@ -263,7 +264,7 @@ export async function importObsidian({
         );
         findings.push(...auditIndicators(raw, info.title));
         const slug =
-          "obsidian-" +
+          "vault-" +
           (slugPart(path.basename(folder)) || "notes") +
           "-" +
           (slugPart(name(file)) || "note") +
@@ -286,14 +287,30 @@ export async function importObsidian({
   for (const entry of entries) {
     const output = path.join(operations, entry.slug + ".md");
     const previousBytes = auditOnly ? undefined : await readOptional(output);
-    const previous = previousBytes
-      ? parseContentMatter(previousBytes.toString("utf8"))
-      : null;
+    let previous;
+    try {
+      if (previousBytes)
+        previous = parseContentMatter(previousBytes.toString("utf8"));
+    } catch {
+      // Invalid edits are still owned by the author.
+    }
+    const published =
+      !auditOnly &&
+      publishedOperations &&
+      ((await readOptional(
+        path.join(publishedOperations, entry.slug + ".md")
+      )) ||
+        (await readOptional(
+          path.join(publishedOperations, entry.slug + ".mdx")
+        )));
     const protectedDraft =
-      previous &&
-      (previous.data.edited ||
-        previous.data.source !== "obsidian" ||
-        previous.data.importHash !== digest(previous.content, previous.data));
+      published ||
+      (previousBytes &&
+        (!previous ||
+          previous.data.edited ||
+          previous.data.source !== "obsidian" ||
+          previous.data.importHash !==
+            digest(previous.content, previous.data)));
     const assets = new Map();
     const converted = await convertNote(entry.content, {
       auditOnly,
@@ -529,6 +546,7 @@ if (
     vault,
     notes,
     operations: path.resolve("content/_drafts/operations"),
+    publishedOperations: path.resolve("content/operations"),
     draftAssets: path.resolve("content/_drafts/assets"),
     report: path.resolve("docs/reference/import-report.md"),
     auditOnly: values["audit-only"] || !values.notes,

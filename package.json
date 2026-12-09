@@ -11,6 +11,8 @@
     "new:entry": "node scripts/new-entry.mjs",
     "new:member": "node scripts/new-member.mjs",
     "import:obsidian": "node scripts/import-obsidian.mjs",
+    "publish:entry": "node scripts/local-entry.mjs publish",
+    "unpublish:entry": "node scripts/local-entry.mjs unpublish",
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx,.mjs",
     "lint:fix": "eslint . --ext .ts,.tsx,.js,.jsx,.mjs --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,json,css,md}\"",

@@ -142,7 +142,7 @@ test("reads Obsidian notes and referenced images from a vault without changing i
   assert.match(content, /obsidian-image:400x200/);
   assert.match(content, /\[Drawer detail\]/);
   assert.match(content, /image not found: absent\.png/);
-  assert.match(content, /\[the catalogue\]\(\/operations\/obsidian-/);
+  assert.match(content, /\[the catalogue\]\(\/operations\/vault-/);
   assert.match(content, /Password: \[REDACTED\]/);
   assert.match(content, /\n0{600}\nSecond line\./);
   const asset = path.join(

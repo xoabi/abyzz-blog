@@ -24,6 +24,8 @@
 /docs/reference/
 /content/operations/obsidian-*.md
 /public/entries/obsidian-*/
+/content/_drafts/
+/public/_drafts/
 
 # production
 /build

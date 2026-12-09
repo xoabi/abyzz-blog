@@ -85,17 +85,27 @@ member's main site for the Visit button.
 
 ## Obsidian drafts
 
-Stage notes and referenced images in `docs/reference/obsidian-ctf/notes/` and
-`docs/reference/obsidian-ctf/attachments/`. Run `npm run import:obsidian -- --audit-only`
-to produce the ignored report without creating drafts. Run `npm run import:obsidian`
-on reviewed notes to generate local Markdown drafts and WebP images. Keep the
-structure of Notion exports under the notes folder so encoded image links can
-resolve to the files beside each note. The report includes a per-note inventory
-of image references and possible secrets or personal information by line.
-Use `npm run import:obsidian -- --ctf-batch --metadata-only` to generate local
-KPMG and Zephyr draft shells from their metadata.
-Imports skip flagged notes and preserve local edits. Set `edited: true` to keep a draft
-under manual control. Generated notes and images are excluded from routine deploys.
+Run `npm run import:obsidian -- --audit-only` for a read-only inventory of the
+configured KPMG and Zephyr folders. The ignored report at
+`docs/reference/import-report.md` records fidelity counts, attachment references
+and the locations of possible credentials, flags and IP addresses.
+
+For reviewed Markdown notes, specify the vault and the folder explicitly:
+
+```bash
+npm run import:obsidian -- --vault /path/to/vault --notes notes-folder
+```
+
+Repeat `--notes` for another folder. The importer reads Obsidian's attachment
+settings. Local notes and media live under `content/_drafts/` and appear in
+development. Media at `/_drafts/` comes from a development-only route.
+Set `edited: true` to keep a draft under manual control.
+
+Run `npm run publish:entry -- <slug>` after reviewing the note and its images.
+The command scans the Markdown for credentials, moves the note and referenced
+media to their public paths, and prints Git review commands. Run
+`npm run unpublish:entry -- <slug>` to move it back. Both commands leave
+committing and deployment to the author.
 
 Only publish an edited, reviewed copy for a challenge that has ended or been retired
 and whose event rules allow writeups. Move approved assets into a reviewed public

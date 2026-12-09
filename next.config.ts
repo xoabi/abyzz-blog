@@ -1,18 +1,40 @@
 import type { NextConfig } from "next";
-import { PHASE_PRODUCTION_BUILD } from "next/constants";
+import {
+  PHASE_DEVELOPMENT_SERVER,
+  PHASE_PRODUCTION_BUILD,
+} from "next/constants";
 import { resolveSiteOrigin } from "./lib/site-origin";
+import { assertProductionDraftIsolation } from "./scripts/draft-guard.mjs";
 
 const nextConfig: NextConfig = {
   agentRules: false,
   productionBrowserSourceMaps: false,
   devIndicators: false,
+  outputFileTracingExcludes: {
+    "/*": ["./content/_drafts/**", "./public/_drafts/**"],
+  },
   async redirects() {
     return [{ source: "/license", destination: "/profile", permanent: true }];
   },
 };
 
 export default function config(phase: string): NextConfig {
-  if (phase === PHASE_PRODUCTION_BUILD)
+  if (phase === PHASE_PRODUCTION_BUILD) {
     resolveSiteOrigin(process.env.NEXT_PUBLIC_SITE_URL, true);
+    assertProductionDraftIsolation();
+  }
+  if (phase === PHASE_DEVELOPMENT_SERVER) {
+    return {
+      ...nextConfig,
+      async rewrites() {
+        return [
+          {
+            source: "/_drafts/:slug/:file",
+            destination: "/draft-media/:slug/:file",
+          },
+        ];
+      },
+    };
+  }
   return nextConfig;
 }

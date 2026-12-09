@@ -22,7 +22,7 @@ const slugify = (label: string) =>
 
 export const getExperimentIndex = cache(
   async (): Promise<ExperimentIndexEntry[]> => {
-    const entries = await getAllOperations();
+    const entries = (await getAllOperations()).filter(({ draft }) => !draft);
     return entries.map((entry, index) => ({
       slug: entry.slug,
       title: entry.title,

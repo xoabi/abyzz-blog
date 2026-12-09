@@ -18,6 +18,7 @@ export type OperationFrontmatter = {
   ctf?: string;
   points?: number | string;
   status?: string;
+  challenge?: string;
   tags?: string[];
   draft?: boolean;
 };
@@ -28,10 +29,16 @@ export type Operation = OperationFrontmatter & {
 };
 
 const operationsDirectory = path.join(process.cwd(), "content", "operations");
+const localOperationsDirectory = path.join(
+  process.cwd(),
+  "content",
+  "_drafts",
+  "operations"
+);
 
-async function getOperationSlugs(): Promise<string[]> {
+async function getOperationSlugs(directory: string): Promise<string[]> {
   try {
-    const files = await fs.readdir(operationsDirectory);
+    const files = await fs.readdir(directory);
 
     return [
       ...new Set(
@@ -60,6 +67,7 @@ export const getOperationBySlug = cache(
 
     try {
       let format: "md" | "mdx" = "mdx";
+      let local = false;
       let raw: string;
       try {
         raw = await fs.readFile(
@@ -77,15 +85,37 @@ export const getOperationBySlug = cache(
         )
           throw error;
         format = "md";
-        raw = await fs.readFile(
-          path.join(operationsDirectory, `${slug}.md`),
-          "utf8"
-        );
+        const filename = slug + ".md";
+        try {
+          raw = await fs.readFile(
+            path.join(operationsDirectory, filename),
+            "utf8"
+          );
+        } catch (error) {
+          if (
+            process.env.NODE_ENV !== "development" ||
+            !error ||
+            typeof error !== "object" ||
+            !("code" in error) ||
+            error.code !== "ENOENT"
+          )
+            throw error;
+          raw = await fs.readFile(
+            path.join(localOperationsDirectory, filename),
+            "utf8"
+          );
+          local = true;
+        }
       }
       const { data, content } = parseContentMatter(raw);
-      const frontmatter = data as OperationFrontmatter;
+      const frontmatter = (
+        local ? { ...data, draft: true } : data
+      ) as OperationFrontmatter;
 
-      if (process.env.NODE_ENV === "production" && frontmatter.draft)
+      if (
+        ("metadataOnly" in data && data.metadataOnly) ||
+        (process.env.NODE_ENV === "production" && frontmatter.draft)
+      )
         return null;
 
       return {
@@ -101,7 +131,12 @@ export const getOperationBySlug = cache(
 );
 
 export const getAllOperations = cache(async (): Promise<Operation[]> => {
-  const slugs = await getOperationSlugs();
+  const primary = await getOperationSlugs(operationsDirectory);
+  const local =
+    process.env.NODE_ENV === "development"
+      ? await getOperationSlugs(localOperationsDirectory)
+      : [];
+  const slugs = [...new Set([...primary, ...local])];
 
   const operations = await Promise.all(
     slugs.map(async (slug) => {
