@@ -28,7 +28,7 @@ The three reading measures are 54ch, 66ch and 80ch. Reading settings support 85â
 
 ## Edges and controls
 
-Solid surfaces use concave scoops. The masthead has a Scotch rule. Entry indexes use a perforated belt, numbered pulleys and dot leaders. The scroll ruler reports document position and current article section. Focus adopts a visible accent outline. The reading panel and player follow the same surface language and return focus to their own controls on Escape.
+Solid surfaces use concave scoops. The masthead has a Scotch rule. Entry index belts, pulley outlines, dot leaders, and footer perforations use the neutral perforation tone. The ruler track and player seek track use the same tone. The active ruler thumb and seek progress take the selected field accent. The scroll ruler reports document position and current article section. Focus adopts a visible accent outline. The reading panel and player follow the same surface language and return focus to their own controls on Escape.
 
 Entries have collapsible contents at narrow widths, annotations and a provenance section with the record ID, date, revision and source digest. D-Mail opens a local email composer. About has three unboxed ledgers for recent records, CTF events and members. The profile provides the author's bio and social tickets.
 

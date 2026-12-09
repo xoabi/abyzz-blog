@@ -442,10 +442,7 @@ body {
   left: 21px;
   inset-block: 0;
   width: 3px;
-  background: repeating-linear-gradient(
-    var(--perforation) 0 24px,
-    var(--red-art) 24px 30px
-  );
+  background: var(--perforation);
   mask: radial-gradient(circle closest-side, black 92%, transparent) center
     top / 3px 6px repeat-y;
 }
@@ -525,7 +522,7 @@ body {
   margin-top: -22px;
   width: 48px;
   height: 48px;
-  border: 2px dotted;
+  border: 2px dotted var(--perforation);
   border-radius: 50%;
   display: grid;
   place-items: center;
