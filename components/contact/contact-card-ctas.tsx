@@ -70,15 +70,6 @@ export function ContactCardCtas({
             <StubLabel>Copy email</StubLabel>
           </button>
         )}
-        <a
-          className="stub stub-secondary scoop"
-          href="https://github.com/xoabi"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="GitHub xoabi (opens in a new tab)"
-        >
-          <StubLabel>GitHub{"  "}xoabi</StubLabel>
-        </a>
       </div>
       <p ref={status} role="status" className="ticket-status">
         {feedback}

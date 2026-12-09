@@ -3,6 +3,7 @@
 Personal notes on digital forensics, incident response, security tooling and experiments by Abijith Anna. The site uses Next.js, React, TypeScript, Tailwind CSS and MDX. Reading settings and playback preferences are saved in the browser.
 
 The author's bio and selected CTF placements are at `/profile`.
+Set optional `DISCORD_USER_ID` to link the Discord ticket to a numeric profile ID. With no ID, the ticket copies the username.
 
 ## Run and verify
 

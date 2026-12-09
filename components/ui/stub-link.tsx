@@ -1,21 +1,29 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export function StubLabel({ children }: { children: ReactNode }) {
+export function StubLabel({
+  children,
+  tail,
+}: {
+  children: ReactNode;
+  tail?: ReactNode;
+}) {
   return (
     <>
       <span>{children}</span>
       <span aria-hidden="true">
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.4"
-        >
-          <path d="M4 12h15M13 6l6 6-6 6" />
-        </svg>
+        {tail ?? (
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.4"
+          >
+            <path d="M4 12h15M13 6l6 6-6 6" />
+          </svg>
+        )}
       </span>
     </>
   );
@@ -24,10 +32,10 @@ export function StubLabel({ children }: { children: ReactNode }) {
 export function ExternalStubLink({
   href,
   label,
-  accessibleName = label,
+  accessibleName,
 }: {
   href: string;
-  label: string;
+  label: ReactNode;
   accessibleName?: string;
 }) {
   return (
@@ -36,7 +44,7 @@ export function ExternalStubLink({
       className="stub stub-secondary scoop"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={accessibleName + " (opens in a new tab)"}
+      aria-label={(accessibleName ?? String(label)) + " (opens in a new tab)"}
     >
       <StubLabel>{label}</StubLabel>
     </a>

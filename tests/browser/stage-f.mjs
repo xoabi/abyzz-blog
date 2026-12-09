@@ -235,19 +235,26 @@ try {
   await utility.goto(new URL("/about#d-mail", origin).href);
   const send = utility.getByRole("link", { name: "Send D-Mail" });
   assert.ok((await send.getAttribute("href")).startsWith("mailto:"));
+  assert.equal(
+    await utility.getByRole("link", { name: /GitHub xoabi/ }).count(),
+    0
+  );
+  await utility.goto(new URL("/profile", origin).href);
   const github = utility.getByRole("link", {
     name: "GitHub xoabi (opens in a new tab)",
   });
   assert.equal(await github.getAttribute("target"), "_blank");
   assert.equal(await github.getAttribute("rel"), "noopener noreferrer");
   assert.ok((await github.boundingBox()).height >= 44);
-  const copyEmail = utility.getByRole("button", { name: "Copy email" });
-  if (await copyEmail.count()) {
-    await copyEmail.click();
-    await utility.getByText("Email address copied.", { exact: true }).waitFor();
+  const copyDiscord = utility.getByRole("button", {
+    name: "Copy Discord username xoabixo",
+  });
+  if (await copyDiscord.count()) {
+    await copyDiscord.click();
+    await utility.getByText("Copied", { exact: true }).waitFor();
     assert.equal(
       await utility.evaluate(() => navigator.clipboard.readText()),
-      (await send.getAttribute("href")).slice(7)
+      "xoabixo"
     );
   }
   await utility.goto(new URL("/operations/example-operation", origin).href);

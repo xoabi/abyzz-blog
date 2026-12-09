@@ -17,7 +17,7 @@ export function ContactCard(): ReactNode {
       <p className="editorial-lead reading-measure">
         {email
           ? "Open a draft in your email app."
-          : "The email action opens a blank draft. You can find me on GitHub."}
+          : "The email action opens a blank draft."}
       </p>
       {email && <p className="ticket-address">{email}</p>}
       <ContactCardCtas email={email} />

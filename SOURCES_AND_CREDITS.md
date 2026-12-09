@@ -1,5 +1,7 @@
 # Sources and credits
 
+- The profile's social icons are vendored from Simple Icons 13.21.0 under its CC0 release terms. The marks identify their respective services. [Simple Icons](https://github.com/simple-icons/simple-icons/tree/13.21.0/icons)
+
 ## Fonts and artwork
 
 - EB Garamond and EB Garamond Initials F2 supply the text, headings and drop initials. The local WOFF2 subsets ship with the SIL Open Font License. [EB Garamond](https://github.com/google/fonts/tree/main/ofl/ebgaramond) · [EB Garamond Initials](https://github.com/georgd/EB-Garamond-Initials)

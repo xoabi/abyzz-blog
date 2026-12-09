@@ -4,6 +4,9 @@ import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ExternalStubLink } from "@/components/ui/stub-link";
+import { CopyStub } from "@/components/ui/copy-stub";
+import { SocialIcon } from "@/components/ui/social-icon";
 
 export const metadata: Metadata = createMetadata({
   title: sitePages.profile.label,
@@ -39,6 +42,8 @@ const results = [
 ] as const;
 
 export default function ProfilePage(): ReactNode {
+  const discordId = process.env.DISCORD_USER_ID?.trim();
+  const discordUser = "xoabixo";
   return (
     <main id="main-content" tabIndex={-1} className="editorial-page">
       <header id="profile" data-spine="Profile">
@@ -70,6 +75,59 @@ export default function ProfilePage(): ReactNode {
           </p>
         </div>
       </header>
+
+      <section className="profile-social" aria-labelledby="elsewhere">
+        <h2 id="elsewhere" className="caps dossier-label">
+          Elsewhere
+        </h2>
+        <div className="profile-social-links">
+          <ExternalStubLink
+            href="https://www.linkedin.com/in/abijith-anna"
+            accessibleName="LinkedIn abijith-anna"
+            label={
+              <>
+                <SocialIcon name="linkedin" />
+                <span>
+                  LinkedIn<span className="social-handle">abijith-anna</span>
+                </span>
+              </>
+            }
+          />
+          {discordId && /^\d+$/.test(discordId) ? (
+            <ExternalStubLink
+              href={`https://discord.com/users/${discordId}`}
+              accessibleName={`Discord ${discordUser}`}
+              label={
+                <>
+                  <SocialIcon name="discord" />
+                  <span>
+                    Discord<span className="social-handle">{discordUser}</span>
+                  </span>
+                </>
+              }
+            />
+          ) : (
+            <CopyStub
+              value={discordUser}
+              label="Discord"
+              icon={<SocialIcon name="discord" />}
+              accessibleName={`Copy Discord username ${discordUser}`}
+            />
+          )}
+          <ExternalStubLink
+            href="https://github.com/xoabi"
+            accessibleName="GitHub xoabi"
+            label={
+              <>
+                <SocialIcon name="github" />
+                <span>
+                  GitHub<span className="social-handle">xoabi</span>
+                </span>
+              </>
+            }
+          />
+        </div>
+      </section>
 
       <div className="mt-12 grid items-start gap-10 lg:grid-cols-[3fr_2fr]">
         <section
