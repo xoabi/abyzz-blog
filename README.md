@@ -88,8 +88,12 @@ member's main site for the Visit button.
 Stage notes and referenced images in `docs/reference/obsidian-ctf/notes/` and
 `docs/reference/obsidian-ctf/attachments/`. Run `npm run import:obsidian -- --audit-only`
 to produce the ignored report without creating drafts. Run `npm run import:obsidian`
-on reviewed notes to generate local Markdown drafts and WebP images. The report lists
-links requiring attention, file sizes and possible secrets or personal information.
+on reviewed notes to generate local Markdown drafts and WebP images. Keep the
+structure of Notion exports under the notes folder so encoded image links can
+resolve to the files beside each note. The report includes a per-note inventory
+of image references and possible secrets or personal information by line.
+Use `npm run import:obsidian -- --ctf-batch --metadata-only` to generate local
+KPMG and Zephyr draft shells from their metadata.
 Imports skip flagged notes and preserve local edits. Set `edited: true` to keep a draft
 under manual control. Generated notes and images are excluded from routine deploys.
 

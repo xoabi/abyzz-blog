@@ -130,7 +130,7 @@ $$
   const report = await readFile(options.report, "utf8");
   assert.match(report, /email address/);
   assert.doesNotMatch(report, /sample@example/);
-  assert.match(report, /no-file\.png/);
+  assert.match(report, /unresolved image reference/);
   const dest = path.join(options.publicEntries, item.slice(0, -3));
   const [image] = await readdir(dest);
   const imageData = await sharp(path.join(dest, image)).metadata();
@@ -168,4 +168,78 @@ $$
     (await importObsidian({ ...options, auditOnly: true })).written,
     0
   );
+});
+
+test("Notion folder exports resolve encoded adjacent images and support a metadata-only audit", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "abyzz-notion-fixture-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const options = Object.fromEntries(
+    ["notes", "attachments", "operations", "publicEntries", "report"].map(
+      (key) => [key, path.join(root, key)]
+    )
+  );
+  const id = "0123456789abcdef0123456789abcdef";
+  const folder = path.join(options.notes, "kpmg");
+  const imageFolder = `Topic ${id}`;
+  await mkdir(path.join(folder, imageFolder), { recursive: true });
+  await mkdir(path.join(options.notes, "excluded"));
+  await writeFile(
+    path.join(options.notes, "excluded", "Ignored.md"),
+    "# Ignored\n"
+  );
+  await sharp({
+    create: { width: 16, height: 10, channels: 3, background: "white" },
+  })
+    .png()
+    .toFile(path.join(folder, imageFolder, "Diagram A.png"));
+  const noteFile = path.join(folder, imageFolder + ".md");
+  const source = [
+    `# Topic ${id}`,
+    "",
+    "**Created time:** June 2, 2026",
+    "Category: Crypto",
+    "Event: Export folder",
+    "",
+    "<aside>",
+    "Context",
+    "</aside>",
+    "",
+    "<details>",
+    "<summary>Design notes</summary>",
+    "",
+    "## ▸ Details",
+    "",
+    "A neutral body.",
+    "</details>",
+    "",
+    `![Diagram](${encodeURIComponent(imageFolder)}/Diagram%20A.png)`,
+    "![Missing](missing%20diagram.png)",
+  ].join("\n");
+  await writeFile(noteFile, source);
+  const selected = { ...options, events: ["kpmg"] };
+  assert.equal(
+    (await importObsidian({ ...selected, auditOnly: true })).found,
+    1
+  );
+  const audit = await readFile(options.report, "utf8");
+  assert.match(audit, /\| Topic \| KPMG CTF '26 \| crypto \| \d+ \| 1 \| 1 \|/);
+  assert.equal((await importObsidian(selected)).written, 1);
+  const [slug] = await readdir(options.operations);
+  assert.match(slug, /^obsidian-kpmg-topic-[a-f\d]+\.md$/);
+  const dest = path.join(options.operations, slug);
+  const { data, content } = matter(await readFile(dest, "utf8"));
+  assert.equal(data.date, "2026-06-02");
+  assert.match(content, /> \[!note\]\n> Context/);
+  assert.match(content, /### Design notes\n\n## Details/);
+  assert.match(content, /!\[Diagram\]\(\/entries\/[^)]+\.webp\)/);
+
+  await writeFile(noteFile, source + "\npassword: fake-test-fixture\n");
+  const shells = { ...selected, metadataOnly: true };
+  assert.equal((await importObsidian(shells)).written, 1);
+  const shell = matter(await readFile(dest, "utf8"));
+  assert.equal(shell.data.id, data.id);
+  assert.equal(shell.data.draft, true);
+  assert.match(shell.content, /\[REDACTED\]/);
+  assert.doesNotMatch(shell.content, /fake-test-fixture|A neutral body/);
+  assert.equal((await importObsidian(shells)).unchanged, 1);
 });
