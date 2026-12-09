@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { BeltIndex } from "@/components/reading/belt-index";
-import { ExternalStubLink, StubLabel } from "@/components/ui/stub-link";
+import { ExternalStubLink, StubLink } from "@/components/ui/stub-link";
 import { getMembers } from "@/lib/members";
 import { createMetadata } from "@/lib/metadata";
 import { sitePages } from "@/lib/site-pages";
@@ -30,13 +29,9 @@ export default async function MembersPage() {
           meta: member.tagline,
           action:
             member.id === "001" ? (
-              <Link
-                className="stub stub-secondary scoop"
-                href="/about"
-                scroll={false}
-              >
-                <StubLabel>About</StubLabel>
-              </Link>
+              <StubLink href="/about" secondary>
+                About
+              </StubLink>
             ) : (
               <ExternalStubLink
                 href={member.blog ?? member.url}

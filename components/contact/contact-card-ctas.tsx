@@ -1,7 +1,7 @@
 "use client";
 
 import { SakugaPress } from "@/components/ui/sakuga-press";
-import { StubLabel } from "@/components/ui/stub-link";
+import { StubButton } from "@/components/ui/stub-link";
 import { withSakuga } from "@/lib/sakuga-lazy";
 import { sfx } from "@/lib/sfx";
 import type { SakugaFeedbackKind, SakugaToastElement } from "@/types/sakuga";
@@ -59,16 +59,15 @@ export function ContactCardCtas({
           <ContactButton email={email} />
         </SakugaPress>
         {email && (
-          <button
-            className="stub stub-secondary scoop"
+          <StubButton
             type="button"
             data-sfx="feedback"
             onPointerEnter={prefetchToast}
             onFocus={prefetchToast}
             onClick={copyEmail}
           >
-            <StubLabel>Copy email</StubLabel>
-          </button>
+            Copy email
+          </StubButton>
         )}
       </div>
       <p ref={status} role="status" className="ticket-status">

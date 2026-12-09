@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-export function StubLabel({
+function StubLabel({
   children,
   tail,
 }: {
@@ -10,8 +10,8 @@ export function StubLabel({
 }) {
   return (
     <>
-      <span>{children}</span>
-      <span aria-hidden="true">
+      <span className="stub-label">{children}</span>
+      <span className="stub-tail" aria-hidden="true">
         {tail ?? (
           <svg
             width="22"
@@ -39,15 +39,16 @@ export function ExternalStubLink({
   accessibleName?: string;
 }) {
   return (
-    <a
+    <StubLink
       href={href}
-      className="stub stub-secondary scoop"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={(accessibleName ?? String(label)) + " (opens in a new tab)"}
+      secondary
+      external
+      accessibleName={
+        (accessibleName ?? String(label)) + " (opens in a new tab)"
+      }
     >
-      <StubLabel>{label}</StubLabel>
-    </a>
+      {label}
+    </StubLink>
   );
 }
 
@@ -55,24 +56,51 @@ export function StubLink({
   href,
   children,
   prefetch,
+  secondary = false,
+  external = false,
+  accessibleName,
 }: {
   href: string;
   children: ReactNode;
   prefetch?: boolean;
+  secondary?: boolean;
+  external?: boolean;
+  accessibleName?: string;
 }) {
+  const className = secondary ? "stub stub-secondary" : "stub";
   const label = <StubLabel>{children}</StubLabel>;
-  return href.startsWith("mailto:") ? (
-    <a href={href} className="stub scoop">
+  return external || href.startsWith("mailto:") ? (
+    <a
+      href={href}
+      className={className}
+      aria-label={accessibleName}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
       {label}
     </a>
   ) : (
     <Link
       href={href}
-      className="stub scoop"
+      className={className}
+      aria-label={accessibleName}
       prefetch={prefetch ?? false}
       scroll={href.includes("#")}
     >
       {label}
     </Link>
+  );
+}
+
+export function StubButton({
+  children,
+  tail,
+  ...props
+}: Omit<ComponentPropsWithoutRef<"button">, "className"> & {
+  tail?: ReactNode;
+}) {
+  return (
+    <button {...props} className="stub stub-secondary">
+      <StubLabel tail={tail}>{children}</StubLabel>
+    </button>
   );
 }

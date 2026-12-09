@@ -6,8 +6,15 @@
     &[data-folio-boot] .badge-gear {
       animation: boot-gear 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
-    .stub span:last-child {
-      transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    .stub,
+    .stub > .stub-tail {
+      transition: transform var(--ticket-motion);
+    }
+    .stub:is(:hover, :focus-visible) > .stub-tail {
+      transform: translateX(6px);
+    }
+    .stub:active {
+      transform: translateY(1px);
     }
     .lab-player-number,
     .settings-stepper output > span {
@@ -18,10 +25,6 @@
     }
     .entry-index li a:is(:hover, :focus-visible) .pulley {
       transform: rotate(12deg);
-    }
-    .stub:active span:last-child,
-    .stub-secondary:is(:hover, :focus-visible) > span:last-child {
-      transform: translateX(6px);
     }
   }
   @supports (animation-timeline: view()) {

@@ -39,7 +39,7 @@ export function SoundInteractions() {
         !(event.target instanceof Element)
       )
         return;
-      const link = event.target.closest(".folio-head a[href]");
+      const link = event.target.closest(".folio-head a[href], .stub");
       if (
         link &&
         !(
@@ -53,8 +53,8 @@ export function SoundInteractions() {
 
     function onFocus(event: FocusEvent) {
       if (
-        event.target instanceof HTMLAnchorElement &&
-        event.target.matches("[href]:focus-visible")
+        event.target instanceof HTMLElement &&
+        event.target.matches("a[href]:focus-visible, button.stub:focus-visible")
       ) {
         sfx.play("tick");
       }
