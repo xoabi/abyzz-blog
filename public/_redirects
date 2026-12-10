@@ -1,0 +1,5 @@
+/license /profile 308
+/archive /notes 308
+/operations /experiments 308
+/archive/* /notes/:splat 308
+/operations/* /experiments/:splat 308

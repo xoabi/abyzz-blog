@@ -38,7 +38,11 @@ npm run start
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Optional address for D-Mail. Visitors can copy it or open their email client. |
 | `NEXT_PUBLIC_PLAYER_DEMO` | Set to `1` in development to replace the playlists with three synthetic tones. |
 
-On Vercel set the public site origin and optional contact address before building. GitHub Actions runs the install, lint, typecheck, unit tests and production build using a local origin. The build and preview run from the checkout. Ignored reference assets stay local.
+Cloudflare Pages uses the **Next.js (Static HTML Export)** preset, `main` as the production branch, `npm run build` as the command, and `out` as the output directory. Leave the root directory blank and set `NEXT_PUBLIC_SITE_URL` to the public HTTPS origin. Pages supplies `CF_PAGES=1`, which selects the static build. To reproduce it locally, run `CF_PAGES=1 NEXT_PUBLIC_SITE_URL=http://localhost:3000 npm run build`.
+
+Pages picks the daily homepage writeups at build time. To refresh the site after midnight in Kolkata, create a Pages deploy hook for `main` under **Settings → Build**. Store its URL in the GitHub repository's **Settings → Secrets and variables → Actions** as the secret `CLOUDFLARE_PAGES_DEPLOY_HOOK`. The **Refresh Cloudflare Pages** workflow calls it at 00:05 Asia/Kolkata and can also be run manually.
+
+GitHub Actions checks both production builds. The usual `npm run build` and `npm run start` retain the Next.js server and its hourly homepage revalidation for local production testing.
 
 ## Author content
 

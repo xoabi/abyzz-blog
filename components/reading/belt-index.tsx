@@ -1,6 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+// The Next.js exporter serves navigation payloads separately from HTML.
+const pagesExport = process.env.NEXT_PUBLIC_PAGES_EXPORT === "1";
+
 type BeltItem = {
   href?: string;
   prefetch?: boolean;
@@ -41,7 +44,7 @@ export function BeltIndex({
             (
               {
                 href,
-                prefetch = true,
+                prefetch,
                 id,
                 title,
                 meta,
@@ -72,7 +75,11 @@ export function BeltIndex({
               return (
                 <li key={href ?? title} id={id}>
                   {href ? (
-                    <Link href={href} prefetch={prefetch} scroll={false}>
+                    <Link
+                      href={href}
+                      prefetch={pagesExport ? false : (prefetch ?? true)}
+                      scroll={false}
+                    >
                       {row}
                     </Link>
                   ) : (

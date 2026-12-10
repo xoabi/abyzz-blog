@@ -4,6 +4,7 @@ import {
   PHASE_PRODUCTION_BUILD,
 } from "next/constants";
 import { resolveSiteOrigin } from "./lib/site-origin";
+import { catalogueFilterKeys } from "./lib/catalogue-query";
 import { assertProductionDraftIsolation } from "./scripts/draft-guard.mjs";
 
 const nextConfig: NextConfig = {
@@ -13,6 +14,9 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "/*": ["./content/_drafts/**", "./public/_drafts/**"],
   },
+};
+
+const serverRouting: Pick<NextConfig, "redirects" | "headers"> = {
   async redirects() {
     return [
       { source: "/license", destination: "/profile", permanent: true },
@@ -29,18 +33,13 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [
-      ...["q", "event", "ctf", "field", "tag", "difficulty"].map((key) => ({
-        source: "/experiments",
+    return Object.entries(catalogueFilterKeys).flatMap(([source, keys]) =>
+      keys.map((key) => ({
+        source,
         has: [{ type: "query" as const, key }],
         headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
-      })),
-      ...["q", "tag", "kind"].map((key) => ({
-        source: "/notes",
-        has: [{ type: "query" as const, key }],
-        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
-      })),
-    ];
+      }))
+    );
   },
 };
 
@@ -48,10 +47,19 @@ export default function config(phase: string): NextConfig {
   if (phase === PHASE_PRODUCTION_BUILD) {
     resolveSiteOrigin(process.env.NEXT_PUBLIC_SITE_URL, true);
     assertProductionDraftIsolation();
+    if (process.env.CF_PAGES === "1") {
+      return {
+        ...nextConfig,
+        output: "export",
+        env: { NEXT_PUBLIC_PAGES_EXPORT: "1" },
+      };
+    }
   }
   if (phase === PHASE_DEVELOPMENT_SERVER) {
     return {
       ...nextConfig,
+      ...serverRouting,
+      pageExtensions: ["tsx", "ts", "jsx", "js", "dev.ts"],
       ...(process.env.ABYZZ_DRAFT_FIXTURE === "1"
         ? {
             distDir: ".next/draft-fixture",
@@ -68,5 +76,5 @@ export default function config(phase: string): NextConfig {
       },
     };
   }
-  return nextConfig;
+  return { ...nextConfig, ...serverRouting };
 }

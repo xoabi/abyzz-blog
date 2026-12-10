@@ -4,6 +4,8 @@ import { getAllNotes } from "@/lib/notes";
 import { getAllExperiments } from "@/lib/experiments";
 import { getGadgets } from "@/lib/gadgets";
 
+export const dynamic = "force-static";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.url;
   const [entries, operations, gadgets] = await Promise.all([

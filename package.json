@@ -6,6 +6,7 @@
     "dev": "next dev",
     "dev:warm": "node scripts/dev-warm.mjs",
     "build": "next build",
+    "postbuild": "node scripts/finish-pages-export.mjs",
     "start": "next start",
     "clean:artifacts": "node scripts/clean-artifacts.mjs",
     "new:entry": "node scripts/new-entry.mjs",

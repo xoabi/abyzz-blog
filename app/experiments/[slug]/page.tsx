@@ -5,6 +5,7 @@ import {
 import { getExperimentBySlug, getAllExperiments } from "@/lib/experiments";
 import { createMetadata } from "@/lib/metadata";
 import { evaluateReadingMdx } from "@/lib/reading-mdx";
+import { withEmptyExportParam } from "@/lib/static-export";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -19,9 +20,10 @@ export const dynamicParams = false;
 export async function generateStaticParams() {
   const operations = await getAllExperiments();
 
-  return operations.map((operation) => ({
-    slug: operation.slug,
-  }));
+  return withEmptyExportParam(
+    operations.map(({ slug }) => ({ slug })),
+    { slug: "_empty" }
+  );
 }
 
 export async function generateMetadata({

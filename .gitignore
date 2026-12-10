@@ -20,6 +20,7 @@
 # next.js
 /.next/
 /out/
+/.wrangler/
 /public/audio/local/
 /docs/reference/
 /public/entries/obsidian-*/

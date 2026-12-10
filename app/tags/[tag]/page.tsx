@@ -11,6 +11,7 @@ import {
 } from "@/lib/attractor-fields";
 import { createMetadata } from "@/lib/metadata";
 import { getAllExperiments } from "@/lib/experiments";
+import { withEmptyExportParam } from "@/lib/static-export";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -42,7 +43,10 @@ const getFieldRecords = cache(async () => {
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  return Array.from((await getFieldRecords()).keys(), (tag) => ({ tag }));
+  return withEmptyExportParam(
+    Array.from((await getFieldRecords()).keys(), (tag) => ({ tag })),
+    { tag: "_empty" }
+  );
 }
 
 export async function generateMetadata({

@@ -6,12 +6,16 @@ import { ExternalStubLink } from "@/components/ui/stub-link";
 import { getGadget, getGadgets } from "@/lib/gadgets";
 import { createMetadata } from "@/lib/metadata";
 import { evaluateReadingMdx } from "@/lib/reading-mdx";
+import { withEmptyExportParam } from "@/lib/static-export";
 import { notFound } from "next/navigation";
 
 type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export async function generateStaticParams() {
-  return (await getGadgets()).map(({ slug }) => ({ slug }));
+  return withEmptyExportParam(
+    (await getGadgets()).map(({ slug }) => ({ slug })),
+    { slug: "_empty" }
+  );
 }
 
 export async function generateMetadata({ params }: Props) {

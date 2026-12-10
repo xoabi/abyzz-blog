@@ -24,3 +24,20 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Build Cloudflare Pages export
+        run: |
+          npm run build
+          test -s out/index.html
+          test -s out/404.html
+          test -s out/robots.txt
+          test -s out/sitemap.xml
+          test -s out/_redirects
+          test -s out/_headers
+          test -s out/_routes.json
+          test ! -e out/_drafts
+          test ! -e out/draft-media
+          test ! -e out/notes/_empty.html
+          test ! -e out/experiments/_empty.html
+          test ! -e out/tags/_empty.html
+        env:
+          CF_PAGES: "1"

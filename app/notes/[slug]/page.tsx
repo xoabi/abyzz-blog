@@ -5,6 +5,7 @@ import {
 import { getNoteBySlug, getAllNotes } from "@/lib/notes";
 import { createMetadata } from "@/lib/metadata";
 import { evaluateReadingMdx } from "@/lib/reading-mdx";
+import { withEmptyExportParam } from "@/lib/static-export";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -19,9 +20,10 @@ export const dynamicParams = false;
 export async function generateStaticParams() {
   const entries = await getAllNotes();
 
-  return entries.map((entry) => ({
-    slug: entry.slug,
-  }));
+  return withEmptyExportParam(
+    entries.map(({ slug }) => ({ slug })),
+    { slug: "_empty" }
+  );
 }
 
 export async function generateMetadata({
