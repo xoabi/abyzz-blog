@@ -1,6 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
+import { formatDate } from "../lib/format-date.ts";
 
 const [collection, input, ...extra] = process.argv.slice(2);
 const title = input?.trim();
@@ -46,7 +47,7 @@ try {
       flag: "wx",
     }
   );
-  console.log("Created", path);
+  console.log("Created", path, "(" + formatDate(frontmatter.date) + ")");
 } catch (error) {
   console.error(
     error.code === "EEXIST" ? "Entry already exists: " + path : error.message

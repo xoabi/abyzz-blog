@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getAllNotes } from "@/lib/notes";
+import { RecordDate } from "@/components/reading/record-date";
 import { EvidenceMeter } from "@/components/ui/evidence-meter";
 import { BeltIndex } from "@/components/reading/belt-index";
 import { StubLink } from "@/components/ui/stub-link";
@@ -102,7 +103,7 @@ export default async function HomePage() {
           meta: (
             <>
               LN-{String(entries.length - index).padStart(3, "0")} ·{" "}
-              <time dateTime={date}>{date}</time>
+              <RecordDate iso={date} />
             </>
           ),
         }))}

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import matter from "gray-matter";
 import sharp from "sharp";
+import { formatDate } from "../lib/format-date.ts";
 import { parseContentMatter } from "../lib/content-matter.mjs";
 import { redactCredentials } from "./entry-credentials.mjs";
 import { convertNote, inspectMarkdown } from "./obsidian-markdown.mjs";
@@ -434,6 +435,7 @@ export async function importObsidian({
   const report = [
     "# Obsidian import report",
     "",
+    "Run date: " + formatDate(new Date().toISOString()),
     "Vault: " + root,
     "Obsidian app.json: " + JSON.stringify(settings),
     auditOnly

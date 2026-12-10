@@ -3,6 +3,7 @@ import { ExternalStubLink, StubLink } from "@/components/ui/stub-link";
 import { getMembers } from "@/lib/members";
 import { createMetadata } from "@/lib/metadata";
 import { sitePages } from "@/lib/site-pages";
+import { RecordDate } from "@/components/reading/record-date";
 
 export const metadata = createMetadata({
   title: sitePages.members.label,
@@ -26,7 +27,7 @@ export default async function MembersPage() {
           id: "member-" + member.id,
           title: member.name,
           ordinal: member.id,
-          meta: member.tagline,
+          meta: <>{member.tagline} · <RecordDate iso={member.added} /></>,
           action:
             member.id === "001" ? (
               <StubLink href="/about" secondary>

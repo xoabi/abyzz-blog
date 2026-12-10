@@ -537,6 +537,10 @@ body {
   border-bottom: 2px dotted var(--perforation);
   transform: translateY(-7px);
 }
+.record-date {
+  display: inline-block;
+  white-space: nowrap;
+}
 .entry-meta {
   font: 400 var(--ui-medium) var(--font-ui);
   font-synthesis: none;

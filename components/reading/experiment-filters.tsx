@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import type { ExperimentIndexEntry } from "@/lib/experiment-index";
 import { BeltIndex } from "./belt-index";
+import { RecordDate } from "./record-date";
 
 const filterEvent = "abyzz:experiment-filters";
 const batchSize = 30;
@@ -125,9 +126,8 @@ export function ExperimentFilters({
           meta: (
             <>
               EX-{String(entry.number).padStart(3, "0")} ·{" "}
-              <time dateTime={entry.date}>{entry.date}</time>
+              <RecordDate iso={entry.date} draft={entry.draft} />
               {entry.ctf && " · " + entry.ctf} · {entry.field}
-              {entry.draft && " · Draft"}
             </>
           ),
         }))}

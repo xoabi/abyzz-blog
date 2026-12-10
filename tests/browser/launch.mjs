@@ -37,6 +37,7 @@ try {
     assert.equal(response.status(), 200, route);
     assert.doesNotMatch(response.headers()["x-robots-tag"] ?? "", /noindex/i);
     assert.equal(await page.locator("html").getAttribute("lang"), "en", route);
+    assert.doesNotMatch(await page.locator("main").innerText(), /\b\d{4}-\d{2}-\d{2}\b/, route + " visible dates");
     assert.ok(
       (await page.title()).trim().length > 0,
       route + " document title"

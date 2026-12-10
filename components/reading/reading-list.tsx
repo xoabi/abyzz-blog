@@ -1,5 +1,6 @@
 import { EvidenceMeter } from "@/components/ui/evidence-meter";
 import { BeltIndex } from "./belt-index";
+import { RecordDate } from "./record-date";
 import {
   catalogWorldline,
   getPublishedMeterRecords,
@@ -50,8 +51,7 @@ export async function ReadingList({
               <>
                 {entry.path === "/notes" ? "LN-" : "EX-"}
                 {String(entry.number).padStart(3, "0")} ·{" "}
-                <time dateTime={entry.date}>{entry.date}</time>
-                {entry.draft && " · Draft"}
+                <RecordDate iso={entry.date} draft={entry.draft} />
               </>
             ),
           }))}

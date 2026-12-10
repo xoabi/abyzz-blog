@@ -4,6 +4,7 @@ import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getGadgets } from "@/lib/gadgets";
+import { RecordDate } from "@/components/reading/record-date";
 
 export const metadata: Metadata = createMetadata({
   title: sitePages.projects.label,
@@ -30,14 +31,13 @@ export default async function ProjectsPage(): Promise<ReactNode> {
           meta: (
             <>
               {gadget.stack.join(" · ")} · {gadget.status} ·{" "}
-              <time dateTime={gadget.started}>{gadget.started}</time>
+              <RecordDate iso={gadget.started} draft={gadget.draft} />
               {gadget.finished && (
                 <>
                   {" "}
-                  to <time dateTime={gadget.finished}>{gadget.finished}</time>
+                  to <RecordDate iso={gadget.finished} />
                 </>
               )}
-              {gadget.draft && " · Draft"}
             </>
           ),
         }))}

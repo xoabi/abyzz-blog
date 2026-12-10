@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import { getExperimentIndex } from "@/lib/experiment-index";
 import { ExperimentFilters } from "@/components/reading/experiment-filters";
 import { BeltIndex } from "@/components/reading/belt-index";
+import { RecordDate } from "@/components/reading/record-date";
 
 export const metadata: Metadata = createMetadata({
   title: sitePages.experiments.label,
@@ -44,7 +45,7 @@ export default async function OperationsPage(): Promise<ReactNode> {
                 summary,
                 meta: (
                   <>
-                    DRAFT · <time dateTime={date}>{date}</time>
+                    <RecordDate iso={date} draft />
                   </>
                 ),
               }))}

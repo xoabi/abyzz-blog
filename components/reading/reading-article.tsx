@@ -12,6 +12,7 @@ import { CodeBlock } from "./code-block";
 import { observationTime } from "./reading-format";
 import { EntryContents } from "./entry-contents";
 import { EntryImage } from "./entry-image";
+import { RecordDate } from "./record-date";
 import { getEntryLayout } from "@/lib/reading-mdx";
 import styles from "./reading.module.css";
 
@@ -129,15 +130,13 @@ export async function ReadingArticle({
           />
           <div className={styles.entryMeta}>
             <span>
-              Born <time dateTime={frontmatter.date}>{frontmatter.date}</time>
+              Born <RecordDate iso={frontmatter.date} />
             </span>
             <span>Rev {revision}</span>
             {frontmatter.finished && (
               <span>
                 Finished{" "}
-                <time dateTime={frontmatter.finished}>
-                  {frontmatter.finished}
-                </time>
+                <RecordDate iso={frontmatter.finished} />
               </span>
             )}
             <span>Field {frontmatter.category}</span>
@@ -196,7 +195,7 @@ export async function ReadingArticle({
                 <dt>ID</dt>
                 <dd>{record}</dd>
                 <dt>Born</dt>
-                <dd>{frontmatter.date}</dd>
+                <dd><RecordDate iso={frontmatter.date} /></dd>
                 <dt>Rev</dt>
                 <dd>{revision}</dd>
                 <dt>Status</dt>

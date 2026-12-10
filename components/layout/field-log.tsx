@@ -5,6 +5,7 @@ import { getAllExperiments } from "@/lib/experiments";
 import { getGadgets } from "@/lib/gadgets";
 import { getMembers } from "@/lib/members";
 import ctfLog from "@/content/ctf-log.json";
+import { RecordDate } from "@/components/reading/record-date";
 
 function Ledger({
   id,
@@ -78,7 +79,7 @@ export async function FieldLog() {
                   {title}
                 </Link>
                 <span className="ledger-leader" aria-hidden="true" />
-                <time dateTime={date}>{date}</time>
+                <RecordDate iso={date} />
               </li>
             ))}
           </ol>

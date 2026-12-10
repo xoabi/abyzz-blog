@@ -13,6 +13,7 @@ import matter from "gray-matter";
 import { parseContentMatter } from "../lib/content-matter.mjs";
 import { redactCredentials } from "./entry-credentials.mjs";
 import { inspectMarkdown } from "./obsidian-markdown.mjs";
+import { formatDate } from "../lib/format-date.ts";
 
 async function regularFile(filename) {
   try {
@@ -151,7 +152,7 @@ if (
     const paths = await moveLocalEntry({ root: process.cwd(), slug, publish });
     console.log(
       publish
-        ? "Prepared the entry for review."
+        ? "Prepared the entry for review on " + formatDate(new Date().toISOString()) + "."
         : "Moved the entry back to local drafts."
     );
     console.log("git status --short -- " + paths.join(" "));
