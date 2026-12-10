@@ -17,6 +17,7 @@ export type CatalogueEntry = {
   kind?: "note" | "take";
   subject?: string;
   verdict?: string;
+  released?: string;
   stance?: "alpha" | "beta" | "mixed";
 };
 

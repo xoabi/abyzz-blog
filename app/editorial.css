@@ -577,6 +577,18 @@ body {
   display: inline-block;
   white-space: nowrap;
 }
+.take-mark,
+.stance-stamp {
+  --corner: 5px;
+  display: inline-block;
+  padding: 0.06em 0.45em;
+  background: var(--key-fill);
+  color: var(--ink);
+  font: 400 var(--ui-small)/1.25 var(--font-ui);
+  white-space: nowrap;
+}
+.stance-stamp[data-stance="alpha"] { color: var(--nixie); }
+.stance-stamp[data-stance="beta"] { color: var(--red-text); }
 .entry-meta {
   font: 400 var(--ui-medium) var(--font-ui);
   font-synthesis: none;

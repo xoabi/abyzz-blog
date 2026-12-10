@@ -34,6 +34,8 @@ Solid surfaces use concave scoops. The masthead has a Scotch rule. Entry index b
 
 Entries have collapsible contents at narrow widths, annotations and a provenance section with the record ID, date, revision and source digest. D-Mail opens a local email composer. About has three unboxed ledgers for recent records, CTF events and members. The profile provides the author's bio and social tickets.
 
+Lab Notes and Experiments share the belt catalogue and URL-synced filters. Experiments groups numbered challenges by event and field. Lab Notes Takes pair a subject and one-line verdict with a cut-out Alpha, Beta or Mixed stamp. Entry and ledger dates display as DD/MM/YYYY.
+
 ## Motion and sound
 
 A session-only 900 ms sequence lights the meter tubes in order and turns the lab gear. A key or click skips it. Same-document transitions move the content while the masthead, wallpaper, player key and ruler remain stationary. The wide wallpaper drifts up to 40 px while scrolling. Index rows rise on entry, Doto numerals briefly change roundness on selection, the stub separates on press, and the nixie bloom flickers on digit change. The native cursor stays visible alongside the idle-aware canvas trace.

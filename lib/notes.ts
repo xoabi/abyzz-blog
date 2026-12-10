@@ -4,6 +4,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
 import { FLAG_SHAPE, flagSafeMetadata, flagValues } from "./flags.ts";
+import { parseTake, type TakeFields } from "./takes.ts";
+import { normalizeIsoDate } from "./format-date.ts";
 
 export type NoteFrontmatter = {
   id?: string;
@@ -15,6 +17,8 @@ export type NoteFrontmatter = {
   summary: string;
   tags?: string[];
   draft?: boolean;
+  kind?: "note" | "take";
+  take?: TakeFields;
 };
 
 export type NoteEntry = NoteFrontmatter & {
@@ -72,9 +76,19 @@ export const getNoteBySlug = cache(
       );
       if (literal.some((value) => value.toLowerCase() === slug.toLowerCase()))
         return null;
+      const safe = flagSafeMetadata(data, content) as NoteFrontmatter &
+        Record<string, unknown>;
+      const { take: ignored, ...fields } = safe;
+      void ignored;
+      const date = normalizeIsoDate(fields.date);
+      if (!date) return null;
+      const frontmatter: NoteFrontmatter =
+        fields.kind === "take"
+          ? { ...fields, date, take: parseTake(fields, Boolean(fields.draft)) }
+          : { ...fields, date, kind: "note" };
 
       return {
-        frontmatter: flagSafeMetadata(data, content) as NoteFrontmatter,
+        frontmatter,
         source: content,
         sha256: createHash("sha256").update(raw, "utf8").digest("hex"),
       };
@@ -104,5 +118,5 @@ export const getAllNotes = cache(async (): Promise<NoteEntry[]> => {
   return entries
     .filter((entry): entry is NoteEntry => entry !== null)
     .filter((entry) => process.env.NODE_ENV !== "production" || !entry.draft)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    .sort((a, b) => b.date.localeCompare(a.date));
 });

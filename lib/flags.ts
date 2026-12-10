@@ -7,7 +7,7 @@ export function flagValues(source: string, explicit?: unknown): string[] {
     ),
     ([, value = ""]) =>
       value.split(
-        /\s+(?:category|field|vulnerability|objective|difficulty|points)\s*:/i
+        /\s+(?:\*\*|__)?(?:category|field|vulnerability|objective|difficulty|points)\s*:/i
       )[0]
   );
   const values =

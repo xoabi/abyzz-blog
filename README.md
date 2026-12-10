@@ -44,6 +44,7 @@ On Vercel set the public site origin and optional contact address before buildin
 
 ```bash
 npm run new:entry -- notes "Recovering a timeline"
+npm run new:entry -- notes "A take on an inspection tool" --kind take
 npm run new:entry -- experiments "Testing a parser"
 ```
 
@@ -84,6 +85,14 @@ member's main site for the Visit button.
 [Design record](DESIGN.md) · [Sources and credits](SOURCES_AND_CREDITS.md)
 
 ## Obsidian drafts
+
+Lab Notes defaults to `kind: note`. A Take adds `subject`, a one-line
+`verdict` of at most 140 characters, `stance: alpha | beta | mixed`, and an
+optional `released` date. Dates stay in ISO format in frontmatter and display
+as DD/MM/YYYY. The public metadata indexes are `/notes/index.json` and
+`/experiments/index.json`. Lab Notes can be filtered by entry type and
+tags. Experiments groups CTF writeups by event and also supports field,
+difficulty, tags, and metadata search.
 
 Run `npm run import:obsidian -- --audit-only` for a read-only inventory of the
 configured KPMG and Zephyr folders. The ignored report at

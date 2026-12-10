@@ -6,6 +6,7 @@ import { cache } from "react";
 import { draftDirectory } from "./draft-directory.ts";
 import { FLAG_SHAPE, flagSafeMetadata, flagValues } from "./flags.ts";
 import { writeupField, writeupSummary } from "./writeup-fields.ts";
+import { normalizeIsoDate } from "./format-date.ts";
 
 export type ExperimentFrontmatter = {
   id?: string;
@@ -139,6 +140,9 @@ export const getExperimentBySlug = cache(
       const field =
         writeupField(frontmatter.field ?? frontmatter.category ?? "") || "misc";
       frontmatter.field = field;
+      const date = normalizeIsoDate(frontmatter.date);
+      if (!date) return null;
+      frontmatter.date = date;
       frontmatter.summary = writeupSummary({ ...frontmatter, field }, literal);
 
       return {
@@ -182,5 +186,5 @@ export const getAllExperiments = cache(async (): Promise<Experiment[]> => {
     .filter(
       (operation) => process.env.NODE_ENV !== "production" || !operation.draft
     )
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    .sort((a, b) => b.date.localeCompare(a.date));
 });

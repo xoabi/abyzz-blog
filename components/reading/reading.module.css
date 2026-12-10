@@ -323,6 +323,23 @@
   letter-spacing: var(--tracking);
   color: var(--ink-dim);
 }
+.verdict {
+  margin-block-end: 1em;
+  padding-block: 0.15em 0.45em;
+}
+.verdictSubject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35em 0.65em;
+}
+.verdictSubject strong {
+  font-size: 1.25em;
+}
+.verdictDate {
+  color: var(--ink-dim);
+  font: 400 var(--ui-small)/1.5 var(--font-ui);
+}
 .prose[data-drop-initial="true"] > p:first-of-type::first-letter {
   color: var(--nixie);
   font-family: var(--font-initials), var(--font-garamond), serif;

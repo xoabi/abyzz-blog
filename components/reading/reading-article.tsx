@@ -13,6 +13,8 @@ import { observationTime } from "./reading-format";
 import { EntryContents } from "./entry-contents";
 import { EntryImage } from "./entry-image";
 import { RecordDate } from "./record-date";
+import { StanceStamp } from "./stance-stamp";
+import type { TakeFields } from "@/lib/takes";
 import { getEntryLayout } from "@/lib/reading-mdx";
 import styles from "./reading.module.css";
 
@@ -66,6 +68,7 @@ type ReadingArticleProps = {
     points?: string | number;
     tags?: string[];
     draft?: boolean;
+    take?: TakeFields;
     annotations?: string[];
     revision?: string;
     revisions?: string[];
@@ -173,6 +176,23 @@ export async function ReadingArticle({
         <div className={styles.entryColumns}>
           {hasHeadings && <EntryContents headings={headings} />}
           <div className={styles.entryColumn} data-entry-column>
+            {frontmatter.take && (
+              <section className={styles.verdict} aria-label="Take verdict">
+                <div className={styles.verdictSubject}>
+                  <span className="take-mark scoop">Take</span>
+                  <strong>
+                    {frontmatter.take.subject || frontmatter.title}
+                  </strong>
+                  <StanceStamp stance={frontmatter.take.stance} />
+                </div>
+                {frontmatter.take.verdict && <p>{frontmatter.take.verdict}</p>}
+                {frontmatter.take.released && (
+                  <div className={styles.verdictDate}>
+                    Released <RecordDate iso={frontmatter.take.released} />
+                  </div>
+                )}
+              </section>
+            )}
             {frontmatter.summary && (
               <p className={styles.entryIntro}>{frontmatter.summary}</p>
             )}

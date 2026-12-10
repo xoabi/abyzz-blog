@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import matter from "gray-matter";
 import sharp from "sharp";
-import { formatDate } from "../lib/format-date.ts";
+import { formatDate, normalizeIsoDate } from "../lib/format-date.ts";
 import { parseContentMatter } from "../lib/content-matter.mjs";
 import { redactCredentials } from "./entry-credentials.mjs";
 import { convertNote } from "./obsidian-markdown.mjs";
@@ -50,17 +50,7 @@ const slugPart = (value) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 64);
-const dateOf = (value) => {
-  const date =
-    value instanceof Date
-      ? value
-      : /^\d{4}-\d\d-\d\d/.test(value ?? "")
-        ? new Date(value)
-        : null;
-  return date && Number.isFinite(date.getTime())
-    ? date.toISOString().slice(0, 10)
-    : undefined;
-};
+const dateOf = (value) => normalizeIsoDate(value) || undefined;
 const readOptional = async (filename) => {
   try {
     return await readFile(filename);
@@ -80,9 +70,8 @@ function noteMetadata(data, body, file, folder, modified) {
   const header = parseWriteupHeader(body);
   const title = text(data.title) || name(file);
   const challengeFields = challengeFromTitle(title);
-  const event =
-    eventNames.get(pathKey(path.basename(folder))) ??
-    (text(data.ctf) || text(data.event));
+  const ctf = eventNames.get(pathKey(path.basename(folder))) ?? text(data.ctf);
+  const event = ctf || text(data.event);
   const categories = new Set([
     "web",
     "api",
@@ -134,7 +123,7 @@ function noteMetadata(data, body, file, folder, modified) {
       ? heading
       : "";
   const flags = flagValues(body, data.flag);
-  const eventFields = event ? { event, ctf: event } : { event: "" };
+  const eventFields = { event, ...(ctf && { ctf }) };
   return flagSafeMetadata(
     {
       title,

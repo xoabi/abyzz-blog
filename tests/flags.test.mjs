@@ -27,6 +27,9 @@ test("flags stay in the opened body and are scrubbed from nested metadata", () =
     flag: literal,
   };
   assert.deepEqual(flagValues(body), [literal]);
+  assert.deepEqual(flagValues("**Flag:** " + literal + " **Points:** 20"), [
+    literal,
+  ]);
   const projected = flagSafeMetadata(data, body);
   assert.equal(projected.title, "[flag removed]");
   assert.equal(projected.summary, "Example [flag removed]");

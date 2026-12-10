@@ -6,7 +6,7 @@ import { ReadingList } from "@/components/reading/reading-list";
 import { numberReadingEntries } from "@/components/reading/reading-format";
 import type { ReactNode } from "react";
 import { Catalogue } from "@/components/reading/catalogue";
-import { getAttractorFields } from "@/lib/attractor-fields";
+import { getNoteIndex } from "@/lib/note-index";
 
 export const metadata: Metadata = createMetadata({
   title: sitePages.notes.label,
@@ -16,18 +16,10 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default async function NotesPage(): Promise<ReactNode> {
-  const entries = await getAllNotes();
-  const index = entries.map(
-    ({ slug, title, summary, date, tags, draft }, offset) => ({
-      slug,
-      title,
-      summary,
-      date,
-      number: entries.length - offset,
-      tags: getAttractorFields(tags),
-      draft: Boolean(draft),
-    })
-  );
+  const [entries, index] = await Promise.all([
+    getAllNotes(),
+    getNoteIndex(true),
+  ]);
 
   return (
     <ReadingList

@@ -58,7 +58,7 @@ export async function FieldLog() {
         href: "/projects/" + encodeURIComponent(slug),
       })),
   ]
-    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 3);
   const events: { name: string; year: number; result?: string }[] = ctfLog;
 

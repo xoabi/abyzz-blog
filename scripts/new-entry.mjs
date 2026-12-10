@@ -2,16 +2,26 @@ import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 import { formatDate } from "../lib/format-date.ts";
+import { parseArgs } from "node:util";
 
-const [collection, input, ...extra] = process.argv.slice(2);
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: { kind: { type: "string" } },
+});
+const [collection, input, ...extra] = positionals;
+const kind = values.kind ?? "note";
 const title = input?.trim();
 if (
   !["notes", "experiments"].includes(collection) ||
   !title ||
   /[\r\n]/.test(title) ||
-  extra.length
+  extra.length ||
+  !["note", "take"].includes(kind) ||
+  (values.kind && collection !== "notes")
 ) {
-  console.error('Usage: npm run new:entry -- <notes|experiments> "<title>"');
+  console.error(
+    'Usage: npm run new:entry -- <notes|experiments> "<title>" [--kind note|take]'
+  );
   process.exit(1);
 }
 const slug = title
@@ -34,6 +44,13 @@ const frontmatter = {
   date: new Date().toISOString().slice(0, 10),
   category: archive ? "Lab Notes" : "Experiments",
   ...(archive ? {} : { event: "" }),
+  ...(archive && { kind }),
+  ...(kind === "take" && {
+    subject: "",
+    verdict: "",
+    stance: "mixed",
+    released: "",
+  }),
   summary: "",
   revisions: ["A"],
   draft: true,

@@ -33,19 +33,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((entry) => !entry.draft)
       .map((entry) => ({
         url: `${baseUrl}/notes/${encodeURIComponent(entry.slug)}`,
-        lastModified: new Date(entry.date),
+        lastModified: entry.date,
       })),
     ...operations
       .filter((operation) => !operation.draft)
       .map((operation) => ({
         url: `${baseUrl}/experiments/${encodeURIComponent(operation.slug)}`,
-        lastModified: new Date(operation.date),
+        lastModified: operation.date,
       })),
     ...gadgets
       .filter(({ frontmatter }) => !frontmatter.draft)
       .map(({ slug, frontmatter }) => ({
         url: `${baseUrl}/projects/${slug}`,
-        lastModified: new Date(frontmatter.finished ?? frontmatter.started),
+        lastModified: frontmatter.finished ?? frontmatter.started,
       })),
   ];
 }

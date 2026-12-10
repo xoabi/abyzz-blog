@@ -26,6 +26,7 @@ const prefix = "vault-" + namespace + "-";
 const notes = path.join(root, "notes");
 const source = path.join(notes, namespace);
 const files = [];
+const takePrefix = "synthetic-" + namespace + "-";
 let server;
 let browser;
 let hiddenSlug;
@@ -129,6 +130,61 @@ field: misc
     const { content, data } = matter(await readFile(file, "utf8"));
     await writeFile(file, matter.stringify(content, { ...data, draft: false }));
   }
+  for (const [name, fields] of [
+    ["note", { kind: "note" }],
+    [
+      "alpha",
+      {
+        kind: "take",
+        subject: "Invented radio",
+        verdict: "Good for reading labels.",
+        stance: "alpha",
+        released: "2026-01-04",
+      },
+    ],
+    [
+      "beta",
+      {
+        kind: "take",
+        subject: "Invented lamp",
+        verdict: "Skip this one.",
+        stance: "beta",
+      },
+    ],
+    [
+      "mixed",
+      {
+        kind: "take",
+        subject: "Invented stand",
+        verdict: "Useful in a few cases.",
+        stance: "mixed",
+      },
+    ],
+  ]) {
+    const file = path.join(
+      process.cwd(),
+      "content",
+      "notes",
+      takePrefix + name + ".mdx"
+    );
+    await writeFile(
+      file,
+      matter.stringify(
+        "An invented body text marker that belongs only in the opened entry.\n",
+        {
+          ...fields,
+          title: "Synthetic " + name,
+          date: "2026-06-01",
+          category: "Lab Notes",
+          summary: "Test fixture.",
+          tags: ["catalogue"],
+          draft: false,
+        }
+      ),
+      { flag: "wx" }
+    );
+    files.push(file);
+  }
   const [buildCode] = await once(next("build"), "exit");
   assert.equal(buildCode, 0);
   server = next("start", "--port", "4388");
@@ -197,7 +253,11 @@ field: misc
   await page.waitForURL(
     (url) => url.searchParams.get("event") === "Zephyr CTF '26"
   );
-  await count.getByText("7 of 28 writeups").waitFor();
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".experiment-filters [role=status]")
+        ?.textContent === "7 of 28 writeups"
+  );
   await page.getByRole("button", { name: "Clear all" }).click();
   await search.fill("bright catalogue");
   await page.getByRole("link", { name: /Demo braces/ }).click();
@@ -206,6 +266,10 @@ field: misc
   assert.match(
     await page.locator("[data-entry-prose]").textContent(),
     /\{sample\}/
+  );
+  assert.match(
+    await page.locator("[data-entry-prose]").textContent(),
+    /invented-answer-726/
   );
   for (const selector of [
     'meta[name="description"]',
@@ -220,12 +284,62 @@ field: misc
   assert.doesNotMatch(await index.text(), /DEMO_CTF|invented-answer-726/);
   assert.equal(index.headers()["x-robots-tag"], "noindex");
   assert.equal((await index.json()).length, 28);
-  assert.doesNotMatch(
-    await (await page.request.get(origin + "/sitemap.xml")).text(),
-    /DEMO_CTF|invented-answer-726/
-  );
+  const sitemap = await (
+    await page.request.get(origin + "/sitemap.xml")
+  ).text();
+  assert.doesNotMatch(sitemap, /DEMO_CTF|invented-answer-726/);
+  assert.ok(sitemap.includes("/notes/" + takePrefix + "alpha"));
   const hidden = await page.request.get(origin + "/experiments/" + hiddenSlug);
   assert.equal(hidden.status(), 404);
+  await page.goto(origin + "/notes");
+  const notesFilters = page.getByRole("region", { name: "Filter Lab Notes" });
+  await notesFilters.getByRole("button", { name: /^Takes / }).click();
+  await page.waitForURL("**/notes?kind=take");
+  assert.equal(await page.locator(".entry-index .stance-stamp").count(), 3);
+  await page.reload();
+  await page.getByRole("link", { name: /Invented radio/ }).click();
+  const verdict = page.getByRole("region", { name: "Take verdict" });
+  await verdict.getByText("Alpha", { exact: true }).waitFor();
+  await verdict.getByText("Good for reading labels.").waitFor();
+  assert.equal(await verdict.locator("time").textContent(), "04/01/2026");
+  assert.equal(
+    await verdict.locator("time").getAttribute("datetime"),
+    "2026-01-04"
+  );
+  const notesIndex = await page.request.get(origin + "/notes/index.json");
+  const take = (await notesIndex.json()).find(
+    ({ slug }) => slug === takePrefix + "alpha"
+  );
+  assert.equal(take.kind, "take");
+  assert.equal(take.verdict, "Good for reading labels.");
+  assert.doesNotMatch(await notesIndex.text(), /invented body text marker/);
+  for (const route of [
+    "/",
+    "/notes",
+    "/experiments",
+    "/about",
+    "/members",
+    "/projects",
+    "/projects/hybridscope",
+    "/notes/" + takePrefix + "alpha",
+  ]) {
+    await page.goto(origin + route);
+    assert.doesNotMatch(
+      await page.locator("main:visible").innerText(),
+      /\b\d{4}-\d{2}-\d{2}\b/,
+      route + " visible dates"
+    );
+  }
+  for (const [old, current] of [
+    ["/archive", "/notes"],
+    ["/operations", "/experiments"],
+    ["/archive/" + takePrefix + "alpha", "/notes/" + takePrefix + "alpha"],
+    ["/operations/" + hiddenSlug, "/experiments/" + hiddenSlug],
+  ]) {
+    const response = await page.request.get(origin + old, { maxRedirects: 0 });
+    assert.equal(response.status(), 308);
+    assert.equal(response.headers().location, current);
+  }
   console.log(
     "PASS two synthetic events with 20 and 7 entries, grouping, keyboard filtering, search, flag-safe metadata and draft exclusion"
   );

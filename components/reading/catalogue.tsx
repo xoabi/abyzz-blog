@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { BeltIndex } from "./belt-index";
 import { RecordDate } from "./record-date";
+import { StanceStamp } from "./stance-stamp";
 import type { CatalogueEntry, Facet } from "@/lib/catalogue";
 import {
   catalogueLabelId,
@@ -51,7 +52,7 @@ export function Catalogue({
   const isExperiments = mode === "experiments";
   const filters: Facet[] = isExperiments
     ? ["event", "field", "tag", "difficulty"]
-    : ["tag"];
+    : ["kind", "tag"];
   const selected = (facet: Facet) =>
     params.get(facet) ?? (facet === "event" ? params.get("ctf") : null) ?? "";
   const active = q.trim() || filters.some((facet) => Boolean(selected(facet)));
@@ -92,11 +93,23 @@ export function Catalogue({
           heading={null}
           items={ordered.slice(0, limit).map((entry) => ({
             id: "log-" + entry.number,
-            title: entry.title,
-            summary: entry.summary,
+            title:
+              entry.kind === "take"
+                ? entry.subject || entry.title
+                : entry.title,
+            summary:
+              entry.kind === "take"
+                ? entry.verdict || entry.summary
+                : entry.summary,
             href: "/" + mode + "/" + encodeURIComponent(entry.slug),
             meta: (
               <>
+                {entry.kind === "take" && (
+                  <>
+                    <span className="take-mark scoop">Take</span>{" "}
+                    {entry.stance && <StanceStamp stance={entry.stance} />}{" "}
+                  </>
+                )}
                 {entry.field && <>{entry.field} · </>}
                 {entry.difficulty && <>{entry.difficulty} · </>}
                 <RecordDate iso={entry.date} draft={entry.draft} />
