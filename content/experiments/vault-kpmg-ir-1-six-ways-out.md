@@ -1,15 +1,16 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "IR 1 - six ways out"
-id: "EX-098B4C"
+id: "EX-F89975"
+title: "Six Ways Out"
+date: "2026-10-10"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: ir
+field: ir
+summary: "A packet-capture investigation reconstructed evidence spread across multiple protocols and data formats."
+tags: ["pcap","network-forensics","incident-response"]
 status: ended
 draft: false
-challengeNumber: 2
+challengeNumber: 1
 ---
 
 We start by examining the PCAP and endpoint logs.

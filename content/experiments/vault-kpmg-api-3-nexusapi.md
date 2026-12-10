@@ -1,15 +1,16 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "api - 3 NexusAPI"
-id: "EX-098B4C"
+id: "EX-388CD5"
+title: "Nexus API"
+date: "2026-10-11"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: api
+field: api
+summary: "A JWT signing secret crossed the API’s trust boundary, undermining the integrity of identity and role claims."
+tags: ["jwt","authentication","api"]
 status: ended
 draft: false
-challengeNumber: 2
+challengeNumber: 3
 ---
 
 # Nexus API

@@ -1,15 +1,15 @@
 ---
-tags: ["ctf", "zephyr"]
-title: "rev lazy ghost"
-id: "EX-098B4C"
-event: "KPMG CTF '26"
-ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+id: "EX-E09C50"
+title: "Lazy Ghost"
+date: "2026-09-30"
+event: "Zephyr CTF '26"
+ctf: "Zephyr CTF '26"
+category: reversing
+field: reversing
+summary: "A reverse-engineering exercise mapped a virtual machine whose pages were materialized only when needed."
+tags: ["virtual-machines","binary-analysis","memory"]
 status: ended
 draft: false
-challengeNumber: 2
 ---
 
 **Category:** Reverse Engineering  

@@ -1,12 +1,13 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "api 2 - arclight - 1,2"
-id: "EX-098B4C"
+id: "EX-D069C3"
+title: "Arclight 1 and 2"
+date: "2026-10-11"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: api
+field: api
+summary: "Two GraphQL exercises examined access to user data and the authorization boundary around access requests."
+tags: ["graphql","authorization","api"]
 status: ended
 draft: false
 challengeNumber: 2

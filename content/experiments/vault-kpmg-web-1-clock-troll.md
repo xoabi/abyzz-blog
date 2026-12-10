@@ -1,15 +1,16 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "web 1 clock troll"
-id: "EX-098B4C"
+id: "EX-82B24E"
+title: "Clock Troll"
+date: "2026-10-10"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: web
+field: web
+summary: "CTF writeup: Web 1 Clock Troll"
+tags: ["web"]
 status: ended
 draft: false
-challengeNumber: 2
+challengeNumber: 1
 ---
 
 ![Pasted image 20261010022059](/experiments/vault-kpmg-web-1-clock-troll/Pasted%20image%2020261010022059.png)

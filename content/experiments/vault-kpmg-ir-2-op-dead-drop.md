@@ -1,12 +1,13 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "IR 2 - op dead drop"
-id: "EX-098B4C"
+id: "EX-1011DE"
+title: "Operation Dead Drop"
+date: "2026-10-10"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: ir
+field: ir
+summary: "HTTP activity, DNS observations and hidden content in a recovered image provided separate clues in a packet capture."
+tags: ["pcap","dns","steganography"]
 status: ended
 draft: false
 challengeNumber: 2

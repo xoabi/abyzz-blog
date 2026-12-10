@@ -1,15 +1,16 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "OT 1 Baud Intentions"
-id: "EX-098B4C"
+id: "EX-F64747"
+title: "Baud Intentions"
+date: "2026-10-11"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: ot
+field: ot
+summary: "A controller’s diagnostic and maintenance interfaces exposed the security boundary between routine reads and service operations."
+tags: ["firmware","access-control","ot"]
 status: ended
 draft: false
-challengeNumber: 2
+challengeNumber: 1
 ---
 
 **Category:** OT / IoT  

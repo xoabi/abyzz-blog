@@ -1,12 +1,13 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "crypto 2"
 id: "EX-098B4C"
+title: "Crypto 2 · A mislabeled JPEG"
+date: "2026-10-10"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
 category: crypto
 field: crypto
 summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+tags: ["file-formats","jpeg","steganography"]
 status: ended
 draft: false
 challengeNumber: 2

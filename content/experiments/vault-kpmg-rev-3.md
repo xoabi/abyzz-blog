@@ -1,15 +1,16 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "rev 3"
-id: "EX-098B4C"
+id: "EX-D54467"
+title: "Reverse 3 · Interpreting an encoded binary"
+date: "2026-10-10"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: reversing
+field: reversing
+summary: "A binary format exercise used header inspection to distinguish framing information from encoded data."
+tags: ["binary-analysis","xor","file-formats"]
 status: ended
 draft: false
-challengeNumber: 2
+challengeNumber: 3
 ---
 
 ![Pasted image 20261010220732](/experiments/vault-kpmg-rev-3/Pasted%20image%2020261010220732.png)

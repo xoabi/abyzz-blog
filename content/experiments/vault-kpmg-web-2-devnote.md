@@ -1,12 +1,13 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "web 2 - DevNote"
-id: "EX-098B4C"
+id: "EX-CB6910"
+title: "DevNote"
+date: "2026-10-11"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: web
+field: web
+summary: "A dashboard input reached a SQL query and exposed a boundary between search data and query logic."
+tags: ["sqli","sqlite","web"]
 status: ended
 draft: false
 challengeNumber: 2

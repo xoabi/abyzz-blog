@@ -1,15 +1,15 @@
 ---
-tags: ["ctf", "zephyr"]
-title: "forensics f-corporate"
-id: "EX-098B4C"
-event: "KPMG CTF '26"
-ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+id: "EX-4B75A3"
+title: "F-Corporate"
+date: "2026-09-30"
+event: "Zephyr CTF '26"
+ctf: "Zephyr CTF '26"
+category: forensics
+field: forensics
+summary: "A forensic packet capture contained several fragments that only made sense after stream reconstruction."
+tags: ["pcap","tls","network-forensics"]
 status: ended
 draft: false
-challengeNumber: 2
 ---
 
 # F-Corporate — Forensics Writeup

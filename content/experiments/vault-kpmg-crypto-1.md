@@ -1,15 +1,16 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "crypto 1"
-id: "EX-098B4C"
+id: "EX-7D877A"
+title: "Crypto 1"
+date: "2026-10-09"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
 category: crypto
 field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+challengeNumber: 1
+summary: "An offline decoding puzzle using binary, Base64, hexadecimal, and Atbash."
+tags: ["encoding","base64","atbash"]
 status: ended
 draft: false
-challengeNumber: 2
 ---
 
 Onion

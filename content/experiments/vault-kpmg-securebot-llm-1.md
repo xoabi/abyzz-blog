@@ -1,15 +1,16 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "SecureBot llm 1"
-id: "EX-098B4C"
+id: "EX-DB1C80"
+title: "SecureBot"
+date: "2026-10-09"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: llm
+field: llm
+summary: "A SecureBot challenge examined how a conversational input can conflict with the constraints of an AI assistant."
+tags: ["prompt-injection","trust-boundaries","llm"]
 status: ended
 draft: false
-challengeNumber: 2
+challengeNumber: 1
 ---
 
 The website shows an ai bot responding to answers.

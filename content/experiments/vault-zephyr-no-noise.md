@@ -1,15 +1,15 @@
 ---
-tags: ["ctf", "zephyr"]
-title: "no noise"
-id: "EX-098B4C"
-event: "KPMG CTF '26"
-ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+id: "EX-D57E13"
+title: "No Noise"
+date: "2026-09-30"
+event: "Zephyr CTF '26"
+ctf: "Zephyr CTF '26"
+category: reversing
+field: reversing
+summary: "An offline reverse-engineering exercise combined separately interpreted data fragments and checked the reconstruction against a digest."
+tags: ["binary-analysis","encoding","hashing"]
 status: ended
 draft: false
-challengeNumber: 2
 ---
 
 # 🛰️ No Noise Hell — CTF Writeup

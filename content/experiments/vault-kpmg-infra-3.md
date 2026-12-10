@@ -1,15 +1,16 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "infra 3"
-id: "EX-098B4C"
+id: "EX-B8EA90"
+title: "Infrastructure 3 · Redis and host privilege"
+date: "2026-10-10"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: infra
+field: infra
+summary: "A Redis exposure and an unpatched privilege boundary illustrated two independent failures on the same host."
+tags: ["redis","ssh","patch-management"]
 status: ended
 draft: false
-challengeNumber: 2
+challengeNumber: 3
 ---
 
 ![Pasted image 20261010143734](/experiments/vault-kpmg-infra-3/Pasted%20image%2020261010143734.png)

@@ -1,15 +1,15 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "VaultDocs infra 1-2"
-id: "EX-098B4C"
+id: "EX-5CF463"
+title: "VaultDocs 1 and 2"
+date: "2026-10-09"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: infra
+field: infra
+summary: "Different validation across request paths exposed a file-access boundary and amplified host-level risk."
+tags: ["file-inclusion","input-validation","least-privilege"]
 status: ended
 draft: false
-challengeNumber: 2
 ---
 
 PHP app passes a `page` POST param straight into `file_get_contents()` with no sanitization → LFI. Used it to recon the box, found weak SSH creds, then a passwordless `sudo tar` rule → root.

@@ -1,12 +1,13 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "rev 2 secret vault"
-id: "EX-098B4C"
+id: "EX-D2D45C"
+title: "Secret Vault"
+date: "2026-10-09"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: reversing
+field: reversing
+summary: "An ELF analysis exercise identified a decoder and distinguished encoded content from meaningful protection."
+tags: ["elf","binary-analysis","xor"]
 status: ended
 draft: false
 challengeNumber: 2

@@ -1,15 +1,15 @@
 ---
-tags: ["ctf", "zephyr"]
-title: "steg watch out"
-id: "EX-098B4C"
-event: "KPMG CTF '26"
-ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+id: "EX-598068"
+title: "Watch Out"
+date: "2026-09-30"
+event: "Zephyr CTF '26"
+ctf: "Zephyr CTF '26"
+category: steg
+field: steg
+summary: "A PNG steganography challenge hid separate pieces along all four image borders."
+tags: ["steganography","png","image-analysis"]
 status: ended
 draft: false
-challengeNumber: 2
 ---
 
 ## Exact extraction layout

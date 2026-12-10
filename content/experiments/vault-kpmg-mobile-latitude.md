@@ -1,15 +1,15 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "mobile latitude"
-id: "EX-098B4C"
+id: "EX-6633F7"
+title: "Latitude of Injection"
+date: "2026-10-10"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: mobile
+field: mobile
+summary: "Android package inspection and database behavior revealed missing isolation between user input and privileged data."
+tags: ["android","sqlite","sqli"]
 status: ended
 draft: false
-challengeNumber: 2
 ---
 
 # Latitude of Injection

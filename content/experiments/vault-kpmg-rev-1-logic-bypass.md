@@ -1,15 +1,16 @@
 ---
-tags: ["ctf", "kpmg"]
-title: "rev 1 logic bypass"
-id: "EX-098B4C"
+id: "EX-68817C"
+title: "Logic Bypass"
+date: "2026-10-09"
 event: "KPMG CTF '26"
 ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+category: reversing
+field: reversing
+summary: "A stripped ELF exercise compared the apparent authentication check with the program’s decision path."
+tags: ["binary-analysis","elf","validation"]
 status: ended
 draft: false
-challengeNumber: 2
+challengeNumber: 1
 ---
 
 **Category:** Reverse Engineering  

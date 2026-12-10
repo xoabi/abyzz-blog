@@ -1,15 +1,16 @@
 ---
-tags: ["ctf", "zephyr"]
-title: "aiml 1"
-id: "EX-098B4C"
-event: "KPMG CTF '26"
-ctf: "KPMG CTF '26"
-category: crypto
-field: crypto
-summary: "A mislabeled image required checking its JPEG structure and repairing inconsistent dimensions in a working copy."
+id: "EX-3B9721"
+title: "Luke, I Am Your Dimension!"
+date: "2026-09-30"
+event: "Zephyr CTF '26"
+ctf: "Zephyr CTF '26"
+category: aiml
+field: aiml
+summary: "A NumPy archive hid lower-dimensional structure that became visible after projection and orientation checks."
+tags: ["pca","numpy","data-forensics"]
 status: ended
 draft: false
-challengeNumber: 2
+challengeNumber: 1
 ---
 
 # Luke, I Am Your Dimension! — CTF Writeup
