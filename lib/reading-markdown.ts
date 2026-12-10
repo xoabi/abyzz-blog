@@ -1,4 +1,6 @@
 import type { Parent, Root, Text } from "mdast";
+import path from "node:path";
+import sharp from "sharp";
 
 function safeUrl(value: string) {
   return (
@@ -9,8 +11,8 @@ function safeUrl(value: string) {
 }
 
 export function safeReadingMarkdown() {
-  return (tree: Root) => {
-    function walk(parent: Parent) {
+  return async (tree: Root) => {
+    async function walk(parent: Parent): Promise<void> {
       for (let index = parent.children.length - 1; index >= 0; index--) {
         const node = parent.children[index];
         if (!node) continue;
@@ -34,11 +36,15 @@ export function safeReadingMarkdown() {
           continue;
         }
         if (node.type === "image") {
-          if (
-            !/^\/(?:entries|_drafts)\/[a-z0-9-]+\/[a-f\d]{16}\.(?:png|webp)$/.test(
+          const allowed =
+            /^\/(?:entries|_drafts)\/[a-z0-9-]+\/[a-f\d]{16}\.(?:png|webp)$/.test(
               node.url
-            )
-          ) {
+            ) ||
+            (/^\/experiments\/vault-[a-z0-9-]+\/[A-Za-z0-9._()%~-]+\.(?:png|jpe?g|gif|webp)$/i.test(
+              node.url
+            ) &&
+              !/(?:\.{2}|%(?:2e|2f|5c))/i.test(node.url));
+          if (!allowed) {
             parent.children.splice(index, 1, {
               type: "text",
               value: node.alt ?? "",
@@ -48,18 +54,34 @@ export function safeReadingMarkdown() {
           const size = /^obsidian-image:(\d{1,4})x(\d{1,5})$/.exec(
             node.title ?? ""
           );
+          let dimensions = size
+            ? { width: Number(size[1]), height: Number(size[2]) }
+            : undefined;
+          if (!dimensions && node.url.startsWith("/experiments/vault-")) {
+            try {
+              const imagePath = path.join(
+                process.cwd(),
+                "public",
+                decodeURIComponent(node.url.slice(1))
+              );
+              const metadata = await sharp(imagePath).metadata();
+              if (metadata.width && metadata.height) {
+                dimensions = { width: metadata.width, height: metadata.height };
+              }
+            } catch {
+              // Missing source images keep their existing alt-text rendering.
+            }
+          }
           node.title = null;
           node.data = {
             hProperties: {
               loading: "lazy",
-              ...(size
-                ? { width: Number(size[1]), height: Number(size[2]) }
-                : {}),
+              ...dimensions,
             },
           };
         }
         if (node.type === "link" && !safeUrl(node.url)) {
-          walk(node);
+          await walk(node);
           parent.children.splice(index, 1, ...node.children);
           continue;
         }
@@ -142,10 +164,10 @@ export function safeReadingMarkdown() {
             };
           }
         }
-        if ("children" in node) walk(node);
+        if ("children" in node) await walk(node);
       }
     }
-    walk(tree);
+    await walk(tree);
     function hardBreaks(parent: Parent, inParagraph = false) {
       const inside = inParagraph || parent.type === "paragraph";
       for (let index = parent.children.length - 1; index >= 0; index--) {
