@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import matter from "gray-matter";
+import { parseContentMatter } from "./content-matter.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
+import { FLAG_SHAPE, flagSafeMetadata, flagValues } from "./flags.ts";
 
 export type NoteFrontmatter = {
   id?: string;
@@ -23,7 +24,7 @@ export type NoteEntry = NoteFrontmatter & {
 
 const notesDirectory = path.join(process.cwd(), "content", "notes");
 
-async function getArchiveSlugs(): Promise<string[]> {
+async function getNoteSlugs(): Promise<string[]> {
   try {
     const files = await fs.readdir(notesDirectory);
 
@@ -43,7 +44,13 @@ export const getNoteBySlug = cache(
     source: string;
     sha256: string;
   } | null> => {
-    if (!slug || slug === "." || slug === ".." || /[/\\\0]/.test(slug)) {
+    if (
+      !slug ||
+      slug === "." ||
+      slug === ".." ||
+      /[/\\\0]/.test(slug) ||
+      FLAG_SHAPE.test(slug)
+    ) {
       return null;
     }
 
@@ -51,12 +58,23 @@ export const getNoteBySlug = cache(
       const filePath = path.join(notesDirectory, `${slug}.mdx`);
 
       const raw = await fs.readFile(filePath, "utf8");
-      const { data, content } = matter(raw);
+      const { data, content } = parseContentMatter(raw);
 
-      if (process.env.NODE_ENV === "production" && data.draft) return null;
+      if (
+        process.env.NODE_ENV === "production" &&
+        "draft" in data &&
+        data.draft
+      )
+        return null;
+      const literal = flagValues(
+        content,
+        "flag" in data ? data.flag : undefined
+      );
+      if (literal.some((value) => value.toLowerCase() === slug.toLowerCase()))
+        return null;
 
       return {
-        frontmatter: data as NoteFrontmatter,
+        frontmatter: flagSafeMetadata(data, content) as NoteFrontmatter,
         source: content,
         sha256: createHash("sha256").update(raw, "utf8").digest("hex"),
       };
@@ -67,7 +85,7 @@ export const getNoteBySlug = cache(
 );
 
 export const getAllNotes = cache(async (): Promise<NoteEntry[]> => {
-  const slugs = await getArchiveSlugs();
+  const slugs = await getNoteSlugs();
 
   const entries = await Promise.all(
     slugs.map(async (slug) => {

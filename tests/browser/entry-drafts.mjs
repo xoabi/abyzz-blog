@@ -36,10 +36,12 @@ function start(...args) {
     env: {
       ...process.env,
       NEXT_PUBLIC_SITE_URL: origin,
-      ...(args[0] === "dev" ? {
-        ABYZZ_DRAFT_FIXTURE: "1",
-        ABYZZ_DRAFT_FIXTURE_DIRECTORY: local,
-      } : {}),
+      ...(args[0] === "dev"
+        ? {
+            ABYZZ_DRAFT_FIXTURE: "1",
+            ABYZZ_DRAFT_FIXTURE_DIRECTORY: local,
+          }
+        : {}),
     },
     stdio: "inherit",
   });
@@ -75,7 +77,8 @@ try {
     .toFile(path.join(vault, "Pasted diagram.png"));
   await writeFile(
     path.join(notes, "Short catalogue.md"),
-    "A brief catalogue note.\n"
+    "---\nsummary: Reviewed DEMO_CTF{example_value} and invented-answer-726\n---\n" +
+      "Flag: invented-answer-726\nA brief catalogue note with DEMO_CTF{example_value}.\n"
   );
   await writeFile(
     path.join(notes, "Long catalogue.md"),
@@ -120,10 +123,12 @@ try {
   ownsTestConfig = true;
   server = start("dev", "--port", port);
   const dev = origin;
+  const draftList = await (await ready(dev)).text();
   assert.ok(
-    (await (await ready(dev)).text()).includes("Local drafts"),
+    draftList.includes("Local drafts"),
     "Development lists the imported drafts."
   );
+  assert.doesNotMatch(draftList, /DEMO_CTF|invented-answer-726/);
   const servedMedia = await fetch(dev + mediaURL);
   assert.equal(servedMedia.status, 200);
   assert.match(servedMedia.headers.get("x-robots-tag"), /noindex/);
@@ -134,6 +139,11 @@ try {
     channel: process.env.PHASE12_BROWSER || undefined,
   });
   const page = await browser.newPage({ reducedMotion: "reduce" });
+  await page.goto(dev + "/experiments");
+  assert.doesNotMatch(
+    await page.locator("main").innerText(),
+    /DEMO_CTF|invented-answer-726/
+  );
   await page.addInitScript(() =>
     localStorage.setItem("abyzz:reading", JSON.stringify({ size: 140 }))
   );

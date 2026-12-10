@@ -9,7 +9,15 @@ import sharp from "sharp";
 import { formatDate } from "../lib/format-date.ts";
 import { parseContentMatter } from "../lib/content-matter.mjs";
 import { redactCredentials } from "./entry-credentials.mjs";
-import { convertNote, inspectMarkdown } from "./obsidian-markdown.mjs";
+import { convertNote } from "./obsidian-markdown.mjs";
+import { flagSafeMetadata, flagValues, scrubFlags } from "../lib/flags.ts";
+import {
+  challengeFromTitle,
+  controlledTags,
+  parseWriteupHeader,
+  writeupField,
+  writeupSummary,
+} from "../lib/writeup-fields.ts";
 import {
   attachmentResolver,
   below,
@@ -20,6 +28,13 @@ import {
   slash,
   walkFiles,
 } from "./obsidian-vault.mjs";
+
+const tagVocabulary = JSON.parse(
+  await readFile(
+    new URL("../content/tag-vocabulary.json", import.meta.url),
+    "utf8"
+  )
+);
 
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const eventNames = new Map([
@@ -61,67 +76,53 @@ const name = (file) => path.basename(file, path.extname(file));
 const imageFiles = /\.(?:png|jpe?g|webp|gif|avif|tiff?|bmp)$/i;
 const downloadTypes = new Set([".pdf", ".txt", ".csv", ".json", ".zip"]);
 
-function noteSummary(body) {
-  const { tree } = inspectMarkdown(body);
-  function plain(node) {
-    if (node.type === "image") return "";
-    return typeof node.value === "string"
-      ? node.value
-      : (node.children ?? []).map(plain).join("");
-  }
-  const paragraph = tree.children.find(
-    (node) => node.type === "paragraph" && plain(node).trim()
-  );
-  return (
-    plain(paragraph ?? { children: [] })
-      .replace(/!?\[\[[^\]]+\]\]/g, "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .match(/^.*?(?:[.!?](?=\s|$)|$)/)?.[0]
-      ?.slice(0, 160) ?? ""
-  );
-}
-
 function noteMetadata(data, body, file, folder, modified) {
-  const tags = [
-    ...new Set(
-      [
-        ...(Array.isArray(data.tags)
-          ? data.tags
-          : text(data.tags).split(/[,\s]+/)),
-        ...Array.from(
-          body.matchAll(/(?:^|\s)#([\p{L}\p{N}_/-]+)/gu),
-          (match) => match[1]
-        ),
-      ]
-        .map(text)
-        .map((tag) => pathKey(tag).replace(/^#/, ""))
-        .filter(Boolean)
-    ),
-  ];
-  const categories = [
+  const header = parseWriteupHeader(body);
+  const title = text(data.title) || name(file);
+  const challengeFields = challengeFromTitle(title);
+  const event =
+    eventNames.get(pathKey(path.basename(folder))) ??
+    (text(data.ctf) || text(data.event));
+  const categories = new Set([
     "web",
+    "api",
     "pwn",
     "crypto",
     "forensics",
-    "reverse",
+    "reversing",
     "osint",
-    "stego",
-  ];
-  const context = [
-    data.field,
-    data.category,
-    ...tags,
+    "steg",
+    "infra",
+    "mobile",
+    "ot",
+    "llm",
+    "aiml",
+    "misc",
+    "ir",
+    "cloud",
+  ]);
+  const inferred = [
+    challengeFields.track,
     ...path.relative(folder, file).split(path.sep).slice(0, -1),
-    name(file).split(/\s+/)[0],
-  ];
+  ]
+    .map((value) => writeupField(text(value)))
+    .find((value) => categories.has(value));
   const field =
-    context
-      .map((value) => pathKey(text(value)))
-      .find((value) => categories.includes(value)) ?? "misc";
-  const event =
-    eventNames.get(pathKey(path.basename(folder))) ??
-    (text(data.ctf) || text(data.event) || path.basename(folder));
+    writeupField(
+      text(data.field) ||
+        text(data.category) ||
+        text(header.field) ||
+        text(header.category)
+    ) ||
+    inferred ||
+    "misc";
+  const vulnerability = text(data.vulnerability) || text(header.vulnerability);
+  const objective = text(data.objective) || text(header.objective);
+  const difficulty = text(data.difficulty) || text(header.difficulty);
+  const points =
+    typeof data.points === "number"
+      ? data.points
+      : text(data.points) || text(header.points);
   const heading =
     body
       .trimStart()
@@ -129,25 +130,44 @@ function noteMetadata(data, body, file, folder, modified) {
       ?.replace(/^#{1,6}\s+/, "")
       .trim() ?? "";
   const challenge =
-    heading.length <= 90 && /^[\p{L}\d][^.!?[\]]*$/u.test(heading)
+    heading.length <= 90 && /^[\p{L}\d][^.!?[\]:]*$/u.test(heading)
       ? heading
       : "";
-  return {
-    title: text(data.title) || name(file),
-    date: dateOf(data.date) ?? dateOf(data.created) ?? dateOf(modified),
-    category: field,
-    field,
-    event,
-    ctf: event,
-    tags,
-    ...(challenge && { challenge }),
-    ...(text(data.status) && { status: text(data.status) }),
-    ...(text(data.difficulty) && { difficulty: text(data.difficulty) }),
-    ...((typeof data.points === "number" || text(data.points)) && {
-      points: data.points,
-    }),
-    summary: text(data.summary).slice(0, 160) || noteSummary(body),
-  };
+  const flags = flagValues(body, data.flag);
+  const eventFields = event ? { event, ctf: event } : { event: "" };
+  return flagSafeMetadata(
+    {
+      title,
+      date: dateOf(data.date) ?? dateOf(data.created) ?? dateOf(modified),
+      category: field,
+      field,
+      ...eventFields,
+      ...challengeFields,
+      ...(challenge && { challenge }),
+      ...(vulnerability && { vulnerability }),
+      ...(objective && { objective }),
+      ...(difficulty && { difficulty }),
+      ...(text(data.status) && { status: text(data.status) }),
+      ...(points !== "" && { points }),
+      tags: controlledTags(
+        [data.tags, body].filter(Boolean).join("\n"),
+        tagVocabulary,
+        data.flag
+      ),
+      summary: writeupSummary(
+        {
+          summary: text(data.summary),
+          vulnerability,
+          objective,
+          ...(event && { event }),
+          field,
+        },
+        flags
+      ),
+      flag: data.flag,
+    },
+    body
+  );
 }
 
 function auditIndicators(raw, title) {
@@ -268,7 +288,8 @@ export async function importObsidian({
           "vault-" +
           (slugPart(path.basename(folder)) || "notes") +
           "-" +
-          (slugPart(name(file)) || "note") +
+          (slugPart(scrubFlags(name(file), flagValues(content, data.flag))) ||
+            "note") +
           "-" +
           hash(identity).slice(0, 10);
         entries.push({
@@ -432,6 +453,13 @@ export async function importObsidian({
   }
   const metric = (entry, key) =>
     entry.result.source[key] + " → " + entry.result.converted[key];
+  const eventTags = new Map();
+  for (const { info } of entries) {
+    const event = info.ctf || "Other experiments";
+    const counts = eventTags.get(event) ?? new Map();
+    for (const tag of info.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    eventTags.set(event, counts);
+  }
   const report = [
     "# Obsidian import report",
     "",
@@ -505,6 +533,19 @@ export async function importObsidian({
         )
     ),
     ...failures.map((failure) => "- " + cell(failure)),
+    "",
+    "## Controlled tags by event",
+    "",
+    ...Array.from(
+      eventTags,
+      ([event, counts]) =>
+        "- " +
+        cell(event) +
+        ": " +
+        (Array.from(counts, ([tag, count]) => tag + " (" + count + ")").join(
+          ", "
+        ) || "none")
+    ),
     "",
     "Totals: " + JSON.stringify(counts),
     "",

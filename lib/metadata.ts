@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { resolveSiteOrigin } from "./site-origin";
+import { resolveSiteOrigin } from "./site-origin.ts";
+import { scrubFlags } from "./flags.ts";
 
 const siteUrl = resolveSiteOrigin(process.env.NEXT_PUBLIC_SITE_URL);
 
@@ -90,7 +91,8 @@ export function createMetadata({
 }): Metadata {
   const url = `${siteConfig.url}${path}`;
   const ogImage = image ?? siteConfig.ogImage;
-  const summary = description?.trim() || siteConfig.description;
+  title = title && scrubFlags(title);
+  const summary = scrubFlags(description?.trim() || siteConfig.description);
 
   return {
     title,

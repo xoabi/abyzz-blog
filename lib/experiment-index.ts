@@ -11,6 +11,10 @@ export type ExperimentIndexEntry = {
   draft: boolean;
   field: string;
   ctf: string;
+  vulnerability: string;
+  objective: string;
+  difficulty: string;
+  challengeNumber?: number;
   tags: { name: string; slug: string }[];
 };
 
@@ -31,7 +35,13 @@ export const getExperimentIndex = cache(
       date: entry.date,
       draft: Boolean(entry.draft),
       field: slugify(entry.field ?? entry.category ?? "misc") || "misc",
-      ctf: entry.ctf ?? entry.event ?? "",
+      ctf: entry.ctf ?? "",
+      vulnerability: entry.vulnerability ?? "",
+      objective: entry.objective ?? "",
+      difficulty: entry.difficulty ?? "",
+      ...(entry.challengeNumber !== undefined && {
+        challengeNumber: entry.challengeNumber,
+      }),
       tags: getAttractorFields(entry.tags),
     }));
   }

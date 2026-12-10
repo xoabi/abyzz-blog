@@ -4,6 +4,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
 import { draftDirectory } from "./draft-directory.ts";
+import { FLAG_SHAPE, flagSafeMetadata, flagValues } from "./flags.ts";
+import { writeupField, writeupSummary } from "./writeup-fields.ts";
 
 export type ExperimentFrontmatter = {
   id?: string;
@@ -20,6 +22,10 @@ export type ExperimentFrontmatter = {
   points?: number | string;
   status?: string;
   challenge?: string;
+  challengeNumber?: number;
+  track?: string;
+  vulnerability?: string;
+  objective?: string;
   tags?: string[];
   draft?: boolean;
 };
@@ -30,7 +36,8 @@ export type Experiment = ExperimentFrontmatter & {
 };
 
 const experimentsDirectory = path.join(process.cwd(), "content", "experiments");
-const localExperimentsDirectory = () => path.join(draftDirectory(), "experiments");
+const localExperimentsDirectory = () =>
+  path.join(draftDirectory(), "experiments");
 
 async function getExperimentSlugs(directory: string): Promise<string[]> {
   try {
@@ -39,7 +46,9 @@ async function getExperimentSlugs(directory: string): Promise<string[]> {
     return [
       ...new Set(
         files
-          .filter((file) => /\.mdx?$/.test(file) && !/^obsidian-.*\.md$/.test(file))
+          .filter(
+            (file) => /\.mdx?$/.test(file) && !/^obsidian-.*\.md$/.test(file)
+          )
           .map((file) => file.replace(/\.mdx?$/, ""))
       ),
     ];
@@ -57,7 +66,14 @@ export const getExperimentBySlug = cache(
     sha256: string;
     format: "md" | "mdx";
   } | null> => {
-    if (!slug || slug === "." || slug === ".." || /[/\\\0]/.test(slug) || slug.startsWith("obsidian-")) {
+    if (
+      !slug ||
+      slug === "." ||
+      slug === ".." ||
+      /[/\\\0]/.test(slug) ||
+      slug.startsWith("obsidian-") ||
+      FLAG_SHAPE.test(slug)
+    ) {
       return null;
     }
 
@@ -104,8 +120,15 @@ export const getExperimentBySlug = cache(
         }
       }
       const { data, content } = parseContentMatter(raw);
-      const frontmatter = (
-        local ? { ...data, draft: true } : data
+      const literal = flagValues(
+        content,
+        "flag" in data ? data.flag : undefined
+      );
+      if (literal.some((value) => value.toLowerCase() === slug.toLowerCase()))
+        return null;
+      const frontmatter = flagSafeMetadata(
+        local ? { ...data, draft: true } : data,
+        content
       ) as ExperimentFrontmatter;
 
       if (
@@ -113,6 +136,10 @@ export const getExperimentBySlug = cache(
         (process.env.NODE_ENV === "production" && frontmatter.draft)
       )
         return null;
+      const field =
+        writeupField(frontmatter.field ?? frontmatter.category ?? "") || "misc";
+      frontmatter.field = field;
+      frontmatter.summary = writeupSummary({ ...frontmatter, field }, literal);
 
       return {
         frontmatter,

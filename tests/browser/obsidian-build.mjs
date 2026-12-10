@@ -45,12 +45,14 @@ try {
     path.join(source, "Main.md"),
     `---
 ctf: ${label}
-title: Demo braces
+title: Demo braces DEMO_CTF{example_value}
 field: web
 tags: [synthetic]
-summary: Bright catalogue specimen.
+summary: Bright catalogue specimen DEMO_CTF{example_value} and invented-answer-726.
 ---
 # Demo braces
+
+Flag: invented-answer-726
 
 Literal syntax {sample} and comparison 1 < 2 > 0.
 
@@ -122,6 +124,7 @@ field: misc
   });
   const page = await browser.newPage({ reducedMotion: "reduce" });
   await page.goto(origin + "/experiments");
+  assert.doesNotMatch(await page.content(), /DEMO_CTF|invented-answer-726/);
   const layout = page.getByRole("region", { name: "Filter experiments" });
   const count = layout.getByRole("status");
   const chip = layout.getByRole("button", { name: "web", exact: true });
@@ -157,9 +160,23 @@ field: misc
     await page.locator("[data-entry-prose]").textContent(),
     /\{sample\}/
   );
+  for (const selector of [
+    'meta[name="description"]',
+    'meta[property="og:description"]',
+  ]) {
+    assert.doesNotMatch(
+      await page.locator(selector).getAttribute("content"),
+      /DEMO_CTF|invented-answer-726/
+    );
+  }
   const index = await page.request.get(origin + "/experiments/index.json");
+  assert.doesNotMatch(await index.text(), /DEMO_CTF|invented-answer-726/);
   assert.equal(index.headers()["x-robots-tag"], "noindex");
   assert.equal((await index.json()).length, 32);
+  assert.doesNotMatch(
+    await (await page.request.get(origin + "/sitemap.xml")).text(),
+    /DEMO_CTF|invented-answer-726/
+  );
   const hidden = await page.request.get(origin + "/experiments/" + hiddenSlug);
   assert.equal(hidden.status(), 404);
   console.log(

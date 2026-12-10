@@ -136,7 +136,7 @@ test("reads Obsidian notes and referenced images from a vault without changing i
   const { data, content } = parseContentMatter(await readFile(draft, "utf8"));
   assert.equal(data.title, "field notes");
   assert.equal(data.challenge, "Archive drawer");
-  assert.equal(data.summary, "First complete sentence.");
+  assert.equal(data.summary, "Museum exhibit writeup, misc");
   assert.equal(data.draft, true);
   assert.match(content, /Another sentence\.\nThis is the second line/);
   assert.match(content, /obsidian-image:400x200/);
