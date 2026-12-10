@@ -53,3 +53,4 @@ yarn-error.log*
 *.tsbuildinfo
 /tsconfig.abyzz-draft-fixture.json
 next-env.d.ts
+import_writeups.py
