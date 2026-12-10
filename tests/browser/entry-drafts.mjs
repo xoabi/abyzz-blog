@@ -77,7 +77,7 @@ try {
     .toFile(path.join(vault, "Pasted diagram.png"));
   await writeFile(
     path.join(notes, "Short catalogue.md"),
-    "---\nsummary: Reviewed DEMO_CTF{example_value} and invented-answer-726\n---\n" +
+    "---\nctf: Invented event\nsummary: Reviewed DEMO_CTF{example_value} and invented-answer-726\n---\n" +
       "Flag: invented-answer-726\nA brief catalogue note with DEMO_CTF{example_value}.\n"
   );
   await writeFile(
@@ -129,6 +129,11 @@ try {
     "Development lists the imported drafts."
   );
   assert.doesNotMatch(draftList, /DEMO_CTF|invented-answer-726/);
+  const devHome = await (await fetch(dev)).text();
+  assert.match(devHome, /From the experiments/);
+  assert.match(devHome, /Short catalogue/);
+  assert.match(devHome, /DRAFT/);
+  assert.doesNotMatch(devHome, /DEMO_CTF|invented-answer-726/);
   const servedMedia = await fetch(dev + mediaURL);
   assert.equal(servedMedia.status, 200);
   assert.match(servedMedia.headers.get("x-robots-tag"), /noindex/);
@@ -261,6 +266,9 @@ try {
   assert.equal((await once(start("build"), "exit"))[0], 0);
   server = start("start", "--port", port);
   const production = await ready();
+  const prodHome = await (await fetch(origin)).text();
+  assert.doesNotMatch(prodHome, /Short catalogue|DEMO_CTF|invented-answer-726/);
+  assert.ok(fixtures.every((slug) => !prodHome.includes(slug)));
   assert.ok(
     !(await production.text()).includes("Short catalogue"),
     "Production omits the local draft list."

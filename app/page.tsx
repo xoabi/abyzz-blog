@@ -1,15 +1,25 @@
-import Link from "next/link";
-import { getAllNotes } from "@/lib/notes";
+import { getNoteIndex } from "@/lib/note-index";
+import { getAllExperiments } from "@/lib/experiments";
 import { RecordDate } from "@/components/reading/record-date";
+import { HomeExperiments } from "@/components/reading/home-experiments";
+import { StanceStamp } from "@/components/reading/stance-stamp";
 import { EvidenceMeter } from "@/components/ui/evidence-meter";
 import { BeltIndex } from "@/components/reading/belt-index";
 import { StubLink } from "@/components/ui/stub-link";
 import { createMetadata, siteConfig } from "@/lib/metadata";
 import {
+  compactWriteupPool,
+  dailyWriteups,
+  homeWriteups,
+} from "@/lib/home-ledgers";
+import { FLAG_SHAPE, scrubFlags } from "@/lib/flags";
+import {
   catalogWorldline,
   getPublishedMeterRecords,
   METER_RENDER_TIME,
 } from "@/lib/meter-catalog";
+
+export const revalidate = 3600;
 
 export const metadata = {
   ...createMetadata({
@@ -84,10 +94,15 @@ function Hero({ count, worldline }: { count: number; worldline: string }) {
 }
 
 export default async function HomePage() {
-  const [entries, published] = await Promise.all([
-    getAllNotes(),
+  const local = process.env.NODE_ENV === "development";
+  const [notes, experiments, published] = await Promise.all([
+    getNoteIndex(local),
+    getAllExperiments(),
     getPublishedMeterRecords(),
   ]);
+  const latest = notes.filter(({ slug }) => !FLAG_SHAPE.test(slug)).slice(0, 3);
+  const candidates = homeWriteups(experiments, local);
+  const daily = dailyWriteups(candidates, new Date());
   const worldline = catalogWorldline(
     "/",
     published.map((entry) => entry.sha256)
@@ -96,23 +111,49 @@ export default async function HomePage() {
     <main id="main-content" tabIndex={-1}>
       <OutlineGear />
       <Hero count={published.length} worldline={worldline} />
-      <BeltIndex
-        items={entries.map(({ slug, title, date }, index) => ({
-          href: "/notes/" + slug,
-          title,
-          meta: (
-            <>
-              LN-{String(entries.length - index).padStart(3, "0")} ·{" "}
-              <RecordDate iso={date} />
-            </>
-          ),
-        }))}
-        trailing={
-          <Link href="/notes" prefetch={false} scroll={false}>
-            Lab Notes
-          </Link>
-        }
-      />
+      {latest.length > 0 && (
+        <BeltIndex
+          heading="Latest notes"
+          className="home-ledger"
+          trailing={
+            <div className="home-ledger-actions">
+              <StubLink href="/notes" secondary>
+                All notes
+              </StubLink>
+            </div>
+          }
+          items={latest.map(
+            ({ slug, title, subject, stance, kind, date, draft }) => ({
+              href: "/notes/" + encodeURIComponent(slug),
+              prefetch: false,
+              title: scrubFlags(title),
+              summary: kind === "take" && subject ? scrubFlags(subject) : "",
+              meta: (
+                <>
+                  <span className="home-row-chips">
+                    <span className="take-mark scoop">
+                      {kind === "take" ? "Take" : "Note"}
+                    </span>
+                    {kind === "take" && stance && (
+                      <StanceStamp stance={stance} />
+                    )}
+                  </span>
+                  <RecordDate iso={date} draft={draft} />
+                </>
+              ),
+            })
+          )}
+        />
+      )}
+      {daily.length > 0 && (
+        <HomeExperiments
+          pool={compactWriteupPool(candidates, daily)}
+          initial={daily.map(({ slug }) => slug)}
+        />
+      )}
+      {!latest.length && !daily.length && (
+        <p className="editorial-lead">Nothing logged yet.</p>
+      )}
     </main>
   );
 }

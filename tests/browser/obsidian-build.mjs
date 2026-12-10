@@ -15,6 +15,7 @@ import { once } from "node:events";
 import matter from "gray-matter";
 import { chromium } from "playwright";
 import { importObsidian } from "../../scripts/import-obsidian.mjs";
+import { auditHome, verifyHomeLedgers } from "./home-ledgers.mjs";
 
 const root = await mkdtemp(path.join(tmpdir(), "abyzz-obsidian-build-"));
 const origin = "http://127.0.0.1:4388";
@@ -54,6 +55,8 @@ summary: Bright catalogue specimen DEMO_CTF{example_value} and invented-answer-7
 ---
 # Demo braces
 
+Category: web
+Vulnerability: Bright catalogue specimen DEMO_CTF{example_value}.
 Flag: invented-answer-726
 
 Literal syntax {sample} and comparison 1 < 2 > 0.
@@ -85,7 +88,7 @@ hello world
       path.join(source, "Example " + number + ".md"),
       `---
 ctf: ${number <= 19 ? "KPMG CTF '26" : "Zephyr CTF '26"}
-field: crypto
+field: ${number % 2 ? "crypto" : "forensics"}
 challengeNumber: ${number}
 title: Sample ${number} crypto ${number}
 tags: [${tags[number % tags.length]}]
@@ -174,7 +177,7 @@ field: misc
         {
           ...fields,
           title: "Synthetic " + name,
-          date: "2026-06-01",
+          date: name === "note" ? "2026-06-01" : "2026-06-02",
           category: "Lab Notes",
           summary: "Test fixture.",
           tags: ["catalogue"],
@@ -206,7 +209,9 @@ field: misc
   assert.doesNotMatch(await page.content(), /DEMO_CTF|invented-answer-726/);
   const layout = page.getByRole("region", { name: "Filter experiments" });
   const count = layout.getByRole("status");
-  const chip = layout.getByRole("button", { name: /^web / });
+  const chip = layout
+    .getByRole("group", { name: "Field", exact: true })
+    .getByRole("button", { name: /^web / });
   assert.equal(await count.count(), 0);
   const kpmg = page.locator("#event-kpmg-ctf-26");
   const zephyr = page.locator("#event-zephyr-ctf-26");
@@ -343,6 +348,12 @@ field: misc
   console.log(
     "PASS two synthetic events with 20 and 7 entries, grouping, keyboard filtering, search, flag-safe metadata and draft exclusion"
   );
+  await page.close();
+  await verifyHomeLedgers(browser, origin, hiddenSlug);
+  await browser.close();
+  browser = undefined;
+  if (process.env.PHASE12_LIGHTHOUSE_CLI)
+    await auditHome(origin, root, process.env.PHASE12_LIGHTHOUSE_CLI);
 } finally {
   await browser?.close();
   if (server && server.exitCode === null) {

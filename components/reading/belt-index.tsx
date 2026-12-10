@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 type BeltItem = {
   href?: string;
+  prefetch?: boolean;
   id?: string;
   title: string;
   meta: ReactNode;
@@ -15,15 +16,19 @@ export function BeltIndex({
   items,
   heading = "Index of entries",
   trailing,
+  className,
+  rowVersion,
   empty = "No entries logged yet.",
 }: {
   items: BeltItem[];
   heading?: string | null;
   trailing?: ReactNode;
+  className?: string;
+  rowVersion?: number;
   empty?: string;
 }) {
   return (
-    <section className="entry-index">
+    <section className={className ? "entry-index " + className : "entry-index"}>
       {(heading || trailing) && (
         <header className="caps">
           {heading && <h2>{heading}</h2>}
@@ -31,9 +36,21 @@ export function BeltIndex({
         </header>
       )}
       {items.length ? (
-        <ol>
+        <ol key={rowVersion} data-shuffled={Boolean(rowVersion) || undefined}>
           {items.map(
-            ({ href, id, title, meta, ordinal, summary, action }, index) => {
+            (
+              {
+                href,
+                prefetch = true,
+                id,
+                title,
+                meta,
+                ordinal,
+                summary,
+                action,
+              },
+              index
+            ) => {
               const row = (
                 <>
                   <span className="pulley index-number" aria-hidden="true">
@@ -55,7 +72,7 @@ export function BeltIndex({
               return (
                 <li key={href ?? title} id={id}>
                   {href ? (
-                    <Link href={href} prefetch scroll={false}>
+                    <Link href={href} prefetch={prefetch} scroll={false}>
                       {row}
                     </Link>
                   ) : (
