@@ -74,7 +74,7 @@ Set `PHASE12_URL` to the running preview. Install Chromium with `npx playwright 
 - `stage-g-motion`, `navigation`, `transition-visibility` and `stage-e` cover motion, playback and route changes. `PHASE12_PRODUCTION=1` enables the player network-order check.
 - `test:browser` compares against the local Phase 12 mock. The mock files live under `docs/design-reference/`.
 
-The published-entry sweeps use a local QA build built with the two example entries temporarily published. Run those sweeps with `PHASE12_PUBLISHED_FIXTURE=1` and restore the examples to drafts for the real release build.
+Windows Prefetch Notes is published. Browser sweeps that also cover an experiment use a local QA build with the example experiment temporarily published. Run those sweeps with `PHASE12_PUBLISHED_FIXTURE=1` and restore the example experiment to a draft after the test.
 
 Playwright output goes to `abyzz-blog-browser-artifacts` inside the OS temporary directory. Passed suites delete their output. Failed suites keep up to 20 files in total. Run `npm run clean:artifacts -- --dry-run` to preview the allowlist and `npm run clean:artifacts` after stopping the preview to clear generated artifacts.
 

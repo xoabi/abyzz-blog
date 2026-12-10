@@ -4,6 +4,7 @@ import { chromium } from "playwright";
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
 const canonical = process.env.PHASE12_CANONICAL || new URL(origin).origin;
 const browser = await chromium.launch({
+  executablePath: process.env.PHASE12_EXECUTABLE || undefined,
   channel: process.env.PHASE12_BROWSER || undefined,
 });
 try {
@@ -26,6 +27,7 @@ try {
   for (const route of [
     "/",
     "/notes",
+    "/notes/example-note",
     "/experiments",
     "/about",
     "/projects",
@@ -65,18 +67,19 @@ try {
     );
     assert.equal(
       await page
-        .locator(
-          'main a[href="/notes/example-note"], main a[href="/experiments/example-operation"]'
-        )
+        .locator('main a[href="/experiments/example-operation"]')
         .count(),
       0,
       route
     );
+    if (route === "/" || route === "/notes") {
+      assert.ok(
+        await page.locator('main a[href="/notes/example-note"]').count(),
+        route + " lists the published note"
+      );
+    }
   }
-  for (const route of [
-    "/notes/example-note",
-    "/experiments/example-operation",
-  ]) {
+  for (const route of ["/experiments/example-operation"]) {
     const response = await page.goto(new URL(route, origin).href);
     assert.equal(response.status(), 404, route);
     const directives = await page
@@ -95,9 +98,10 @@ try {
   assert.equal(sitemap.status(), 200);
   const xml = await sitemap.text();
   assert.ok(xml.includes(new URL("/notes", canonical).href));
+  assert.ok(xml.includes(new URL("/notes/example-note", canonical).href));
   assert.doesNotMatch(
     xml,
-    /example-note|example-operation|\/tags\/windows|\/tags\/testing/
+    /example-operation|\/tags\/windows|\/tags\/testing/
   );
   const robots = await page.request.get(new URL("/robots.txt", origin).href);
   assert.equal(robots.status(), 200);
