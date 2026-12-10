@@ -9,7 +9,7 @@ test("content loaders protect drafts and restrict reads to their content directo
   const originalEnv = process.env.NODE_ENV;
   const fixture = await mkdtemp(path.join(os.tmpdir(), "blog-content-"));
   try {
-    for (const directory of ["archive", "operations"]) {
+    for (const directory of ["notes", "experiments"]) {
       await mkdir(path.join(fixture, "content", directory), {
         recursive: true,
       });
@@ -29,11 +29,11 @@ test("content loaders protect drafts and restrict reads to their content directo
       "---\ntitle: Outside\n---\nSecret"
     );
     process.chdir(fixture);
-    const archive = await import("../lib/archive.ts");
-    const operations = await import("../lib/operations.ts");
+    const archive = await import("../lib/notes.ts");
+    const operations = await import("../lib/experiments.ts");
     for (const [read, list] of [
-      [archive.getArchiveEntryBySlug, archive.getAllArchiveEntries],
-      [operations.getOperationBySlug, operations.getAllOperations],
+      [archive.getNoteBySlug, archive.getAllNotes],
+      [operations.getExperimentBySlug, operations.getAllExperiments],
     ]) {
       process.env.NODE_ENV = "production";
       assert.equal(await read("draft"), null);

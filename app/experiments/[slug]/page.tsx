@@ -2,7 +2,7 @@ import {
   ReadingArticle,
   readingComponents,
 } from "@/components/reading/reading-article";
-import { getOperationBySlug, getAllOperations } from "@/lib/operations";
+import { getExperimentBySlug, getAllExperiments } from "@/lib/experiments";
 import { createMetadata } from "@/lib/metadata";
 import { evaluateReadingMdx } from "@/lib/reading-mdx";
 import type { Metadata } from "next";
@@ -17,7 +17,7 @@ type OperationPageProps = {
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  const operations = await getAllOperations();
+  const operations = await getAllExperiments();
 
   return operations.map((operation) => ({
     slug: operation.slug,
@@ -28,7 +28,7 @@ export async function generateMetadata({
   params,
 }: OperationPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const operation = await getOperationBySlug(slug);
+  const operation = await getExperimentBySlug(slug);
 
   if (
     !operation ||
@@ -42,7 +42,7 @@ export async function generateMetadata({
   return createMetadata({
     title: operation.frontmatter.title,
     description: operation.frontmatter.summary,
-    path: `/operations/${encodeURIComponent(slug)}`,
+    path: `/experiments/${encodeURIComponent(slug)}`,
     noIndex: Boolean(operation.frontmatter.draft),
   });
 }
@@ -50,7 +50,7 @@ export async function generateMetadata({
 export default async function OperationPage({ params }: OperationPageProps) {
   const { slug } = await params;
 
-  const operation = await getOperationBySlug(slug);
+  const operation = await getExperimentBySlug(slug);
 
   if (
     !operation ||
@@ -65,12 +65,12 @@ export default async function OperationPage({ params }: OperationPageProps) {
     operation.format
   );
 
-  const operations = await getAllOperations();
+  const operations = await getAllExperiments();
   const index = operations.findIndex((item) => item.slug === slug);
 
   return (
     <ReadingArticle
-      list={{ href: "/operations", title: "Experiments" }}
+      list={{ href: "/experiments", title: "Experiments" }}
       number={index >= 0 ? operations.length - index : 0}
       source={operation.source}
       sha256={operation.sha256}

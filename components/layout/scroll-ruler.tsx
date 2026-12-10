@@ -25,7 +25,7 @@ export function ScrollRuler() {
     const rail = track.current;
     if (!rail) return;
     const media = matchMedia("(hover: hover) and (pointer: fine)");
-    const entryRoute = /^\/(archive|operations)\//.test(path);
+    const entryRoute = /^\/(notes|experiments)\//.test(path);
     let prose: Element | null = null;
     let headings: HTMLElement[] = [];
     const masthead = document.querySelector(".folio-head");

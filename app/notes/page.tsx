@@ -1,4 +1,4 @@
-import { getAllArchiveEntries } from "@/lib/archive";
+import { getAllNotes } from "@/lib/notes";
 import { createMetadata } from "@/lib/metadata";
 import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
@@ -7,21 +7,21 @@ import { numberReadingEntries } from "@/components/reading/reading-format";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = createMetadata({
-  title: sitePages.archive.label,
+  title: sitePages.notes.label,
   description:
     "Technical notes, research, references, and things learned by .abyzz.",
-  path: sitePages.archive.href,
+  path: sitePages.notes.href,
 });
 
 export default async function ArchivePage(): Promise<ReactNode> {
-  const entries = await getAllArchiveEntries();
+  const entries = await getAllNotes();
 
   return (
     <ReadingList
-      entries={numberReadingEntries(entries, sitePages.archive.href)}
-      title={sitePages.archive.label}
+      entries={numberReadingEntries(entries, sitePages.notes.href)}
+      title={sitePages.notes.label}
       description="Technical notes, research, and references worth keeping."
-      path={sitePages.archive.href}
+      path={sitePages.notes.href}
     />
   );
 }

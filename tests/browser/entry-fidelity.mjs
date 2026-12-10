@@ -34,7 +34,7 @@ try {
       "mock",
       pathToFileURL(resolve("docs/design-reference/entry-page.html")).href,
     ],
-    ["built", new URL("/archive/example-note", origin).href],
+    ["built", new URL("/notes/example-note", origin).href],
   ]) {
     await page.goto(url);
     if (label === "built") {

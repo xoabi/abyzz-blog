@@ -11,8 +11,8 @@ import {
 import { sitePages } from "@/lib/site-pages";
 
 const links = [
-  sitePages.archive,
-  sitePages.operations,
+  sitePages.notes,
+  sitePages.experiments,
   sitePages.projects,
   { href: "/about", label: "About" },
   sitePages.members,

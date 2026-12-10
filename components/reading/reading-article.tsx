@@ -83,7 +83,7 @@ export async function ReadingArticle({
     typeof frontmatter.id === "string" ? frontmatter.id.trim() : "";
   const record =
     suppliedId ||
-    (list.href === "/archive" ? "LN-" : "EX-") +
+    (list.href === "/notes" ? "LN-" : "EX-") +
       String(number).padStart(3, "0");
   const revisions = Array.isArray(frontmatter.revisions)
     ? frontmatter.revisions

@@ -163,7 +163,7 @@ export async function convertNote(
           ? "[" +
               display +
               "](" +
-              (note ? "/operations/" + note.slug : "") +
+              (note ? "/experiments/" + note.slug : "") +
               suffix +
               ")"
           : display
@@ -205,7 +205,7 @@ export async function convertNote(
       const text =
         body.slice(start, end).match(/^\[(.*?)\]/s)?.[1] ?? label(note.title);
       const suffix = anchor ? "#" + encodeURIComponent(fragment(anchor)) : "";
-      add(start, end, "[" + text + "](/operations/" + note.slug + suffix + ")");
+      add(start, end, "[" + text + "](/experiments/" + note.slug + suffix + ")");
     }
   }
   for (const match of body.matchAll(/(?<![\w$\\])\$([^$\n]+)\$(?![\w$])/g)) {

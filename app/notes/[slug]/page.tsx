@@ -2,7 +2,7 @@ import {
   ReadingArticle,
   readingComponents,
 } from "@/components/reading/reading-article";
-import { getArchiveEntryBySlug, getAllArchiveEntries } from "@/lib/archive";
+import { getNoteBySlug, getAllNotes } from "@/lib/notes";
 import { createMetadata } from "@/lib/metadata";
 import { evaluateReadingMdx } from "@/lib/reading-mdx";
 import type { Metadata } from "next";
@@ -17,7 +17,7 @@ type ArchivePageProps = {
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  const entries = await getAllArchiveEntries();
+  const entries = await getAllNotes();
 
   return entries.map((entry) => ({
     slug: entry.slug,
@@ -28,7 +28,7 @@ export async function generateMetadata({
   params,
 }: ArchivePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const entry = await getArchiveEntryBySlug(slug);
+  const entry = await getNoteBySlug(slug);
 
   if (
     !entry ||
@@ -42,7 +42,7 @@ export async function generateMetadata({
   return createMetadata({
     title: entry.frontmatter.title,
     description: entry.frontmatter.summary,
-    path: `/archive/${encodeURIComponent(slug)}`,
+    path: `/notes/${encodeURIComponent(slug)}`,
     noIndex: Boolean(entry.frontmatter.draft),
   });
 }
@@ -50,7 +50,7 @@ export async function generateMetadata({
 export default async function ArchiveEntryPage({ params }: ArchivePageProps) {
   const { slug } = await params;
 
-  const entry = await getArchiveEntryBySlug(slug);
+  const entry = await getNoteBySlug(slug);
 
   if (
     !entry ||
@@ -64,12 +64,12 @@ export default async function ArchiveEntryPage({ params }: ArchivePageProps) {
     import.meta.url
   );
 
-  const entries = await getAllArchiveEntries();
+  const entries = await getAllNotes();
   const index = entries.findIndex((item) => item.slug === slug);
 
   return (
     <ReadingArticle
-      list={{ href: "/archive", title: "Lab Notes" }}
+      list={{ href: "/notes", title: "Lab Notes" }}
       number={index >= 0 ? entries.length - index : 0}
       source={entry.source}
       sha256={entry.sha256}

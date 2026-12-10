@@ -48,7 +48,7 @@ export async function ReadingList({
             href: entry.path + "/" + encodeURIComponent(entry.slug),
             meta: (
               <>
-                {entry.path === "/archive" ? "LN-" : "EX-"}
+                {entry.path === "/notes" ? "LN-" : "EX-"}
                 {String(entry.number).padStart(3, "0")} ·{" "}
                 <time dateTime={entry.date}>{entry.date}</time>
                 {entry.draft && " · Draft"}

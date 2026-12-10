@@ -15,8 +15,8 @@ const artifacts = browserArtifacts("entry-drafts");
 const folder = "fixture" + Date.now().toString(36);
 const vault = path.join(root, "vault");
 const notes = path.join(vault, folder);
-const local = path.resolve("content", "_drafts");
-const operations = path.join(local, "operations");
+const local = path.join(root, "draft-fixtures");
+const operations = path.join(local, "experiments");
 const assets = path.join(local, "assets");
 const fixtures = [];
 const binary = "01".repeat(300);
@@ -27,7 +27,6 @@ const long =
 const executablePath = process.env.PHASE12_EXECUTABLE || undefined;
 const port = "4391";
 const origin = "http://localhost:" + port;
-const existingDev = process.env.PHASE12_DEV_URL;
 let server;
 let browser;
 let ownsTestConfig = false;
@@ -37,7 +36,10 @@ function start(...args) {
     env: {
       ...process.env,
       NEXT_PUBLIC_SITE_URL: origin,
-      ...(args[0] === "dev" ? { ABYZZ_DRAFT_FIXTURE: "1" } : {}),
+      ...(args[0] === "dev" ? {
+        ABYZZ_DRAFT_FIXTURE: "1",
+        ABYZZ_DRAFT_FIXTURE_DIRECTORY: local,
+      } : {}),
     },
     stdio: "inherit",
   });
@@ -54,7 +56,7 @@ async function stop() {
 
 async function ready(base = origin) {
   for (let attempt = 0; attempt < 90; attempt++) {
-    const response = await fetch(base + "/operations").catch(() => null);
+    const response = await fetch(base + "/experiments").catch(() => null);
     if (response?.ok) return response;
     if (server) assert.equal(server.exitCode, null);
     await delay(500);
@@ -110,16 +112,14 @@ try {
   const filename = (await readdir(path.join(assets, imageSlug)))[0];
   const mediaURL = "/_drafts/" + imageSlug + "/" + filename;
 
-  if (!existingDev) {
-    await writeFile(
-      "tsconfig.abyzz-draft-fixture.json",
-      '{ "extends": "./tsconfig.json" }\n',
-      { flag: "wx" }
-    );
-    ownsTestConfig = true;
-    server = start("dev", "--port", port);
-  }
-  const dev = existingDev || origin;
+  await writeFile(
+    "tsconfig.abyzz-draft-fixture.json",
+    '{ "extends": "./tsconfig.json" }\n',
+    { flag: "wx" }
+  );
+  ownsTestConfig = true;
+  server = start("dev", "--port", port);
+  const dev = origin;
   assert.ok(
     (await (await ready(dev)).text()).includes("Local drafts"),
     "Development lists the imported drafts."
@@ -127,7 +127,7 @@ try {
   const servedMedia = await fetch(dev + mediaURL);
   assert.equal(servedMedia.status, 200);
   assert.match(servedMedia.headers.get("x-robots-tag"), /noindex/);
-  const devIndex = await (await fetch(dev + "/operations/index.json")).json();
+  const devIndex = await (await fetch(dev + "/experiments/index.json")).json();
   assert.ok(devIndex.every(({ slug }) => !fixtures.includes(slug)));
   browser = await chromium.launch({
     executablePath,
@@ -149,7 +149,7 @@ try {
   for (const slug of fixtures) {
     for (const width of [1919, 1440, 1280, 768, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      const entry = await page.goto(dev + "/operations/" + slug);
+      const entry = await page.goto(dev + "/experiments/" + slug);
       assert.equal(entry.status(), 200);
       await page.evaluate(() => document.fonts.ready);
       const prose = page.locator("[data-entry-prose]:visible");
@@ -229,7 +229,7 @@ try {
         });
     }
   }
-  await page.goto(dev + "/operations/" + imageSlug);
+  await page.goto(dev + "/experiments/" + imageSlug);
   const trigger = page.getByRole("button", { name: /Enlarge image/ }).first();
   const img = trigger.locator("img");
   assert.equal(await img.getAttribute("width"), "160");
@@ -255,7 +255,7 @@ try {
     !(await production.text()).includes("Local drafts"),
     "Production omits the local draft list."
   );
-  assert.equal((await fetch(origin + "/operations/" + imageSlug)).status, 404);
+  assert.equal((await fetch(origin + "/experiments/" + imageSlug)).status, 404);
   assert.equal((await fetch(origin + mediaURL)).status, 404);
   assert.equal(
     (await fetch(origin + mediaURL.replace("/_drafts/", "/draft-media/")))

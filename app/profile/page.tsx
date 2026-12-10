@@ -170,7 +170,7 @@ export default function ProfilePage(): ReactNode {
       />
 
       <nav aria-label="Related pages" className="mt-8 flex flex-wrap gap-3">
-        <Link href="/operations" className="editorial-key scoop" scroll={false}>
+        <Link href="/experiments" className="editorial-key scoop" scroll={false}>
           Experiments
         </Link>
         <Link href="/projects" className="editorial-key scoop" scroll={false}>

@@ -5,12 +5,12 @@ import { createConnection } from "node:net";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
-import { getAllArchiveEntries } from "../lib/archive.ts";
+import { getAllNotes } from "../lib/notes.ts";
 import {
   attractorFieldHref,
   getAttractorFields,
 } from "../lib/attractor-fields.ts";
-import { getAllOperations } from "../lib/operations.ts";
+import { getAllExperiments } from "../lib/experiments.ts";
 
 const require = createRequire(import.meta.url);
 const { values } = parseArgs({
@@ -56,12 +56,12 @@ function listening() {
 process.env.NODE_ENV = "development";
 const [pages, notes, operations] = await Promise.all([
   listPages("app"),
-  getAllArchiveEntries(),
-  getAllOperations(),
+  getAllNotes(),
+  getAllExperiments(),
 ]);
 const entries = [
-  ...notes.map(({ slug }) => "/archive/" + encodeURIComponent(slug)),
-  ...operations.map(({ slug }) => "/operations/" + encodeURIComponent(slug)),
+  ...notes.map(({ slug }) => "/notes/" + encodeURIComponent(slug)),
+  ...operations.map(({ slug }) => "/experiments/" + encodeURIComponent(slug)),
 ];
 const tags = [...notes, ...operations].flatMap(({ tags }) =>
   getAttractorFields(tags).map(({ slug }) => attractorFieldHref(slug))

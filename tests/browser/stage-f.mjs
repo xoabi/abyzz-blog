@@ -7,10 +7,10 @@ const browser = await chromium.launch({
 });
 const routes = [
   ["home", "/"],
-  ["lab-notes", "/archive"],
-  ["lab-note", "/archive/example-note"],
-  ["experiments", "/operations"],
-  ["experiment", "/operations/example-operation"],
+  ["lab-notes", "/notes"],
+  ["lab-note", "/notes/example-note"],
+  ["experiments", "/experiments"],
+  ["experiment", "/experiments/example-operation"],
   ["gadgets", "/projects"],
   ["about", "/about"],
   ["d-mail", "/about#d-mail"],
@@ -257,7 +257,7 @@ try {
       "xoabixo"
     );
   }
-  await utility.goto(new URL("/operations/example-operation", origin).href);
+  await utility.goto(new URL("/experiments/example-operation", origin).href);
   await utility.getByRole("button", { name: "Copy code" }).click();
   await utility.getByRole("button", { name: "Copied" }).waitFor();
   assert.match(

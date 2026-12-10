@@ -60,9 +60,9 @@ export function assertProductionDraftIsolation(root = process.cwd()) {
       }
     });
   }
-  for (const collection of ["archive", "operations", "gadgets"]) {
+  for (const collection of ["notes", "experiments", "gadgets"]) {
     scan(path.join(root, "content", collection), (file) => {
-      if (!/\.mdx?$/i.test(file)) return;
+      if (!/\.mdx?$/i.test(file) || /^obsidian-.*\.md$/i.test(path.basename(file))) return;
       const raw = readFileSync(file, "utf8");
       if (!/\]\(\s*<?\/(?:_drafts|draft-media)\//.test(raw)) return;
       if (!parseContentMatter(raw).data.draft) fail(file);

@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { getAllOperations } from "./operations";
+import { getAllExperiments } from "./experiments";
 import { getAttractorFields } from "./attractor-fields";
 
 export type ExperimentIndexEntry = {
@@ -22,7 +22,7 @@ const slugify = (label: string) =>
 
 export const getExperimentIndex = cache(
   async (): Promise<ExperimentIndexEntry[]> => {
-    const entries = (await getAllOperations()).filter(({ draft }) => !draft);
+    const entries = (await getAllExperiments()).filter(({ draft }) => !draft);
     return entries.map((entry, index) => ({
       slug: entry.slug,
       title: entry.title,

@@ -114,7 +114,7 @@ try {
       for (const [name, path] of [
         ["home", "/"],
         ...(process.env.PHASE12_PUBLISHED_FIXTURE
-          ? [["post", "/archive/example-note"]]
+          ? [["post", "/notes/example-note"]]
           : []),
       ]) {
         await page.goto(new URL(path, origin).href);

@@ -1,4 +1,4 @@
-import { getAllOperations } from "@/lib/operations";
+import { getAllExperiments } from "@/lib/experiments";
 import { createMetadata } from "@/lib/metadata";
 import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
@@ -10,15 +10,15 @@ import { ExperimentFilters } from "@/components/reading/experiment-filters";
 import { BeltIndex } from "@/components/reading/belt-index";
 
 export const metadata: Metadata = createMetadata({
-  title: sitePages.operations.label,
+  title: sitePages.experiments.label,
   description:
     "Selected CTF writeups, security challenges, investigations, and technical breakdowns by .abyzz.",
-  path: sitePages.operations.href,
+  path: sitePages.experiments.href,
 });
 
 export default async function OperationsPage(): Promise<ReactNode> {
   const [operations, index] = await Promise.all([
-    getAllOperations(),
+    getAllExperiments(),
     getExperimentIndex(),
   ]);
   const drafts = operations.filter(({ draft }) => draft);
@@ -27,11 +27,11 @@ export default async function OperationsPage(): Promise<ReactNode> {
     <ReadingList
       entries={numberReadingEntries(
         operations.filter(({ draft }) => !draft),
-        sitePages.operations.href
+        sitePages.experiments.href
       )}
-      title={sitePages.operations.label}
+      title={sitePages.experiments.label}
       description="Challenge writeups, investigations, and technical breakdowns."
-      path={sitePages.operations.href}
+      path={sitePages.experiments.href}
       index={
         <>
           <ExperimentFilters entries={index} />
@@ -39,7 +39,7 @@ export default async function OperationsPage(): Promise<ReactNode> {
             <BeltIndex
               heading="Local drafts"
               items={drafts.map(({ slug, title, date, summary }) => ({
-                href: "/operations/" + encodeURIComponent(slug),
+                href: "/experiments/" + encodeURIComponent(slug),
                 title,
                 summary,
                 meta: (

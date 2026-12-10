@@ -1,8 +1,8 @@
-import type { ArchiveEntry } from "@/lib/archive";
+import type { NoteEntry } from "@/lib/notes";
 
-export type ReadingPath = "/archive" | "/operations";
+export type ReadingPath = "/notes" | "/experiments";
 
-type ReadingEntry = ArchiveEntry & { event?: string };
+type ReadingEntry = NoteEntry & { event?: string };
 
 export type ReadingRecord = ReadingEntry & {
   path: ReadingPath;

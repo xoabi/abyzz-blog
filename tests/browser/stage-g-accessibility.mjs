@@ -9,16 +9,16 @@ const browser = await chromium.launch({
 });
 const routes = [
   "/",
-  "/archive",
-  "/operations",
+  "/notes",
+  "/experiments",
   "/projects",
   "/about",
   "/about#d-mail",
   "/profile",
   ...(published
     ? [
-        "/archive/example-note",
-        "/operations/example-operation",
+        "/notes/example-note",
+        "/experiments/example-operation",
         ...["windows", "dfir", "artifacts", "forensics", "testing"].map(
           (tag) => "/tags/" + tag
         ),

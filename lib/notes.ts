@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
 
-export type ArchiveFrontmatter = {
+export type NoteFrontmatter = {
   id?: string;
   revision?: string;
   revisions?: string[];
@@ -16,16 +16,16 @@ export type ArchiveFrontmatter = {
   draft?: boolean;
 };
 
-export type ArchiveEntry = ArchiveFrontmatter & {
+export type NoteEntry = NoteFrontmatter & {
   slug: string;
   sha256: string;
 };
 
-const archiveDirectory = path.join(process.cwd(), "content", "archive");
+const notesDirectory = path.join(process.cwd(), "content", "notes");
 
 async function getArchiveSlugs(): Promise<string[]> {
   try {
-    const files = await fs.readdir(archiveDirectory);
+    const files = await fs.readdir(notesDirectory);
 
     return files
       .filter((file) => file.endsWith(".mdx"))
@@ -35,11 +35,11 @@ async function getArchiveSlugs(): Promise<string[]> {
   }
 }
 
-export const getArchiveEntryBySlug = cache(
+export const getNoteBySlug = cache(
   async (
     slug: string
   ): Promise<{
-    frontmatter: ArchiveFrontmatter;
+    frontmatter: NoteFrontmatter;
     source: string;
     sha256: string;
   } | null> => {
@@ -48,7 +48,7 @@ export const getArchiveEntryBySlug = cache(
     }
 
     try {
-      const filePath = path.join(archiveDirectory, `${slug}.mdx`);
+      const filePath = path.join(notesDirectory, `${slug}.mdx`);
 
       const raw = await fs.readFile(filePath, "utf8");
       const { data, content } = matter(raw);
@@ -56,7 +56,7 @@ export const getArchiveEntryBySlug = cache(
       if (process.env.NODE_ENV === "production" && data.draft) return null;
 
       return {
-        frontmatter: data as ArchiveFrontmatter,
+        frontmatter: data as NoteFrontmatter,
         source: content,
         sha256: createHash("sha256").update(raw, "utf8").digest("hex"),
       };
@@ -66,12 +66,12 @@ export const getArchiveEntryBySlug = cache(
   }
 );
 
-export const getAllArchiveEntries = cache(async (): Promise<ArchiveEntry[]> => {
+export const getAllNotes = cache(async (): Promise<NoteEntry[]> => {
   const slugs = await getArchiveSlugs();
 
   const entries = await Promise.all(
     slugs.map(async (slug) => {
-      const entry = await getArchiveEntryBySlug(slug);
+      const entry = await getNoteBySlug(slug);
 
       if (!entry) return null;
 
@@ -84,7 +84,7 @@ export const getAllArchiveEntries = cache(async (): Promise<ArchiveEntry[]> => {
   );
 
   return entries
-    .filter((entry): entry is ArchiveEntry => entry !== null)
+    .filter((entry): entry is NoteEntry => entry !== null)
     .filter((entry) => process.env.NODE_ENV !== "production" || !entry.draft)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 });

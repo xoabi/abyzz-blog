@@ -52,7 +52,7 @@ async function fixture(t) {
     vault,
     settings,
     notes: [notes],
-    operations: path.join(root, "content", "_drafts", "operations"),
+    operations: path.join(root, "content", "_drafts", "experiments"),
     draftAssets: path.join(root, "content", "_drafts", "assets"),
     report: path.join(root, "report.md"),
   };
@@ -142,7 +142,7 @@ test("reads Obsidian notes and referenced images from a vault without changing i
   assert.match(content, /obsidian-image:400x200/);
   assert.match(content, /\[Drawer detail\]/);
   assert.match(content, /image not found: absent\.png/);
-  assert.match(content, /\[the catalogue\]\(\/operations\/vault-/);
+  assert.match(content, /\[the catalogue\]\(\/experiments\/vault-/);
   assert.match(content, /Password: \[REDACTED\]/);
   assert.match(content, /\n0{600}\nSecond line\./);
   const asset = path.join(

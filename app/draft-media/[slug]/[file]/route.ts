@@ -1,5 +1,6 @@
 import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
+import { draftDirectory } from "@/lib/draft-directory";
 
 const media = {
   webp: "image/webp",
@@ -25,7 +26,7 @@ export async function GET(
     !Object.hasOwn(media, extension)
   )
     return missing();
-  const folder = path.join(process.cwd(), "content", "_drafts", "assets");
+  const folder = path.join(draftDirectory(), "assets");
   const filename = path.join(folder, slug, file);
   try {
     const root = await realpath(folder);

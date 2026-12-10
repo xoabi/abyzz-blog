@@ -121,7 +121,7 @@ export function ExperimentFilters({
           id: "log-" + entry.number,
           title: entry.title,
           summary: entry.summary,
-          href: "/operations/" + encodeURIComponent(entry.slug),
+          href: "/experiments/" + encodeURIComponent(entry.slug),
           meta: (
             <>
               EX-{String(entry.number).padStart(3, "0")} ·{" "}

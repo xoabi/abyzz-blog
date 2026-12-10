@@ -22,10 +22,12 @@
 /out/
 /public/audio/local/
 /docs/reference/
-/content/operations/obsidian-*.md
 /public/entries/obsidian-*/
 /content/_drafts/
 /public/_drafts/
+/content/_drafts/experiments/
+/public/_drafts/experiments/
+/content/experiments/obsidian-*.md
 
 # production
 /build

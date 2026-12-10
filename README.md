@@ -43,8 +43,8 @@ On Vercel set the public site origin and optional contact address before buildin
 ## Author content
 
 ```bash
-npm run new:entry -- archive "Recovering a timeline"
-npm run new:entry -- operations "Testing a parser"
+npm run new:entry -- notes "Recovering a timeline"
+npm run new:entry -- experiments "Testing a parser"
 ```
 
 The command writes an MDX draft with a stable ID, today's date, a revision list and an empty tag list. It refuses to overwrite an existing slug. Add the summary, tags and article body. The filename determines the URL. Set `draft: false` to publish and redeploy. Production routes, indexes and sitemap omit drafts. Optional `annotations` appear in the article margin on wide screens and inline on narrow screens.
@@ -53,7 +53,7 @@ The command writes an MDX draft with a stable ID, today's date, a revision list 
 | --- | --- |
 | `app/` | Route pages, metadata, crawler files, typography and shell CSS |
 | `components/` | Editorial layout, reader controls, the meter, playback and D-Mail |
-| `content/archive/` and `content/operations/` | Lab Notes and Experiments in MDX |
+| `content/notes/` and `content/experiments/` | Lab Notes and Experiments in MDX |
 | `content/music.json` | Alpha and Beta track metadata |
 | `lib/` | Content loaders, settings, rendering and shared domain logic |
 | `public/` | App icons, share image and served visual assets |
@@ -97,7 +97,7 @@ npm run import:obsidian -- --vault /path/to/vault --notes notes-folder
 ```
 
 Repeat `--notes` for another folder. The importer reads Obsidian's attachment
-settings. Local notes and media live under `content/_drafts/` and appear in
+settings. Local experiments live under `content/_drafts/experiments/` and appear in
 development. Media at `/_drafts/` comes from a development-only route.
 Set `edited: true` to keep a draft under manual control.
 

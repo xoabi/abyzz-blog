@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { getAllArchiveEntries } from "@/lib/archive";
-import { getAllOperations } from "@/lib/operations";
+import { getAllNotes } from "@/lib/notes";
+import { getAllExperiments } from "@/lib/experiments";
 import { getGadgets } from "@/lib/gadgets";
 import { getMembers } from "@/lib/members";
 import ctfLog from "@/content/ctf-log.json";
@@ -30,8 +30,8 @@ const eventKey = (value: string) =>
 
 export async function FieldLog() {
   const [notes, operations, gadgets, members] = await Promise.all([
-    getAllArchiveEntries(),
-    getAllOperations(),
+    getAllNotes(),
+    getAllExperiments(),
     getGadgets(),
     getMembers(),
   ]);
@@ -42,12 +42,12 @@ export async function FieldLog() {
       .map(({ title, slug, date }) => ({
         title,
         date,
-        href: "/archive/" + encodeURIComponent(slug),
+        href: "/notes/" + encodeURIComponent(slug),
       })),
     ...published.map(({ title, slug, date }) => ({
       title,
       date,
-      href: "/operations/" + encodeURIComponent(slug),
+      href: "/experiments/" + encodeURIComponent(slug),
     })),
     ...gadgets
       .filter(({ frontmatter }) => !frontmatter.draft)

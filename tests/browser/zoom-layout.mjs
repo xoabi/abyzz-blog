@@ -18,10 +18,10 @@ export const zoomSizes = [
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
 const routes = [
   "/",
-  "/archive",
-  "/archive/example-note",
-  "/operations",
-  "/operations/example-operation",
+  "/notes",
+  "/notes/example-note",
+  "/experiments",
+  "/experiments/example-operation",
   "/projects",
   "/projects/hybridscope",
   "/members",

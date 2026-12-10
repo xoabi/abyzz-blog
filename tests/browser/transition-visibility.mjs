@@ -36,7 +36,7 @@ try {
     };
   });
 
-  await page.goto(new URL("/operations", origin).href);
+  await page.goto(new URL("/experiments", origin).href);
   const entry = process.env.PHASE12_PUBLISHED_FIXTURE;
   const link = entry
     ? page.getByRole("link", { name: /Example Operation/ })

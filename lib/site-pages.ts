@@ -1,7 +1,7 @@
 export const sitePages = {
   home: { href: "/", label: "Home" },
-  archive: { href: "/archive", label: "Lab Notes" },
-  operations: { href: "/operations", label: "Experiments" },
+  notes: { href: "/notes", label: "Lab Notes" },
+  experiments: { href: "/experiments", label: "Experiments" },
   about: { href: "/about", label: "Lab Member 001" },
   projects: { href: "/projects", label: "Gadgets" },
   members: { href: "/members", label: "Lab Members" },

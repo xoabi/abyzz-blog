@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { getArchiveEntryBySlug } from "../lib/archive.ts";
+import { getNoteBySlug } from "../lib/notes.ts";
 import { LAUNCH_DATE } from "../lib/config.ts";
 import {
   formatLabTime,
@@ -28,9 +28,9 @@ test("entry hash covers the full source file, including frontmatter", async () =
   process.env.NODE_ENV = "development";
   try {
     const raw = await readFile(
-      new URL("../content/archive/example-note.mdx", import.meta.url)
+      new URL("../content/notes/example-note.mdx", import.meta.url)
     );
-    const entry = await getArchiveEntryBySlug("example-note");
+    const entry = await getNoteBySlug("example-note");
     assert.equal(entry.sha256, createHash("sha256").update(raw).digest("hex"));
   } finally {
     if (previous === undefined) delete process.env.NODE_ENV;

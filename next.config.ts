@@ -14,7 +14,11 @@ const nextConfig: NextConfig = {
     "/*": ["./content/_drafts/**", "./public/_drafts/**"],
   },
   async redirects() {
-    return [{ source: "/license", destination: "/profile", permanent: true }];
+    return [
+      { source: "/license", destination: "/profile", permanent: true },
+      { source: "/archive/:path*", destination: "/notes/:path*", permanent: true },
+      { source: "/operations/:path*", destination: "/experiments/:path*", permanent: true },
+    ];
   },
 };
 

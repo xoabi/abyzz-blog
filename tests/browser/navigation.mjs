@@ -55,11 +55,11 @@ try {
   const fixture = Boolean(process.env.PHASE12_PUBLISHED_FIXTURE);
   const baseline = await page.evaluate(() => window.readRects());
   const sequence = [
-    ["/archive", /Lab Notes/],
-    ...(fixture ? [["/archive/example-note", /Lab Notes/, true]] : []),
-    ["/operations", /Experiments/],
+    ["/notes", /Lab Notes/],
+    ...(fixture ? [["/notes/example-note", /Lab Notes/, true]] : []),
+    ["/experiments", /Experiments/],
     ...(fixture
-      ? [["/operations/example-operation", /Experiments/, true]]
+      ? [["/experiments/example-operation", /Experiments/, true]]
       : []),
     ["/projects", /Gadgets/],
     ["/about", /About/],
@@ -147,7 +147,7 @@ try {
     );
     assert.equal(await link.getAttribute("aria-current"), "page");
   }
-  await page.goto(new URL("/archive/unknown-record", origin).href);
+  await page.goto(new URL("/notes/unknown-record", origin).href);
   await page.waitForSelector("[data-not-found]");
   await page.waitForFunction(
     () => !document.querySelector(".folio-nav [aria-current]")

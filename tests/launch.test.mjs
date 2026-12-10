@@ -30,8 +30,8 @@ test("entry generator writes draft frontmatter and refuses to replace an entry",
   const id = randomUUID();
   const title = "Stage G fixture " + id;
   for (const [field, prefix] of [
-    ["archive", "LN"],
-    ["operations", "EX"],
+    ["notes", "LN"],
+    ["experiments", "EX"],
   ]) {
     const output = new URL(
       `../content/${field}/stage-g-fixture-${id}.mdx`,

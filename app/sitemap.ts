@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/lib/metadata";
-import { getAllArchiveEntries } from "@/lib/archive";
-import { getAllOperations } from "@/lib/operations";
+import { getAllNotes } from "@/lib/notes";
+import { getAllExperiments } from "@/lib/experiments";
 import { getGadgets } from "@/lib/gadgets";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.url;
   const [entries, operations, gadgets] = await Promise.all([
-    getAllArchiveEntries(),
-    getAllOperations(),
+    getAllNotes(),
+    getAllExperiments(),
     getGadgets(),
   ]);
 
@@ -24,21 +24,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/projects",
       "/members",
       "/profile",
-      "/archive",
-      "/operations",
+      "/notes",
+      "/experiments",
     ].map((route) => ({
       url: `${baseUrl}${route}`,
     })),
     ...entries
       .filter((entry) => !entry.draft)
       .map((entry) => ({
-        url: `${baseUrl}/archive/${encodeURIComponent(entry.slug)}`,
+        url: `${baseUrl}/notes/${encodeURIComponent(entry.slug)}`,
         lastModified: new Date(entry.date),
       })),
     ...operations
       .filter((operation) => !operation.draft)
       .map((operation) => ({
-        url: `${baseUrl}/operations/${encodeURIComponent(operation.slug)}`,
+        url: `${baseUrl}/experiments/${encodeURIComponent(operation.slug)}`,
         lastModified: new Date(operation.date),
       })),
     ...gadgets

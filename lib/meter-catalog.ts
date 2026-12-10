@@ -1,6 +1,6 @@
 import { cache } from "react";
-import { getAllArchiveEntries } from "./archive";
-import { getAllOperations } from "./operations";
+import { getAllNotes } from "./notes";
+import { getAllExperiments } from "./experiments";
 import { createHash } from "node:crypto";
 import { worldlineFromHash } from "./meter";
 
@@ -16,8 +16,8 @@ export function catalogWorldline(scope: string, hashes: string[]): string {
 
 export const getPublishedMeterRecords = cache(async () => {
   const [notes, experiments] = await Promise.all([
-    getAllArchiveEntries(),
-    getAllOperations(),
+    getAllNotes(),
+    getAllExperiments(),
   ]);
   return [...notes, ...experiments].filter((entry) => !entry.draft);
 });

@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 import { browserArtifacts } from "./artifacts.mjs";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
-const entry = "/operations/example-operation";
+const entry = "/experiments/example-operation";
 
 const output = browserArtifacts("stage-d");
 

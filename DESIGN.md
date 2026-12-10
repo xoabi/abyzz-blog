@@ -4,6 +4,8 @@
 
 abyzz is a personal notebook for digital forensics and security tooling. EB Garamond gives the articles and headings their print character. The evidence meter, file labels and schematic artwork carry the lab theme around the reading area. Pages share a sticky masthead, two rule weights, a perforated footer and a consistent left-to-right reading order.
 
+Lab Notes lives at /notes and Experiments at /experiments.
+
 The interface uses one dark ground. Alpha (orange) and Beta (red) change the page accent independently of the music player's two playlists. The content frame uses 1360 px at the reference desktop widths and expands to 1900 px on ultra-wide layouts. Short pages reach the viewport footer. Narrow layouts stack the evidence tag and move entry annotations into the reading flow.
 
 ## Tokens and type

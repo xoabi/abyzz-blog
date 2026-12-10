@@ -7,7 +7,7 @@ import { underlineFits } from "./nav-underline.mjs";
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
 
 const output = browserArtifacts("stage-c-fixes");
-const route = "/operations/example-operation";
+const route = "/experiments/example-operation";
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
@@ -282,8 +282,8 @@ try {
 
   await page.setViewportSize({ width: 1280, height: 980 });
   const routes = [
-    ["/archive", "archive"],
-    ["/operations", "operations"],
+    ["/notes", "notes"],
+    ["/experiments", "experiments"],
     ["/projects", "gadgets"],
     ["/about", "about"],
     ["/about#d-mail", "d-mail"],

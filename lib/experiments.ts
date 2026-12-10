@@ -3,8 +3,9 @@ import { parseContentMatter } from "./content-matter.mjs";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { cache } from "react";
+import { draftDirectory } from "./draft-directory.ts";
 
-export type OperationFrontmatter = {
+export type ExperimentFrontmatter = {
   id?: string;
   revision?: string;
   revisions?: string[];
@@ -23,27 +24,22 @@ export type OperationFrontmatter = {
   draft?: boolean;
 };
 
-export type Operation = OperationFrontmatter & {
+export type Experiment = ExperimentFrontmatter & {
   slug: string;
   sha256: string;
 };
 
-const operationsDirectory = path.join(process.cwd(), "content", "operations");
-const localOperationsDirectory = path.join(
-  process.cwd(),
-  "content",
-  "_drafts",
-  "operations"
-);
+const experimentsDirectory = path.join(process.cwd(), "content", "experiments");
+const localExperimentsDirectory = () => path.join(draftDirectory(), "experiments");
 
-async function getOperationSlugs(directory: string): Promise<string[]> {
+async function getExperimentSlugs(directory: string): Promise<string[]> {
   try {
     const files = await fs.readdir(directory);
 
     return [
       ...new Set(
         files
-          .filter((file) => /\.mdx?$/.test(file))
+          .filter((file) => /\.mdx?$/.test(file) && !/^obsidian-.*\.md$/.test(file))
           .map((file) => file.replace(/\.mdx?$/, ""))
       ),
     ];
@@ -52,16 +48,16 @@ async function getOperationSlugs(directory: string): Promise<string[]> {
   }
 }
 
-export const getOperationBySlug = cache(
+export const getExperimentBySlug = cache(
   async (
     slug: string
   ): Promise<{
-    frontmatter: OperationFrontmatter;
+    frontmatter: ExperimentFrontmatter;
     source: string;
     sha256: string;
     format: "md" | "mdx";
   } | null> => {
-    if (!slug || slug === "." || slug === ".." || /[/\\\0]/.test(slug)) {
+    if (!slug || slug === "." || slug === ".." || /[/\\\0]/.test(slug) || slug.startsWith("obsidian-")) {
       return null;
     }
 
@@ -71,7 +67,7 @@ export const getOperationBySlug = cache(
       let raw: string;
       try {
         raw = await fs.readFile(
-          path.join(operationsDirectory, `${slug}.mdx`),
+          path.join(experimentsDirectory, `${slug}.mdx`),
           "utf8"
         );
       } catch (error) {
@@ -88,7 +84,7 @@ export const getOperationBySlug = cache(
         const filename = slug + ".md";
         try {
           raw = await fs.readFile(
-            path.join(operationsDirectory, filename),
+            path.join(experimentsDirectory, filename),
             "utf8"
           );
         } catch (error) {
@@ -101,7 +97,7 @@ export const getOperationBySlug = cache(
           )
             throw error;
           raw = await fs.readFile(
-            path.join(localOperationsDirectory, filename),
+            path.join(localExperimentsDirectory(), filename),
             "utf8"
           );
           local = true;
@@ -110,7 +106,7 @@ export const getOperationBySlug = cache(
       const { data, content } = parseContentMatter(raw);
       const frontmatter = (
         local ? { ...data, draft: true } : data
-      ) as OperationFrontmatter;
+      ) as ExperimentFrontmatter;
 
       if (
         ("metadataOnly" in data && data.metadataOnly) ||
@@ -130,17 +126,17 @@ export const getOperationBySlug = cache(
   }
 );
 
-export const getAllOperations = cache(async (): Promise<Operation[]> => {
-  const primary = await getOperationSlugs(operationsDirectory);
+export const getAllExperiments = cache(async (): Promise<Experiment[]> => {
+  const primary = await getExperimentSlugs(experimentsDirectory);
   const local =
     process.env.NODE_ENV === "development"
-      ? await getOperationSlugs(localOperationsDirectory)
+      ? await getExperimentSlugs(localExperimentsDirectory())
       : [];
   const slugs = [...new Set([...primary, ...local])];
 
   const operations = await Promise.all(
     slugs.map(async (slug) => {
-      const operation = await getOperationBySlug(slug);
+      const operation = await getExperimentBySlug(slug);
 
       if (!operation) {
         return null;
@@ -155,7 +151,7 @@ export const getAllOperations = cache(async (): Promise<Operation[]> => {
   );
 
   return operations
-    .filter((operation): operation is Operation => operation !== null)
+    .filter((operation): operation is Experiment => operation !== null)
     .filter(
       (operation) => process.env.NODE_ENV !== "production" || !operation.draft
     )

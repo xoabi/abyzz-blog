@@ -3,14 +3,14 @@ import { chromium } from "playwright";
 
 const origin = process.env.PHASE12_URL || "http://localhost:3000";
 const fixture = Boolean(process.env.PHASE12_PUBLISHED_FIXTURE);
-const samples = ["/archive/example-note", "/operations/example-operation"];
+const samples = ["/notes/example-note", "/experiments/example-operation"];
 const browser = await chromium.launch({
   channel: process.env.PHASE12_BROWSER || undefined,
 });
 const paths = [
   "/",
-  "/archive",
-  "/operations",
+  "/notes",
+  "/experiments",
   ...samples,
   "/about",
   "/projects",

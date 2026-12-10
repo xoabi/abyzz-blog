@@ -13,10 +13,20 @@ try {
   });
   assert.equal(redirect.status(), 308);
   assert.equal(redirect.headers().location, "/profile");
+  for (const [old, current] of [
+    ["/archive", "/notes"],
+    ["/archive/example-note", "/notes/example-note"],
+    ["/operations", "/experiments"],
+    ["/operations/example-operation", "/experiments/example-operation"],
+  ]) {
+    const result = await page.request.get(new URL(old, origin).href, { maxRedirects: 0 });
+    assert.equal(result.status(), 308, old);
+    assert.equal(result.headers().location, current);
+  }
   for (const route of [
     "/",
-    "/archive",
-    "/operations",
+    "/notes",
+    "/experiments",
     "/about",
     "/projects",
     "/projects/hybridscope",
@@ -55,7 +65,7 @@ try {
     assert.equal(
       await page
         .locator(
-          'main a[href="/archive/example-note"], main a[href="/operations/example-operation"]'
+          'main a[href="/notes/example-note"], main a[href="/experiments/example-operation"]'
         )
         .count(),
       0,
@@ -63,8 +73,8 @@ try {
     );
   }
   for (const route of [
-    "/archive/example-note",
-    "/operations/example-operation",
+    "/notes/example-note",
+    "/experiments/example-operation",
   ]) {
     const response = await page.goto(new URL(route, origin).href);
     assert.equal(response.status(), 404, route);
@@ -83,7 +93,7 @@ try {
   const sitemap = await page.request.get(new URL("/sitemap.xml", origin).href);
   assert.equal(sitemap.status(), 200);
   const xml = await sitemap.text();
-  assert.ok(xml.includes(new URL("/archive", canonical).href));
+  assert.ok(xml.includes(new URL("/notes", canonical).href));
   assert.doesNotMatch(
     xml,
     /example-note|example-operation|\/tags\/windows|\/tags\/testing/

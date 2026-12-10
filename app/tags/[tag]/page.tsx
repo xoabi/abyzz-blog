@@ -3,14 +3,14 @@ import {
   type ReadingRecord,
 } from "@/components/reading/reading-format";
 import { ReadingList } from "@/components/reading/reading-list";
-import { getAllArchiveEntries } from "@/lib/archive";
+import { getAllNotes } from "@/lib/notes";
 import {
   attractorFieldHref,
   getAttractorFields,
   type AttractorField,
 } from "@/lib/attractor-fields";
 import { createMetadata } from "@/lib/metadata";
-import { getAllOperations } from "@/lib/operations";
+import { getAllExperiments } from "@/lib/experiments";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -20,12 +20,12 @@ type FieldRecords = AttractorField & { entries: ReadingRecord[] };
 
 const getFieldRecords = cache(async () => {
   const [archive, operations] = await Promise.all([
-    getAllArchiveEntries(),
-    getAllOperations(),
+    getAllNotes(),
+    getAllExperiments(),
   ]);
   const entries = [
-    ...numberReadingEntries(archive, "/archive"),
-    ...numberReadingEntries(operations, "/operations"),
+    ...numberReadingEntries(archive, "/notes"),
+    ...numberReadingEntries(operations, "/experiments"),
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const fields = new Map<string, FieldRecords>();

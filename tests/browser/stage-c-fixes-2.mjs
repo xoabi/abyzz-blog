@@ -8,8 +8,8 @@ const origin = process.env.PHASE12_URL || "http://localhost:3000";
 
 const output = browserArtifacts("stage-c-fixes-2");
 const routes = [
-  ["/archive", "archive"],
-  ["/operations", "operations"],
+  ["/notes", "notes"],
+  ["/experiments", "experiments"],
   ["/projects", "gadgets"],
   ["/about", "about"],
   ["/members", "members"],
@@ -213,7 +213,7 @@ try {
     .getByRole("navigation", { name: "Primary" })
     .getByRole("link", { name: /Experiments/ })
     .click();
-  await angles.waitForURL("**/operations");
+  await angles.waitForURL("**/experiments");
   await angles.waitForFunction(
     () =>
       getComputedStyle(document.querySelector(".badge-gear")).getPropertyValue(

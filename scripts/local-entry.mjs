@@ -64,10 +64,10 @@ export async function moveLocalEntry({
     root,
     "content",
     "_drafts",
-    "operations",
+    "experiments",
     slug + ".md"
   );
-  const entry = path.join(root, "content", "operations", slug + ".md");
+  const entry = path.join(root, "content", "experiments", slug + ".md");
   const localAssets = path.join(root, "content", "_drafts", "assets", slug);
   const publishedAssets = path.join(root, "public", "entries", slug);
   const [source, target] = publish ? [draft, entry] : [entry, draft];

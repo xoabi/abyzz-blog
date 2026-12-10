@@ -83,7 +83,7 @@ async function trace({ width, delay = false, route = false }) {
     let change = 0;
     if (route) {
       await page.getByRole("link", { name: /Experiments/ }).click();
-      await page.waitForURL("**/operations");
+      await page.waitForURL("**/experiments");
     } else {
       await page.goto(origin, { waitUntil: "domcontentloaded" });
       if (delay) {

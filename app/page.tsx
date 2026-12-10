@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getAllArchiveEntries } from "@/lib/archive";
+import { getAllNotes } from "@/lib/notes";
 import { EvidenceMeter } from "@/components/ui/evidence-meter";
 import { BeltIndex } from "@/components/reading/belt-index";
 import { StubLink } from "@/components/ui/stub-link";
@@ -68,7 +68,7 @@ function Hero({ count, worldline }: { count: number; worldline: string }) {
           Notes on cybersecurity and digital forensics, from research to
           hands-on experiments.
         </p>
-        <StubLink href="/archive">Read Lab Notes</StubLink>
+        <StubLink href="/notes">Read Lab Notes</StubLink>
       </div>
       <aside className="tag-hanger" aria-label="Evidence tag">
         <EvidenceMeter
@@ -84,7 +84,7 @@ function Hero({ count, worldline }: { count: number; worldline: string }) {
 
 export default async function HomePage() {
   const [entries, published] = await Promise.all([
-    getAllArchiveEntries(),
+    getAllNotes(),
     getPublishedMeterRecords(),
   ]);
   const worldline = catalogWorldline(
@@ -97,7 +97,7 @@ export default async function HomePage() {
       <Hero count={published.length} worldline={worldline} />
       <BeltIndex
         items={entries.map(({ slug, title, date }, index) => ({
-          href: "/archive/" + slug,
+          href: "/notes/" + slug,
           title,
           meta: (
             <>
@@ -107,7 +107,7 @@ export default async function HomePage() {
           ),
         }))}
         trailing={
-          <Link href="/archive" prefetch={false} scroll={false}>
+          <Link href="/notes" prefetch={false} scroll={false}>
             Lab Notes
           </Link>
         }

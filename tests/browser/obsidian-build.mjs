@@ -19,7 +19,7 @@ import { importObsidian } from "../../scripts/import-obsidian.mjs";
 const root = await mkdtemp(path.join(tmpdir(), "abyzz-obsidian-build-"));
 const origin = "http://127.0.0.1:4388";
 const env = { ...process.env, NEXT_PUBLIC_SITE_URL: origin };
-const operations = path.join(process.cwd(), "content", "operations");
+const operations = path.join(process.cwd(), "content", "experiments");
 const label = "QA " + Date.now().toString(36);
 const namespace = label.toLowerCase().replace(" ", "-");
 const prefix = "vault-" + namespace + "-";
@@ -108,7 +108,7 @@ field: misc
   assert.equal(buildCode, 0);
   server = next("start", "--port", "4388");
   for (let attempt = 0; ; attempt++) {
-    const response = await fetch(origin + "/operations").catch(() => null);
+    const response = await fetch(origin + "/experiments").catch(() => null);
     if (response?.ok) break;
     assert.ok(
       attempt < 75 && server.exitCode === null,
@@ -121,7 +121,7 @@ field: misc
     executablePath: process.env.PHASE12_EXECUTABLE || undefined,
   });
   const page = await browser.newPage({ reducedMotion: "reduce" });
-  await page.goto(origin + "/operations");
+  await page.goto(origin + "/experiments");
   const layout = page.getByRole("region", { name: "Filter experiments" });
   const count = layout.getByRole("status");
   const chip = layout.getByRole("button", { name: "web", exact: true });
@@ -130,7 +130,7 @@ field: misc
   assert.equal(await page.locator(".entry-index li").count(), 32);
   await chip.focus();
   await page.keyboard.press("Enter");
-  await page.waitForURL("**/operations?field=web");
+  await page.waitForURL("**/experiments?field=web");
   await page.waitForFunction(
     () =>
       document.querySelector(".experiment-filters [role=status]")
@@ -157,10 +157,10 @@ field: misc
     await page.locator("[data-entry-prose]").textContent(),
     /\{sample\}/
   );
-  const index = await page.request.get(origin + "/operations/index.json");
+  const index = await page.request.get(origin + "/experiments/index.json");
   assert.equal(index.headers()["x-robots-tag"], "noindex");
   assert.equal((await index.json()).length, 32);
-  const hidden = await page.request.get(origin + "/operations/" + hiddenSlug);
+  const hidden = await page.request.get(origin + "/experiments/" + hiddenSlug);
   assert.equal(hidden.status(), 404);
   console.log(
     "PASS in-place production build of synthetic Markdown, filter keyboard, search, URL, pagination and draft exclusion"

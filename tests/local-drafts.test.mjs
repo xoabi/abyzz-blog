@@ -16,11 +16,11 @@ async function fixture(t) {
     root,
     "content",
     "_drafts",
-    "operations",
+    "experiments",
     slug + ".md"
   );
   const asset = path.join(root, "content", "_drafts", "assets", slug, file);
-  const entry = path.join(root, "content", "operations", slug + ".md");
+  const entry = path.join(root, "content", "experiments", slug + ".md");
   await mkdir(path.dirname(draft), { recursive: true });
   await mkdir(path.dirname(asset), { recursive: true });
   await writeFile(asset, "synthetic");
@@ -51,7 +51,7 @@ test("production guard refuses public draft media and published references to lo
   await mkdir(path.join(root, "app"));
   await writeFile(
     path.join(root, "app", "preview.ts"),
-    'import entry from "@/content/_drafts/operations/vault-exhibit.md";\n'
+    'import entry from "@/content/_drafts/experiments/vault-exhibit.md";\n'
   );
   assert.throws(() => assertProductionDraftIsolation(root), /production build/);
 });
@@ -75,7 +75,7 @@ test("publish refuses credentials, then moves clean Markdown and its referenced 
   await assert.rejects(readFile(entry), { code: "ENOENT" });
   await writeFile(draft, text);
   assert.deepEqual(await moveLocalEntry(settings), [
-    "content/operations/" + slug + ".md",
+    "content/experiments/" + slug + ".md",
     "public/entries/" + slug + "/" + file,
   ]);
   const { data, content } = parseContentMatter(await readFile(entry, "utf8"));

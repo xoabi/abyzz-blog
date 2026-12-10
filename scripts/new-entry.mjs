@@ -5,12 +5,12 @@ import matter from "gray-matter";
 const [collection, input, ...extra] = process.argv.slice(2);
 const title = input?.trim();
 if (
-  !["archive", "operations"].includes(collection) ||
+  !["notes", "experiments"].includes(collection) ||
   !title ||
   /[\r\n]/.test(title) ||
   extra.length
 ) {
-  console.error('Usage: npm run new:entry -- <archive|operations> "<title>"');
+  console.error('Usage: npm run new:entry -- <notes|experiments> "<title>"');
   process.exit(1);
 }
 const slug = title
@@ -24,7 +24,7 @@ if (!slug || Buffer.byteLength(slug) > 160) {
   process.exit(1);
 }
 
-const archive = collection === "archive";
+const archive = collection === "notes";
 const path = `content/${collection}/${slug}.mdx`;
 const destination = fileURLToPath(new URL("../" + path, import.meta.url));
 const frontmatter = {

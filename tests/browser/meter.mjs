@@ -91,7 +91,7 @@ try {
     .getByRole("navigation", { name: "Primary" })
     .getByRole("link", { name: /Lab Notes/ })
     .click();
-  await page.waitForURL("**/archive");
+  await page.waitForURL("**/notes");
   await page.waitForFunction(() => window.scrambles === 4);
   await settled();
   await page.waitForFunction(
@@ -115,8 +115,8 @@ try {
   );
   if (process.env.PHASE12_PUBLISHED_FIXTURE) {
     for (const [folder, slug] of [
-      ["archive", "example-note"],
-      ["operations", "example-operation"],
+      ["notes", "example-note"],
+      ["experiments", "example-operation"],
     ]) {
       // The temporary build publishes both sample drafts. Hash those same bytes.
       const source = await readFile(`content/${folder}/${slug}.mdx`, "utf8");

@@ -97,7 +97,7 @@ async function checkReduced(page, source) {
     "none"
   );
   await page.mouse.up();
-  await page.waitForURL("**/archive");
+  await page.waitForURL("**/notes");
   await page.waitForFunction(
     () => !document.querySelector("[data-worldline-enter]")
   );
@@ -170,7 +170,7 @@ try {
         .transform !== "none"
   );
   await page.mouse.up();
-  await page.waitForURL("**/archive");
+  await page.waitForURL("**/notes");
   await page.waitForFunction(() => window.folioTransitionCount > 0);
   await page.close();
 
@@ -218,7 +218,7 @@ try {
     }).observe({ type: "longtask" });
   });
   await experiments.click();
-  await traced.waitForURL("**/operations");
+  await traced.waitForURL("**/experiments");
   await traced.waitForFunction(
     () => window.folioTransitionCount > 0 && window.folioTransitions.at(-1)?.end
   );

@@ -447,7 +447,7 @@ async function testInteractions() {
     .locator(".folio-nav")
     .getByRole("link", { name: /Lab Notes/ })
     .press("Enter");
-  await page.waitForURL("**/archive");
+  await page.waitForURL("**/notes");
   await closed();
   await playing(true);
   if (!demo)
@@ -706,7 +706,7 @@ async function testVisibility() {
     .locator(".folio-nav")
     .getByRole("link", { name: /Lab Notes/ })
     .press("Enter");
-  await page.waitForURL("**/archive");
+  await page.waitForURL("**/notes");
   await closed();
   await visibility(false, "focus");
   await playing(true);
@@ -859,8 +859,8 @@ async function testZoom() {
       await playing(false);
     }
     const operation = process.env.PHASE12_PUBLISHED_FIXTURE
-      ? "/operations/example-operation"
-      : "/operations";
+      ? "/experiments/example-operation"
+      : "/experiments";
     await page.goto(new URL(operation, origin).href);
     await open();
     await checkLayout(page);

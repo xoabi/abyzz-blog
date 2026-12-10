@@ -206,7 +206,7 @@ export async function importObsidian({
   vault,
   notes,
   operations,
-  publishedOperations,
+  publishedExperiments,
   draftAssets,
   report: reportFile,
   auditOnly = false,
@@ -296,12 +296,12 @@ export async function importObsidian({
     }
     const published =
       !auditOnly &&
-      publishedOperations &&
+      publishedExperiments &&
       ((await readOptional(
-        path.join(publishedOperations, entry.slug + ".md")
+        path.join(publishedExperiments, entry.slug + ".md")
       )) ||
         (await readOptional(
-          path.join(publishedOperations, entry.slug + ".mdx")
+          path.join(publishedExperiments, entry.slug + ".mdx")
         )));
     const protectedDraft =
       published ||
@@ -548,8 +548,8 @@ if (
   const result = await importObsidian({
     vault,
     notes,
-    operations: path.resolve("content/_drafts/operations"),
-    publishedOperations: path.resolve("content/operations"),
+    operations: path.resolve("content/_drafts/experiments"),
+    publishedExperiments: path.resolve("content/experiments"),
     draftAssets: path.resolve("content/_drafts/assets"),
     report: path.resolve("docs/reference/import-report.md"),
     auditOnly: values["audit-only"] || !values.notes,
