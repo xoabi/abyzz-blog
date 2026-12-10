@@ -125,7 +125,7 @@ try {
   const dev = origin;
   const draftList = await (await ready(dev)).text();
   assert.ok(
-    draftList.includes("Local drafts"),
+    draftList.includes("DRAFT"),
     "Development lists the imported drafts."
   );
   assert.doesNotMatch(draftList, /DEMO_CTF|invented-answer-726/);
@@ -262,7 +262,7 @@ try {
   server = start("start", "--port", port);
   const production = await ready();
   assert.ok(
-    !(await production.text()).includes("Local drafts"),
+    !(await production.text()).includes("Short catalogue"),
     "Production omits the local draft list."
   );
   assert.equal((await fetch(origin + "/experiments/" + imageSlug)).status, 404);

@@ -54,6 +54,10 @@ type ReadingArticleProps = {
     summary: string;
     date: string;
     category: string;
+    field?: string;
+    ctf?: string;
+    vulnerability?: string;
+    challengeNumber?: number;
     event?: string;
     challenge?: string;
     difficulty?: string;
@@ -84,8 +88,7 @@ export async function ReadingArticle({
     typeof frontmatter.id === "string" ? frontmatter.id.trim() : "";
   const record =
     suppliedId ||
-    (list.href === "/notes" ? "LN-" : "EX-") +
-      String(number).padStart(3, "0");
+    (list.href === "/notes" ? "LN-" : "EX-") + String(number).padStart(3, "0");
   const revisions = Array.isArray(frontmatter.revisions)
     ? frontmatter.revisions
     : [];
@@ -99,6 +102,23 @@ export async function ReadingArticle({
   const status = frontmatter.draft
     ? "Draft"
     : (frontmatter.status ?? "Published");
+  const experiment = list.href === "/experiments";
+  const event = frontmatter.ctf || frontmatter.event;
+  const catalogue = experiment
+    ? ("/experiments" as const)
+    : list.href === "/notes"
+      ? ("/notes" as const)
+      : undefined;
+  const chips = experiment
+    ? [
+        frontmatter.field || frontmatter.category,
+        frontmatter.vulnerability,
+        frontmatter.challengeNumber === undefined
+          ? undefined
+          : "Challenge " + frontmatter.challengeNumber,
+        frontmatter.difficulty,
+      ].filter(Boolean)
+    : [];
   const annotations = Array.isArray(frontmatter.annotations)
     ? frontmatter.annotations.filter(
         (note) => typeof note === "string" && note.trim()
@@ -135,8 +155,7 @@ export async function ReadingArticle({
             <span>Rev {revision}</span>
             {frontmatter.finished && (
               <span>
-                Finished{" "}
-                <RecordDate iso={frontmatter.finished} />
+                Finished <RecordDate iso={frontmatter.finished} />
               </span>
             )}
             <span>Field {frontmatter.category}</span>
@@ -157,7 +176,37 @@ export async function ReadingArticle({
             {frontmatter.summary && (
               <p className={styles.entryIntro}>{frontmatter.summary}</p>
             )}
-            <AttractorFieldLinks tags={frontmatter.tags} />
+            {experiment && (chips.length > 0 || event) && (
+              <ul
+                className={styles.tags}
+                aria-label="Experiment details"
+                role="list"
+              >
+                {chips.map((label, index) => (
+                  <li key={index}>
+                    <span className={styles.tag + " scoop"}>{label}</span>
+                  </li>
+                ))}
+                {event && (
+                  <li>
+                    {frontmatter.ctf ? (
+                      <Link
+                        href={"/experiments?event=" + encodeURIComponent(event)}
+                        className={styles.tag + " scoop"}
+                      >
+                        {event}
+                      </Link>
+                    ) : (
+                      <span className={styles.tag + " scoop"}>{event}</span>
+                    )}
+                  </li>
+                )}
+              </ul>
+            )}
+            <AttractorFieldLinks
+              tags={frontmatter.tags}
+              {...(catalogue && { catalogue })}
+            />
             <div
               className={`prose-content ${styles.prose}`}
               data-entry-prose
@@ -195,7 +244,9 @@ export async function ReadingArticle({
                 <dt>ID</dt>
                 <dd>{record}</dd>
                 <dt>Born</dt>
-                <dd><RecordDate iso={frontmatter.date} /></dd>
+                <dd>
+                  <RecordDate iso={frontmatter.date} />
+                </dd>
                 <dt>Rev</dt>
                 <dd>{revision}</dd>
                 <dt>Status</dt>

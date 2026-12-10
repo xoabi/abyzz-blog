@@ -25,13 +25,16 @@ const slugify = (label: string) =>
     .replace(/^-|-$/g, "");
 
 export const getExperimentIndex = cache(
-  async (): Promise<ExperimentIndexEntry[]> => {
-    const entries = (await getAllExperiments()).filter(({ draft }) => !draft);
-    return entries.map((entry, index) => ({
+  async (includeDrafts = false): Promise<ExperimentIndexEntry[]> => {
+    const entries = await getAllExperiments();
+    const visible = includeDrafts
+      ? entries
+      : entries.filter(({ draft }) => !draft);
+    return visible.map((entry, index) => ({
       slug: entry.slug,
       title: entry.title,
       summary: entry.summary,
-      number: entries.length - index,
+      number: visible.length - index,
       date: entry.date,
       draft: Boolean(entry.draft),
       field: slugify(entry.field ?? entry.category ?? "misc") || "misc",

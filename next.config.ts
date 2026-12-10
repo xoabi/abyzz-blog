@@ -16,8 +16,30 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/license", destination: "/profile", permanent: true },
-      { source: "/archive/:path*", destination: "/notes/:path*", permanent: true },
-      { source: "/operations/:path*", destination: "/experiments/:path*", permanent: true },
+      {
+        source: "/archive/:path*",
+        destination: "/notes/:path*",
+        permanent: true,
+      },
+      {
+        source: "/operations/:path*",
+        destination: "/experiments/:path*",
+        permanent: true,
+      },
+    ];
+  },
+  async headers() {
+    return [
+      ...["q", "event", "ctf", "field", "tag", "difficulty"].map((key) => ({
+        source: "/experiments",
+        has: [{ type: "query" as const, key }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      })),
+      ...["q", "tag", "kind"].map((key) => ({
+        source: "/notes",
+        has: [{ type: "query" as const, key }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      })),
     ];
   },
 };

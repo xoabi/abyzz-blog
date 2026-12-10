@@ -44,10 +44,11 @@ try {
   await writeFile(
     path.join(source, "Main.md"),
     `---
-ctf: ${label}
+ctf: KPMG CTF '26
 title: Demo braces DEMO_CTF{example_value}
 field: web
-tags: [synthetic]
+tags: [base64]
+objective: Bright catalogue specimen
 summary: Bright catalogue specimen DEMO_CTF{example_value} and invented-answer-726.
 ---
 # Demo braces
@@ -64,12 +65,30 @@ hello world
 \`\`\`
 `
   );
-  for (let number = 1; number <= 31; number++) {
+  const tags = [
+    "idor",
+    "ssrf",
+    "sqli",
+    "xss",
+    "jwt",
+    "graphql",
+    "cron",
+    "base64",
+    "xor",
+    "hashing",
+    "pcap",
+    "android",
+  ];
+  for (let number = 1; number <= 26; number++) {
     await writeFile(
       path.join(source, "Example " + number + ".md"),
       `---
-ctf: ${label}
+ctf: ${number <= 19 ? "KPMG CTF '26" : "Zephyr CTF '26"}
 field: crypto
+challengeNumber: ${number}
+title: Sample ${number} crypto ${number}
+tags: [${tags[number % tags.length]}]
+difficulty: easy
 ---
 # Sample ${number}
 
@@ -77,6 +96,10 @@ A sample observation.
 `
     );
   }
+  await writeFile(
+    path.join(source, "Other.md"),
+    "Catalogue maintenance observation.\n"
+  );
   await writeFile(
     path.join(source, "Hidden draft.md"),
     `---
@@ -93,7 +116,7 @@ field: misc
     draftAssets: path.join(root, "assets"),
     report: path.join(root, "report.md"),
   });
-  assert.equal(result.written, 33);
+  assert.equal(result.written, 29);
   for (const name of (await readdir(operations)).filter((entry) =>
     entry.startsWith(prefix)
   )) {
@@ -127,17 +150,28 @@ field: misc
   assert.doesNotMatch(await page.content(), /DEMO_CTF|invented-answer-726/);
   const layout = page.getByRole("region", { name: "Filter experiments" });
   const count = layout.getByRole("status");
-  const chip = layout.getByRole("button", { name: "web", exact: true });
-  assert.match(await count.textContent(), /32 results/);
-  await page.getByRole("button", { name: "Show more" }).click();
-  assert.equal(await page.locator(".entry-index li").count(), 32);
+  const chip = layout.getByRole("button", { name: /^web / });
+  assert.equal(await count.count(), 0);
+  const kpmg = page.locator("#event-kpmg-ctf-26");
+  const zephyr = page.locator("#event-zephyr-ctf-26");
+  assert.equal(await kpmg.locator(".entry-index li").count(), 20);
+  assert.equal(await zephyr.locator(".entry-index li").count(), 7);
+  assert.equal(await page.locator("#other-experiments").count(), 1);
+  await page.getByText("More tags", { exact: true }).click();
+  assert.equal(
+    await page.locator(".catalogue-disclosure").getAttribute("open"),
+    ""
+  );
+  await kpmg.locator("summary").click();
+  assert.equal(await kpmg.getAttribute("open"), null);
+  await kpmg.locator("summary").click();
   await chip.focus();
   await page.keyboard.press("Enter");
   await page.waitForURL("**/experiments?field=web");
   await page.waitForFunction(
     () =>
       document.querySelector(".experiment-filters [role=status]")
-        ?.textContent === "1 result"
+        ?.textContent === "1 of 28 writeups"
   );
   assert.equal(await chip.getAttribute("aria-pressed"), "true");
   const search = layout.getByRole("searchbox");
@@ -149,10 +183,23 @@ field: misc
   );
   await page.reload();
   assert.equal(await search.inputValue(), "bright catalogue");
-  assert.equal(await count.textContent(), "1 result");
+  assert.equal(await count.textContent(), "1 of 28 writeups");
+  const filtered = await page.request.get(page.url());
+  assert.match(filtered.headers()["x-robots-tag"], /noindex/);
+  assert.equal(
+    await page.locator('link[rel="canonical"]').getAttribute("href"),
+    origin + "/experiments"
+  );
   await search.fill("absent");
   await page.getByText("No entries match.").waitFor();
-  await search.fill("synthetic");
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await page.getByRole("button", { name: /^Zephyr CTF '26 / }).click();
+  await page.waitForURL(
+    (url) => url.searchParams.get("event") === "Zephyr CTF '26"
+  );
+  await count.getByText("7 of 28 writeups").waitFor();
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await search.fill("bright catalogue");
   await page.getByRole("link", { name: /Demo braces/ }).click();
   await page.locator(".obsidian-callout mark").getByText("Marked").waitFor();
   await page.getByRole("button", { name: /copy/i }).first().waitFor();
@@ -172,7 +219,7 @@ field: misc
   const index = await page.request.get(origin + "/experiments/index.json");
   assert.doesNotMatch(await index.text(), /DEMO_CTF|invented-answer-726/);
   assert.equal(index.headers()["x-robots-tag"], "noindex");
-  assert.equal((await index.json()).length, 32);
+  assert.equal((await index.json()).length, 28);
   assert.doesNotMatch(
     await (await page.request.get(origin + "/sitemap.xml")).text(),
     /DEMO_CTF|invented-answer-726/
@@ -180,7 +227,7 @@ field: misc
   const hidden = await page.request.get(origin + "/experiments/" + hiddenSlug);
   assert.equal(hidden.status(), 404);
   console.log(
-    "PASS in-place production build of synthetic Markdown, filter keyboard, search, URL, pagination and draft exclusion"
+    "PASS two synthetic events with 20 and 7 entries, grouping, keyboard filtering, search, flag-safe metadata and draft exclusion"
   );
 } finally {
   await browser?.close();

@@ -518,6 +518,42 @@ body {
 .filter-chip:focus-visible {
   mask: none;
 }
+.filter-count {
+  white-space: nowrap;
+}
+.catalogue-clear {
+  justify-self: start;
+}
+.catalogue-section,
+.catalogue-empty {
+  margin-block: 24px;
+}
+.catalogue-section h2 {
+  font-size: calc(26px * var(--text-scale));
+  font-weight: 700;
+}
+.catalogue-event,
+.catalogue-event-links {
+  margin-block: 12px;
+}
+.catalogue-event {
+  scroll-margin-block-start: 1rem;
+}
+.catalogue-event summary,
+.catalogue-disclosure summary {
+  width: fit-content;
+  max-width: 100%;
+}
+.catalogue-event .entry-index,
+.catalogue-section > .entry-index {
+  margin-block-start: 8px;
+}
+.catalogue-disclosure {
+  margin-block-start: 7px;
+}
+.catalogue-disclosure > div {
+  margin-block-start: 7px;
+}
 .pulley {
   position: absolute;
   left: 0;

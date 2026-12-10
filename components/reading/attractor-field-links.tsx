@@ -2,7 +2,13 @@ import { attractorFieldHref, getAttractorFields } from "@/lib/attractor-fields";
 import Link from "next/link";
 import styles from "./reading.module.css";
 
-export function AttractorFieldLinks({ tags }: { tags: unknown }) {
+export function AttractorFieldLinks({
+  tags,
+  catalogue,
+}: {
+  tags: unknown;
+  catalogue?: "/notes" | "/experiments";
+}) {
   const fields = getAttractorFields(tags);
   if (!fields.length) return null;
 
@@ -11,7 +17,11 @@ export function AttractorFieldLinks({ tags }: { tags: unknown }) {
       {fields.map(({ name, slug }) => (
         <li key={slug}>
           <Link
-            href={attractorFieldHref(slug)}
+            href={
+              catalogue
+                ? catalogue + "?tag=" + encodeURIComponent(slug)
+                : attractorFieldHref(slug)
+            }
             prefetch={false}
             scroll={false}
             className={`${styles.tag} scoop`}

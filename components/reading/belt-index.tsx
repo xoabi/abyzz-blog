@@ -18,16 +18,18 @@ export function BeltIndex({
   empty = "No entries logged yet.",
 }: {
   items: BeltItem[];
-  heading?: string;
+  heading?: string | null;
   trailing?: ReactNode;
   empty?: string;
 }) {
   return (
     <section className="entry-index">
-      <header className="caps">
-        <h2>{heading}</h2>
-        {trailing}
-      </header>
+      {(heading || trailing) && (
+        <header className="caps">
+          {heading && <h2>{heading}</h2>}
+          {trailing}
+        </header>
+      )}
       {items.length ? (
         <ol>
           {items.map(

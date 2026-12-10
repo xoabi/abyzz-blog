@@ -5,6 +5,8 @@ import type { Metadata } from "next";
 import { ReadingList } from "@/components/reading/reading-list";
 import { numberReadingEntries } from "@/components/reading/reading-format";
 import type { ReactNode } from "react";
+import { Catalogue } from "@/components/reading/catalogue";
+import { getAttractorFields } from "@/lib/attractor-fields";
 
 export const metadata: Metadata = createMetadata({
   title: sitePages.notes.label,
@@ -13,8 +15,19 @@ export const metadata: Metadata = createMetadata({
   path: sitePages.notes.href,
 });
 
-export default async function ArchivePage(): Promise<ReactNode> {
+export default async function NotesPage(): Promise<ReactNode> {
   const entries = await getAllNotes();
+  const index = entries.map(
+    ({ slug, title, summary, date, tags, draft }, offset) => ({
+      slug,
+      title,
+      summary,
+      date,
+      number: entries.length - offset,
+      tags: getAttractorFields(tags),
+      draft: Boolean(draft),
+    })
+  );
 
   return (
     <ReadingList
@@ -22,6 +35,7 @@ export default async function ArchivePage(): Promise<ReactNode> {
       title={sitePages.notes.label}
       description="Technical notes, research, and references worth keeping."
       path={sitePages.notes.href}
+      index={<Catalogue entries={index} mode="notes" />}
     />
   );
 }
