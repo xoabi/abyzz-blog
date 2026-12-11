@@ -34,7 +34,7 @@ At 1024 px and wider, `--scale` is 0.82. Desktop type, spacing, cut-outs and con
 
 Solid surfaces use concave scoops. The masthead has a Scotch rule. Entry index belts, pulley outlines, dot leaders, and footer perforations use the neutral perforation tone. The ruler track and player seek track use the same tone. The active ruler thumb and seek progress take the selected field accent. The scroll ruler reports document position and current article section. Focus adopts a visible accent outline. The reading panel and player follow the same surface language and return focus to their own controls on Escape.
 
-Entries have collapsible contents at narrow widths, annotations and a provenance section with the record ID, date, revision and source digest. D-Mail opens a local email composer. About has three unboxed ledgers for recent records, CTF events and members. The profile provides the author's bio and social tickets.
+Note and experiment entries have collapsible contents at narrow widths, annotations and a Provenance section showing ID, Born, Status and Field. Their breadcrumbs contain the record ID and link to the experiment event when present. Topic tags are the only chips on those entries. D-Mail opens a local email composer. About has three unboxed ledgers for recent records, CTF events and members. The profile provides the author's bio and social tickets.
 
 Lab Notes and Experiments share the belt catalogue and URL-synced filters. Experiments groups numbered challenges by event and field. Lab Notes Takes pair a subject and one-line verdict with a cut-out Alpha, Beta or Mixed stamp. Entry and ledger dates display as DD/MM/YYYY.
 

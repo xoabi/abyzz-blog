@@ -257,9 +257,12 @@
 .entryHeader {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
-  grid-template-areas: "title meter" "details meter";
+  grid-template-areas: "title meter";
   align-items: end;
   column-gap: calc(30 * var(--design-px));
+}
+.entryHeader:has(.entryMeta) {
+  grid-template-areas: "title meter" "details meter";
 }
 .entryHeadline {
   grid-area: title;
@@ -271,6 +274,9 @@
       var(--font-garamond),
     serif;
   letter-spacing: -0.03em;
+}
+.entryHeader:not(:has(.entryMeta)) h1 {
+  text-wrap: balance;
 }
 .entryHeader :global(.record-meter) {
   grid-area: meter;
@@ -285,7 +291,6 @@
 }
 .entryKicker,
 .entryMeta {
-  grid-area: details;
   font: 400 var(--ui-medium)/1.5 var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
@@ -293,6 +298,7 @@
   color: var(--ink-dim);
 }
 .entryMeta {
+  grid-area: details;
   display: flex;
   flex-wrap: wrap;
   gap: 2px calc(10 * var(--design-px));
@@ -603,9 +609,15 @@
 }
 @media (max-width: 640px) {
   .entryHeader {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "meter";
+    row-gap: calc(8 * var(--design-px));
+  }
+  .entryHeader:has(.entryMeta) {
     grid-template-columns: minmax(0, 1fr) max(calc(100 * var(--design-px)), 34%);
     grid-template-areas: "title meter" "details details";
     column-gap: calc(12 * var(--design-px));
+    row-gap: 0;
   }
   .entryHeader h1 {
     font-size: calc(clamp(calc(34 * var(--design-px)), 10vw, calc(54 * var(--design-px))) * var(--text-scale));
@@ -613,6 +625,9 @@
   .entryHeader :global(.record-meter) {
     width: 100%;
     container-type: inline-size;
+  }
+  .entryHeader:not(:has(.entryMeta)) :global(.record-meter) {
+    max-width: 10rem;
   }
   .entryHeader :global(.divergence-meter) {
     --tube-size: min(calc(32 * var(--design-px)), 100cqw / (var(--tube-cells) * 0.58 + 0.14));

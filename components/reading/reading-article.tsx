@@ -58,20 +58,13 @@ type ReadingArticleProps = {
     category: string;
     field?: string;
     ctf?: string;
-    vulnerability?: string;
-    challengeNumber?: number;
     event?: string;
-    challenge?: string;
-    difficulty?: string;
     finished?: string;
     status?: string;
-    points?: string | number;
     tags?: string[];
     draft?: boolean;
     take?: TakeFields;
     annotations?: string[];
-    revision?: string;
-    revisions?: string[];
   };
   children: ReactNode;
 };
@@ -92,36 +85,17 @@ export async function ReadingArticle({
   const record =
     suppliedId ||
     (list.href === "/notes" ? "LN-" : "EX-") + String(number).padStart(3, "0");
-  const revisions = Array.isArray(frontmatter.revisions)
-    ? frontmatter.revisions
-    : [];
-  const lastRevision = revisions.findLast(
-    (value) => typeof value === "string" && value.trim()
-  );
-  const revision =
-    typeof frontmatter.revision === "string" && frontmatter.revision.trim()
-      ? frontmatter.revision
-      : lastRevision || "A";
   const status = frontmatter.draft
     ? "Draft"
     : (frontmatter.status ?? "Published");
   const experiment = list.href === "/experiments";
-  const event = frontmatter.ctf || frontmatter.event;
+  const event = experiment ? frontmatter.ctf || frontmatter.event : undefined;
+  const project = list.href === "/projects";
   const catalogue = experiment
     ? ("/experiments" as const)
     : list.href === "/notes"
       ? ("/notes" as const)
       : undefined;
-  const chips = experiment
-    ? [
-        frontmatter.field || frontmatter.category,
-        frontmatter.vulnerability,
-        frontmatter.challengeNumber === undefined
-          ? undefined
-          : "Challenge " + frontmatter.challengeNumber,
-        frontmatter.difficulty,
-      ].filter(Boolean)
-    : [];
   const annotations = Array.isArray(frontmatter.annotations)
     ? frontmatter.annotations.filter(
         (note) => typeof note === "string" && note.trim()
@@ -141,6 +115,21 @@ export async function ReadingArticle({
               <Link href={list.href} scroll={false}>
                 {list.title}
               </Link>{" "}
+              {event && (
+                <>
+                  /{" "}
+                  {frontmatter.ctf ? (
+                    <Link
+                      href={"/experiments?event=" + encodeURIComponent(event)}
+                      scroll={false}
+                    >
+                      {event}
+                    </Link>
+                  ) : (
+                    event
+                  )}{" "}
+                </>
+              )}
               / {record}
             </div>
             <h1>{frontmatter.title}</h1>
@@ -151,26 +140,22 @@ export async function ReadingArticle({
             builtAt={METER_RENDER_TIME}
             record
           />
-          <div className={styles.entryMeta}>
-            <span>
-              Born <RecordDate iso={frontmatter.date} />
-            </span>
-            <span>Rev {revision}</span>
-            {frontmatter.finished && (
+          {project && (
+            <div className={styles.entryMeta}>
               <span>
-                Finished <RecordDate iso={frontmatter.finished} />
+                Born <RecordDate iso={frontmatter.date} />
               </span>
-            )}
-            <span>Field {frontmatter.category}</span>
-            <span>Status {frontmatter.draft ? "DRAFT" : status}</span>
-            <span>{observationTime(source)}</span>
-            {frontmatter.event && <span>{frontmatter.event}</span>}
-            {frontmatter.challenge && <span>{frontmatter.challenge}</span>}
-            {frontmatter.difficulty && <span>{frontmatter.difficulty}</span>}
-            {frontmatter.points !== undefined && (
-              <span>{frontmatter.points} points</span>
-            )}
-          </div>
+              <span>Rev A</span>
+              {frontmatter.finished && (
+                <span>
+                  Finished <RecordDate iso={frontmatter.finished} />
+                </span>
+              )}
+              <span>Field {frontmatter.category}</span>
+              <span>Status {frontmatter.draft ? "DRAFT" : status}</span>
+              <span>{observationTime(source)}</span>
+            </div>
+          )}
         </header>
 
         <div className={styles.entryColumns}>
@@ -195,33 +180,6 @@ export async function ReadingArticle({
             )}
             {frontmatter.summary && (
               <p className={styles.entryIntro}>{frontmatter.summary}</p>
-            )}
-            {experiment && (chips.length > 0 || event) && (
-              <ul
-                className={styles.tags}
-                aria-label="Experiment details"
-                role="list"
-              >
-                {chips.map((label, index) => (
-                  <li key={index}>
-                    <span className={styles.tag + " scoop"}>{label}</span>
-                  </li>
-                ))}
-                {event && (
-                  <li>
-                    {frontmatter.ctf ? (
-                      <Link
-                        href={"/experiments?event=" + encodeURIComponent(event)}
-                        className={styles.tag + " scoop"}
-                      >
-                        {event}
-                      </Link>
-                    ) : (
-                      <span className={styles.tag + " scoop"}>{event}</span>
-                    )}
-                  </li>
-                )}
-              </ul>
             )}
             <AttractorFieldLinks
               tags={frontmatter.tags}
@@ -267,14 +225,22 @@ export async function ReadingArticle({
                 <dd>
                   <RecordDate iso={frontmatter.date} />
                 </dd>
-                <dt>Rev</dt>
-                <dd>{revision}</dd>
+                {project && (
+                  <>
+                    <dt>Rev</dt>
+                    <dd>A</dd>
+                  </>
+                )}
                 <dt>Status</dt>
                 <dd>{status}</dd>
                 <dt>Field</dt>
-                <dd>{frontmatter.category}</dd>
-                <dt>SHA-256</dt>
-                <dd>{sha256}</dd>
+                <dd>{frontmatter.field ?? frontmatter.category}</dd>
+                {project && (
+                  <>
+                    <dt>SHA-256</dt>
+                    <dd>{sha256}</dd>
+                  </>
+                )}
               </dl>
             </section>
           </aside>

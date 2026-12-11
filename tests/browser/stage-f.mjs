@@ -264,13 +264,16 @@ try {
     await utility.evaluate(() => navigator.clipboard.readText()),
     /file evidence\.zip/
   );
-  assert.match(
-    await utility.getByRole("region", { name: "Provenance" }).innerText(),
-    /[0-9a-f]{64}/
-  );
-  console.log(
-    "D-Mail and code clipboard, mailto target and SHA-256 provenance passed"
-  );
+  for (const route of ["/experiments/example-operation", "/notes/example-note"]) {
+    await utility.goto(new URL(route, origin).href);
+    assert.deepEqual(
+      await utility.getByRole("region", { name: "Provenance" }).locator("dt").allTextContents(),
+      ["ID", "Born", "Status", "Field"]
+    );
+    assert.equal(await utility.getByText(/^Observation time:/).count(), 0);
+    assert.equal(await utility.getByRole("list", { name: "Experiment details" }).count(), 0);
+  }
+  console.log("D-Mail and code clipboard, mailto target and entry provenance passed");
   for (const [label, path] of routes) {
     await utility.goto(new URL(path, origin).href);
     await utility.locator("main h1:visible").waitFor();
