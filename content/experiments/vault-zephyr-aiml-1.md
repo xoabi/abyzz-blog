@@ -44,16 +44,11 @@ challengeNumber: 1
 
   
 | Phrase | Meaning |
-
-|---|---|
-
-| "secret **2D** flag" | The real data is two-dimensional (an image or plot of text) |
-
-| "blasted it across **multi-dimensions**" | It was embedded into a much higher-dimensional space |
-
-| "**reduce the coordinate space**" | Dimensionality reduction, e.g. PCA |
-
-| "Slice through the signal" | Project onto the axes that carry the variance |
+| --- | --- |
+| "secret **2D** flag" | The real data is two-dimensional (an image or a 2D plot of text). |
+| "blasted it across **multi-dimensions**" | The data was embedded into a much higher-dimensional space. |
+| "**reduce the coordinate space**" | Dimensionality reduction, e.g. PCA. |
+| "Slice through the signal" | Project onto the axes that capture the most variance. 
 
   
 ---
