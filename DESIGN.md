@@ -28,7 +28,7 @@ The three reading measures are 54ch, 66ch and 80ch. Reading settings support 85�
 
 `--font-ui` uses the preloaded Latin VT323 regular face, based on the DEC VT320 terminal bitmap. UI labels have 24, 27 and 29 px base sizes. The masthead uses a 28 px base size at standard widths. Pixel text rounds to the device pixel grid after design and reading size adjustments. Labels use zero extra tracking, native weight and speed-oriented text rendering. The evidence tag rotates 2° as one piece, including its lettering and meter. DotGothic16 covers Japanese glyphs, and code uses a system monospace face.
 
-At 1024 px and wider, `--scale` is 0.9. The desktop type, spacing, cut-outs and container sizes use this factor. The reading size control applies its 85–140% range to that baseline. Below 1024 px the factor is 1.
+At 1024 px and wider, `--scale` is 0.82. Desktop type, spacing, cut-outs and container sizes use this factor. The reading size control applies its 85–140% range to that baseline, with a 16 px floor for entry prose. Below 1024 px the factor is 1.
 
 ## Edges and controls
 

@@ -43,13 +43,14 @@
   --text-primary: var(--ink);
   --font-ui: var(--font-pixel), "Pixel UI Fallback", var(--font-japanese), sans-serif;
   --scale: 1;
+  --prose-floor: 0px;
   --design-px: calc(1px * var(--scale));
   --design-rem: calc(1rem * var(--scale));
   --device-pixel: 1px;
   --ui-grid: var(--device-pixel);
-  --ui-small: round(nearest, calc(var(--ui-small-base, 24px) * var(--text-scale)), var(--ui-grid));
-  --ui-medium: round(nearest, calc(var(--ui-medium-base, 27px) * var(--text-scale)), var(--ui-grid));
-  --ui-large: round(nearest, calc(var(--ui-large-base, 29px) * var(--text-scale)), var(--ui-grid));
+  --ui-small: round(nearest, calc(var(--ui-small-base, 24px) * var(--scale) * var(--text-scale)), var(--ui-grid));
+  --ui-medium: round(nearest, calc(var(--ui-medium-base, 27px) * var(--scale) * var(--text-scale)), var(--ui-grid));
+  --ui-large: round(nearest, calc(var(--ui-large-base, 29px) * var(--scale) * var(--text-scale)), var(--ui-grid));
   --dur-base: 200ms;
   --sk-card: var(--bg-raised);
   --sk-ink: var(--ink);
@@ -60,7 +61,10 @@
 }
 
 @media (min-width: 1024px) {
-  :root { --scale: 0.9; }
+  :root {
+    --scale: 0.82;
+    --prose-floor: 16px;
+  }
 }
 
 @media (min-resolution: 1.25dppx) {
@@ -79,34 +83,34 @@
 /* Pick the nearest crisp VT323 strike at each desktop device resolution. */
 @media (min-width: 1024px) {
   :root {
-    --ui-small-base: max(calc(24 * var(--design-px)), 24px);
-    --ui-medium-base: max(calc(27 * var(--design-px)), 25px);
-    --ui-large-base: max(calc(29 * var(--design-px)), 27px);
-    --ui-nav-base: 28px;
+    --ui-small-base: 26.5px;
+    --ui-medium-base: 28px;
+    --ui-large-base: 30px;
+    --ui-nav-base: 31px;
   }
 }
 @media (min-width: 1024px) and (min-resolution: 1.25dppx) {
   :root {
-    --ui-small-base: 24px;
-    --ui-medium-base: 26.4px;
-    --ui-large-base: 28.8px;
-    --ui-nav-base: 27.2px;
+    --ui-small-base: 26.5px;
+    --ui-medium-base: 29px;
+    --ui-large-base: 32px;
+    --ui-nav-base: 30px;
   }
 }
 @media (min-width: 1024px) and (min-resolution: 1.5dppx) {
   :root {
-    --ui-small-base: 24.666667px;
-    --ui-medium-base: 27px;
-    --ui-large-base: 29px;
-    --ui-nav-base: 25.333333px;
+    --ui-small-base: 27.5px;
+    --ui-medium-base: 30px;
+    --ui-large-base: 32px;
+    --ui-nav-base: 28px;
   }
 }
 @media (min-width: 1024px) and (min-resolution: 2dppx) {
   :root {
-    --ui-small-base: 25px;
-    --ui-medium-base: 25px;
-    --ui-large-base: 27.5px;
-    --ui-nav-base: calc(28 * var(--design-px));
+    --ui-small-base: 28px;
+    --ui-medium-base: 28px;
+    --ui-large-base: 30.5px;
+    --ui-nav-base: 28px;
   }
 }
 

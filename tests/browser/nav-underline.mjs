@@ -7,7 +7,7 @@ export function underlineFits(link) {
   bounds.selectNodeContents(label);
   const text = bounds.getBoundingClientRect();
   const ink = getComputedStyle(link, "::after");
-  const scale = innerWidth >= 1024 ? 0.9 : 1;
+  const scale = innerWidth >= 1024 ? 0.82 : 1;
   if (
     ink.content === "none" ||
     ink.height !== "3px" ||

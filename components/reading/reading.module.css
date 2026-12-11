@@ -34,7 +34,7 @@
 .prose {
   margin-top: calc(24 * var(--design-px));
   color: var(--ink);
-  font-size: calc(21 * var(--design-px) * var(--text-scale));
+  font-size: var(--entry-prose-size);
   line-height: var(--leading);
   letter-spacing: var(--tracking);
   font-weight: var(--prose-weight);
@@ -212,6 +212,8 @@
 }
 
 .entryPage {
+  --entry-prose-base: calc(21 * var(--design-px));
+  --entry-prose-size: max(var(--prose-floor), calc(var(--entry-prose-base) * var(--text-scale)));
   --entry-sidebar: clamp(calc(120 * var(--design-px)), 11vw, calc(170 * var(--design-px)));
   --entry-gap: clamp(calc(18 * var(--design-px)), 2.3vw, calc(40 * var(--design-px)));
   width: 100%;
@@ -310,7 +312,7 @@
   gap: calc(26 * var(--design-px)) var(--entry-gap);
   margin-block-start: calc(36 * var(--design-px));
   font-family: var(--font-garamond), serif;
-  font-size: calc(21 * var(--design-px) * var(--text-scale));
+  font-size: var(--entry-prose-size);
 }
 .entryColumn {
   grid-area: article;
@@ -568,9 +570,8 @@
   .entryHeader h1 {
     font-size: calc(var(--folio-type) * 5.6 * var(--text-scale));
   }
-  .prose,
-  .entryColumns {
-    font-size: calc(var(--folio-type) * 1.05 * var(--text-scale));
+  .entryPage {
+    --entry-prose-base: calc(var(--folio-type) * 1.05);
   }
 }
 

@@ -142,7 +142,7 @@ body {
   display: flex;
   gap: round(nearest, calc(6 * var(--design-px)), var(--device-pixel));
   align-items: baseline;
-  font: 400 round(nearest, calc(var(--ui-nav-base, 28px) * var(--text-scale)), var(--ui-grid)) var(--font-ui);
+  font: 400 round(nearest, calc(var(--ui-nav-base, 28px) * var(--scale) * var(--text-scale)), var(--ui-grid)) var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
   letter-spacing: 0;
@@ -154,9 +154,14 @@ body {
 .folio-nav .index-number {
   font-size: round(nearest, calc(17px * var(--text-scale)), var(--ui-grid));
 }
+@media (min-width: 1024px) {
+  .folio-nav .index-number {
+    font-size: round(nearest, calc(19 * var(--design-px) * var(--text-scale)), var(--ui-grid));
+  }
+}
 @media (min-width: 1024px) and (min-resolution: 1.5dppx) {
   .folio-nav .index-number {
-    font-size: round(nearest, calc(18px * var(--text-scale)), var(--ui-grid));
+    font-size: round(nearest, calc(20 * var(--design-px) * var(--text-scale)), var(--ui-grid));
   }
 }
 .index-number {
