@@ -54,5 +54,6 @@ ZzFX cues are opt-in. They indicate button interaction or state changes, and the
 | Serif display face | EB Garamond carries the notebook’s editorial hierarchy and oversized wordmark. |
 | Pixel fonts | VT323 separates labels from prose, DotGothic16 covers Japanese glyphs, and Doto gives numeric displays a consistent voice. |
 | Lab badge | The supplied vectorisation is the settings affordance and anchors the theme. The gear rotates inside the fixed outline. |
+| Ruler readout | The temporary position label uses a plain raised rectangle so its compact text stays clear alongside the thin scroll track. |
 
 Sources, licences and permissions are tracked in [Sources and credits](SOURCES_AND_CREDITS.md).

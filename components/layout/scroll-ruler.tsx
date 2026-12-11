@@ -11,11 +11,20 @@ import {
 import { usePathname } from "next/navigation";
 
 const ticks = Array.from({ length: 11 }, (_, index) => index);
-const initial = { maximum: 0, percent: 0, thumb: 40, offset: 0, heading: "" };
+const initial = {
+  maximum: 0,
+  percent: 0,
+  thumb: 40,
+  offset: 0,
+  heading: "",
+  readoutTop: 0,
+  readoutFits: false,
+};
 
 export function ScrollRuler() {
   const path = usePathname();
   const track = useRef<HTMLDivElement>(null);
+  const readout = useRef<HTMLSpanElement>(null);
   const drag = useRef<{ pointer: number; inset: number } | null>(null);
   const [position, setPosition] = useState(initial);
   const [engaged, setEngaged] = useState(false);
@@ -24,12 +33,14 @@ export function ScrollRuler() {
 
   useEffect(() => {
     const rail = track.current;
-    if (!rail) return;
+    const display = readout.current;
+    if (!rail || !display) return;
     const media = matchMedia("(hover: hover) and (pointer: fine)");
     const entryRoute = /^\/(notes|experiments)\//.test(path);
     let prose: Element | null = null;
     let headings: HTMLElement[] = [];
     const masthead = document.querySelector(".folio-head");
+    const footer = document.querySelector(".folio-footer");
     let idle: ReturnType<typeof setTimeout>;
     let frame = 0;
 
@@ -52,26 +63,42 @@ export function ScrollRuler() {
       const thumb = Math.round(
         Math.min(length, Math.max(40, (length * viewport) / root.scrollHeight))
       );
-      const threshold = (masthead?.getBoundingClientRect().bottom ?? 0) + 36;
+      const mastheadEnd = masthead?.getBoundingClientRect().bottom ?? 0;
+      const threshold = mastheadEnd + 36;
       let active = headings[0];
       for (const heading of headings) {
         if (heading.getBoundingClientRect().top > threshold) break;
         active = heading;
       }
       if (maximum && scrollY >= maximum - 2) active = headings.at(-1)!;
+      const offset = Math.round(fraction * (length - thumb));
+      const railTop = rail!.getBoundingClientRect().top;
+      const readoutHeight = display!.offsetHeight;
+      const footerStart = footer?.getBoundingClientRect().top ?? viewport;
+      const readoutMin = Math.ceil(Math.max(0, mastheadEnd) + 4 - railTop);
+      const readoutMax = Math.floor(
+        Math.min(viewport, footerStart) - 4 - railTop - readoutHeight
+      );
       const next = {
         maximum,
         thumb,
         percent: Math.round(fraction * 100),
-        offset: Math.round(fraction * (length - thumb)),
+        offset,
         heading: active?.textContent?.trim() ?? "",
+        readoutTop: Math.max(
+          readoutMin,
+          Math.min(readoutMax, Math.round(offset + (thumb - readoutHeight) / 2))
+        ),
+        readoutFits: readoutMin <= readoutMax,
       };
       setPosition((current) =>
         current.maximum === next.maximum &&
         current.thumb === next.thumb &&
         current.percent === next.percent &&
         current.offset === next.offset &&
-        current.heading === next.heading
+        current.heading === next.heading &&
+        current.readoutTop === next.readoutTop &&
+        current.readoutFits === next.readoutFits
           ? current
           : next
       );
@@ -95,6 +122,7 @@ export function ScrollRuler() {
     const observer = new ResizeObserver(queue);
     observer.observe(document.body);
     observer.observe(rail);
+    observer.observe(display);
     media.addEventListener("change", updatePointer);
     window.addEventListener("resize", queue);
     window.addEventListener("scroll", show, { passive: true });
@@ -213,10 +241,16 @@ export function ScrollRuler() {
         </span>
         <span className="scroll-ruler-thumb" aria-hidden="true">
           <span className="scroll-ruler-marker scoop" />
-          <span className="scroll-ruler-readout scoop">
-            {value}
-            {position.heading && <span>{position.heading}</span>}
-          </span>
+        </span>
+        <span
+          ref={readout}
+          className="scroll-ruler-readout"
+          data-fits={position.readoutFits}
+          style={{ top: position.readoutTop }}
+          aria-hidden="true"
+        >
+          {value}
+          {position.heading && <span>{position.heading}</span>}
         </span>
       </div>
     </aside>
