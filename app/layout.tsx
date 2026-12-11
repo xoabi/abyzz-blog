@@ -1,7 +1,8 @@
 import { MeterHistoryProvider } from "@/components/ui/evidence-meter";
 import localFont from "next/font/local";
 import Link from "next/link";
-import { baseMetadata } from "@/lib/metadata";
+import { LAUNCH_DATE } from "@/lib/config";
+import { baseMetadata, siteConfig } from "@/lib/metadata";
 import {
   AttractorFieldLabel,
   ReadingPreferences,
@@ -121,7 +122,12 @@ export default function RootLayout({
               <WorldlineContent>{children}</WorldlineContent>
             </MeterHistoryProvider>
             <footer className="folio-footer">
-              <span className="caps">El Psy Kongroo</span>
+              <div className="folio-footer-signature">
+                <span className="caps">El Psy Kongroo</span>
+                <small className="folio-copyright">
+                  © {LAUNCH_DATE.slice(0, 4)} {siteConfig.authors[0].name}
+                </small>
+              </div>
               <div className="folio-footer-actions">
                 <Link href="/profile" prefetch={false} scroll={false}>
                   Profile

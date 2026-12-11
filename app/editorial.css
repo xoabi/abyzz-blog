@@ -190,6 +190,7 @@ body {
 }
 .field-label,
 .folio-footer-actions,
+.folio-copyright,
 .entry-index header a:not(.stub) {
   font: 400 var(--ui-small) var(--font-ui);
   font-synthesis: none;
@@ -206,6 +207,12 @@ body {
   border-top: 7px dotted var(--perforation);
   padding-top: calc(14 * var(--design-px));
   padding-bottom: calc(24 * var(--design-px));
+}
+.folio-footer-signature {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 calc(16 * var(--design-px));
 }
 .folio-footer .caps,
 .entry-index h2 {
