@@ -1,10 +1,10 @@
 .lab-player {
   position: fixed;
   z-index: 9;
-  left: 16px;
+  left: calc(16 * var(--design-px));
   bottom: max(
     env(safe-area-inset-bottom),
-    calc(22px + var(--player-lift, 0px))
+    calc(calc(22 * var(--design-px)) + var(--player-lift, 0px))
   );
   color: var(--ink);
   view-transition-name: lab-player;
@@ -19,28 +19,28 @@
   cursor: pointer;
 }
 .lab-player-toggle {
-  width: 56px;
-  height: 56px;
+  width: calc(56 * var(--design-px));
+  height: calc(56 * var(--design-px));
   background: var(--bg-raised);
 }
 .lab-player-equaliser {
   display: flex;
   align-items: end;
   gap: 3px;
-  height: 22px;
+  height: calc(22 * var(--design-px));
 }
 .lab-player-equaliser i {
   display: block;
   width: 4px;
-  height: 12px;
+  height: calc(12 * var(--design-px));
   background: var(--accent);
   transform-origin: bottom;
 }
 .lab-player-equaliser i:nth-child(2) {
-  height: 22px;
+  height: calc(22 * var(--design-px));
 }
 .lab-player-equaliser i:nth-child(3) {
-  height: 16px;
+  height: calc(16 * var(--design-px));
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-reading-motion="reduce"])
@@ -68,21 +68,21 @@
   }
 }
 .lab-player-panel {
-  width: min(372px, calc(100vw - 32px));
+  width: min(calc(372 * var(--design-px)), calc(100vw - calc(32 * var(--design-px))));
   container-type: inline-size;
   max-height: max(
-    48px,
+    calc(48 * var(--design-px)),
     min(
-      560px,
-      calc(100dvh - 140px),
-      calc(100dvh - var(--player-lift, 0px) - 22px - var(--masthead-clearance))
+      calc(560 * var(--design-px)),
+      calc(100dvh - calc(140 * var(--design-px))),
+      calc(100dvh - var(--player-lift, 0px) - calc(22 * var(--design-px)) - var(--masthead-clearance))
     )
   );
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--perforation) var(--bg-raised);
   background: var(--bg-raised);
-  padding: 18px 20px 12px;
+  padding: calc(18 * var(--design-px)) calc(20 * var(--design-px)) calc(12 * var(--design-px));
   font: 400 var(--ui-small) / 1.3 var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
@@ -90,7 +90,7 @@
   transform-origin: bottom left;
 }
 html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
-  width: min(372px, calc(100vw - 58px));
+  width: min(calc(372 * var(--design-px)), calc(100vw - calc(58 * var(--design-px))));
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-reading-motion="reduce"]) .lab-player-panel {
@@ -125,7 +125,7 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
 .lab-player-fields {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: calc(6 * var(--design-px));
   flex-wrap: nowrap;
   color: var(--ink-dim);
 }
@@ -140,12 +140,12 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
   white-space: nowrap;
 }
 .lab-player-field-caption {
-  margin-block: calc(5px - 0.12em) calc(12px - 0.12em);
+  margin-block: calc(calc(5 * var(--design-px)) - 0.12em) calc(calc(12 * var(--design-px)) - 0.12em);
   color: var(--ink-dim);
 }
 .lab-player-fields .lab-player-key:not(.lab-player-close) {
   width: auto;
-  padding-inline: 9px;
+  padding-inline: calc(9 * var(--design-px));
 }
 .lab-player-fields button[aria-pressed="true"] {
   background: var(--accent);
@@ -158,19 +158,19 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
   align-items: center;
 }
 .lab-player-title {
-  gap: 16px;
+  gap: calc(16 * var(--design-px));
 }
 .lab-player-number {
-  --corner: 7px;
+  --corner: calc(7 * var(--design-px));
   flex: none;
-  padding: 2px 10px;
-  inline-size: 74px;
+  padding: 2px calc(10 * var(--design-px));
+  inline-size: calc(74 * var(--design-px));
   text-align: center;
   white-space: nowrap;
   background: var(--bg);
   color: var(--accent);
   font:
-    800 40px/1.1 var(--font-display),
+    800 round(nearest, calc(40 * var(--design-px)), var(--ui-grid))/1.1 var(--font-display),
     sans-serif;
   font-variation-settings: "ROND" 50;
 }
@@ -185,17 +185,17 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
   -webkit-line-clamp: 2;
   color: var(--ink);
   font:
-    700 calc(21px * var(--text-scale)) / 1.3 var(--font-garamond),
+    700 calc(21 * var(--design-px) * var(--text-scale)) / 1.3 var(--font-garamond),
     serif;
 }
 .lab-player-credit > span {
   display: block;
 }
 .lab-player-key {
-  --corner: 7px;
+  --corner: calc(7 * var(--design-px));
   flex: none;
-  width: 46px;
-  height: 46px;
+  width: calc(46 * var(--design-px));
+  height: calc(46 * var(--design-px));
   background: var(--key-fill);
   color: var(--accent);
 }
@@ -210,14 +210,14 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
 }
 .lab-player-close {
   margin-inline-start: auto;
-  width: 44px;
-  height: 44px;
+  width: calc(44 * var(--design-px));
+  height: calc(44 * var(--design-px));
   background: var(--key-fill);
   color: var(--ink);
 }
 .lab-player-transport {
-  gap: 10px;
-  margin-top: 14px;
+  gap: calc(10 * var(--design-px));
+  margin-top: calc(14 * var(--design-px));
 }
 .lab-player-play {
   background: var(--accent);
@@ -233,7 +233,7 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
   /* Leave room for three transport keys and up to "00:00 / 00:00". */
   font-size: round(
     down,
-    min(var(--ui-small), calc((100cqw - 168px) / 5.2)),
+    min(var(--ui-small), calc((100cqw - calc(168 * var(--design-px))) / 5.2)),
     var(--ui-grid)
   );
   margin-inline-start: auto;
@@ -245,13 +245,13 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
 }
 .lab-player-seek {
   position: relative;
-  margin-top: 8px;
+  margin-top: calc(8 * var(--design-px));
 }
 .lab-player-seek input {
   position: relative;
   display: block;
   width: 100%;
-  height: 44px;
+  height: calc(44 * var(--design-px));
   margin: 0;
   appearance: none;
   background: transparent;
@@ -259,13 +259,13 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
 }
 .lab-player-seek input::-webkit-slider-thumb {
   appearance: none;
-  width: 14px;
-  height: 17px;
+  width: calc(14 * var(--design-px));
+  height: calc(17 * var(--design-px));
   background: var(--accent);
 }
 .lab-player-seek input::-moz-range-thumb {
-  width: 14px;
-  height: 17px;
+  width: calc(14 * var(--design-px));
+  height: calc(17 * var(--design-px));
   border: 0;
   border-radius: 0;
   background: var(--accent);
@@ -277,7 +277,7 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
 .lab-player-perforation,
 .lab-player-perforation i {
   position: absolute;
-  height: 12px;
+  height: calc(12 * var(--design-px));
   background: repeating-linear-gradient(
     90deg,
     var(--perforation) 0 3px,
@@ -286,7 +286,7 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
   pointer-events: none;
 }
 .lab-player-perforation {
-  inset: 16px 0 auto;
+  inset: calc(16 * var(--design-px)) 0 auto;
 }
 .lab-player-perforation i {
   background: repeating-linear-gradient(
@@ -296,35 +296,35 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
   );
 }
 .lab-player-volume {
-  gap: 8px;
+  gap: calc(8 * var(--design-px));
   color: var(--ink-dim);
 }
 .lab-player-volume input {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: calc(44 * var(--design-px));
   margin: 0;
   accent-color: var(--accent);
   background: var(--key-fill);
 }
 .lab-player-tracks {
-  --corner: 7px;
+  --corner: calc(7 * var(--design-px));
   width: auto;
-  margin-top: 10px;
-  padding-inline: 8px;
+  margin-top: calc(10 * var(--design-px));
+  padding-inline: calc(8 * var(--design-px));
 }
 .lab-player-queue {
-  margin: 8px 0 0;
+  margin: calc(8 * var(--design-px)) 0 0;
   padding: 0;
   list-style: none;
-  max-height: min(176px, 25dvh);
+  max-height: min(calc(176 * var(--design-px)), 25dvh);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--perforation) var(--bg-raised);
 }
 .lab-track-unavailable {
   display: block;
-  padding-inline-start: 40px;
+  padding-inline-start: calc(40 * var(--design-px));
   color: var(--ink-dim);
   font-size: var(--ui-small);
 }
@@ -332,13 +332,13 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
   width: 100%;
   display: grid;
   grid-template-columns: 2ch minmax(0, 1fr);
-  gap: 12px;
+  gap: calc(12 * var(--design-px));
   align-items: center;
-  min-height: 44px;
-  padding: 4px 6px;
+  min-height: calc(44 * var(--design-px));
+  padding: 4px calc(6 * var(--design-px));
   text-align: start;
   font:
-    700 16px/1.15 var(--font-display),
+    700 round(nearest, calc(16 * var(--design-px)), var(--ui-grid))/1.15 var(--font-display),
     serif;
   cursor: pointer;
   color: var(--ink-dim);
@@ -348,7 +348,7 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
 }
 .lab-player-queue button span:last-child {
   font:
-    700 calc(18px * var(--text-scale)) / 1.3 var(--font-garamond),
+    700 calc(18 * var(--design-px) * var(--text-scale)) / 1.3 var(--font-garamond),
     serif;
 }
 .lab-player-queue button:is([aria-current], :hover, :focus-visible) {
@@ -364,15 +364,15 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
 @media (max-width: 850px) {
   html:has(.lab-player) .settings-panel {
     max-height: min(
-      calc(100svh - 140px),
-      calc(100svh - var(--settings-top, 140px) - 86px)
+      calc(100svh - calc(140 * var(--design-px))),
+      calc(100svh - var(--settings-top, calc(140 * var(--design-px))) - calc(86 * var(--design-px)))
     );
   }
   html:has(.lab-player[data-phase="closed"]) .settings-panel {
     max-height: min(
-      calc(100svh - 140px),
+      calc(100svh - calc(140 * var(--design-px))),
       calc(
-        100svh - var(--settings-top, 140px) - 86px -
+        100svh - var(--settings-top, calc(140 * var(--design-px))) - calc(86 * var(--design-px)) -
           max(0px, var(--player-lift, 0px))
       )
     );
@@ -381,16 +381,16 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
 @media (max-width: 850px) and (max-height: 519px) {
   html:has(.lab-player) .settings-panel,
   html:has(.lab-player[data-phase="closed"]) .settings-panel {
-    inset: var(--settings-top, 108px) 16px auto auto;
-    width: min(360px, calc(100vw - 100px));
-    max-height: calc(100dvh - var(--settings-top, 108px) - 12px);
-    padding-block: 8px;
+    inset: var(--settings-top, calc(108 * var(--design-px))) calc(16 * var(--design-px)) auto auto;
+    width: min(calc(360 * var(--design-px)), calc(100vw - calc(100 * var(--design-px))));
+    max-height: calc(100dvh - var(--settings-top, calc(108 * var(--design-px))) - calc(12 * var(--design-px)));
+    padding-block: calc(8 * var(--design-px));
     transform-origin: top right;
   }
 }
 @container (max-width: 270px) {
   .lab-player-title {
-    gap: 8px;
+    gap: calc(8 * var(--design-px));
   }
   .lab-player-title {
     position: relative;
@@ -399,14 +399,14 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
     font-size: var(--ui-small);
   }
   .lab-player-credit strong {
-    font-size: calc(18px * var(--text-scale));
+    font-size: calc(18 * var(--design-px) * var(--text-scale));
   }
   .lab-player-transport {
-    gap: 5px;
+    gap: calc(5 * var(--design-px));
   }
   .lab-player-key {
-    width: 44px;
-    height: 44px;
+    width: calc(44 * var(--design-px));
+    height: calc(44 * var(--design-px));
   }
   .lab-player-close {
     position: static;
@@ -414,7 +414,7 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
   .lab-player-time {
     font-size: round(
       down,
-      min(var(--ui-small), calc((100cqw - 147px) / 5.2)),
+      min(var(--ui-small), calc((100cqw - calc(147 * var(--design-px))) / 5.2)),
       var(--ui-grid)
     );
   }
@@ -423,14 +423,14 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
   position: fixed;
   top: 0;
   left: -10000px;
-  width: 200px;
-  height: 200px;
+  width: calc(200 * var(--design-px));
+  height: calc(200 * var(--design-px));
   pointer-events: none;
 }
 .lab-player-embed iframe {
   display: block;
   width: 100%;
-  height: 200px;
+  height: calc(200 * var(--design-px));
   border: 0;
 }
 ::view-transition-group(lab-player),

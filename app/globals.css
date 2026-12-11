@@ -42,11 +42,14 @@
   --ring: var(--nixie);
   --text-primary: var(--ink);
   --font-ui: var(--font-pixel), "Pixel UI Fallback", var(--font-japanese), sans-serif;
+  --scale: 1;
+  --design-px: calc(1px * var(--scale));
+  --design-rem: calc(1rem * var(--scale));
   --device-pixel: 1px;
   --ui-grid: var(--device-pixel);
-  --ui-small: round(nearest, calc(24px * var(--text-scale)), var(--ui-grid));
-  --ui-medium: round(nearest, calc(27px * var(--text-scale)), var(--ui-grid));
-  --ui-large: round(nearest, calc(29px * var(--text-scale)), var(--ui-grid));
+  --ui-small: round(nearest, calc(var(--ui-small-base, 24px) * var(--text-scale)), var(--ui-grid));
+  --ui-medium: round(nearest, calc(var(--ui-medium-base, 27px) * var(--text-scale)), var(--ui-grid));
+  --ui-large: round(nearest, calc(var(--ui-large-base, 29px) * var(--text-scale)), var(--ui-grid));
   --dur-base: 200ms;
   --sk-card: var(--bg-raised);
   --sk-ink: var(--ink);
@@ -54,6 +57,10 @@
   --sk-acc: var(--nixie);
   --sk-btn-line: var(--ink);
   --sk-fill: var(--nixie);
+}
+
+@media (min-width: 1024px) {
+  :root { --scale: 0.9; }
 }
 
 @media (min-resolution: 1.25dppx) {
@@ -69,8 +76,42 @@
   :root { --device-pixel: 0.5px; }
 }
 
+/* Pick the nearest crisp VT323 strike at each desktop device resolution. */
+@media (min-width: 1024px) {
+  :root {
+    --ui-small-base: max(calc(24 * var(--design-px)), 24px);
+    --ui-medium-base: max(calc(27 * var(--design-px)), 25px);
+    --ui-large-base: max(calc(29 * var(--design-px)), 27px);
+    --ui-nav-base: 28px;
+  }
+}
+@media (min-width: 1024px) and (min-resolution: 1.25dppx) {
+  :root {
+    --ui-small-base: 24px;
+    --ui-medium-base: 26.4px;
+    --ui-large-base: 28.8px;
+    --ui-nav-base: 27.2px;
+  }
+}
+@media (min-width: 1024px) and (min-resolution: 1.5dppx) {
+  :root {
+    --ui-small-base: 24.666667px;
+    --ui-medium-base: 27px;
+    --ui-large-base: 29px;
+    --ui-nav-base: 25.333333px;
+  }
+}
+@media (min-width: 1024px) and (min-resolution: 2dppx) {
+  :root {
+    --ui-small-base: 25px;
+    --ui-medium-base: 25px;
+    --ui-large-base: 27.5px;
+    --ui-nav-base: calc(28 * var(--design-px));
+  }
+}
+
 @theme inline {
-  --spacing: 4px;
+  --spacing: calc(4 * var(--design-px));
   --radius-control: 2px;
   --ease-snap: cubic-bezier(0.2, 0.8, 0.2, 1);
   --font-sans: var(--font-garamond), sans-serif;

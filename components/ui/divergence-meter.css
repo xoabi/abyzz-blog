@@ -6,7 +6,7 @@
   --tube-light: #ffc070;
   --tube-glow: #ff7a1a;
   --tube-pin: #8a8078;
-  --tube-size: 44px;
+  --tube-size: calc(44 * var(--design-px));
   display: inline-flex;
   align-items: flex-start;
   gap: 0.06em;
@@ -18,13 +18,13 @@
   line-height: 1;
 }
 .divergence-meter.scoop {
-  --corner: 7px;
+  --corner: calc(7 * var(--design-px));
 }
 .divergence-meter--large {
-  --tube-size: 72px;
+  --tube-size: calc(72 * var(--design-px));
 }
 .tag-paper .divergence-meter {
-  --tube-size: min(72px, 100cqw / (var(--tube-cells) * 0.58 + 0.14));
+  --tube-size: min(calc(72 * var(--design-px)), 100cqw / (var(--tube-cells) * 0.58 + 0.14));
 }
 .tube {
   display: block;
@@ -92,14 +92,14 @@
   justify-items: start;
   width: max-content;
   max-width: 100%;
-  margin-block-start: 20px;
+  margin-block-start: calc(20 * var(--design-px));
 }
 .tag-caption {
   font: 400 var(--ui-small) / 1.3 var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeSpeed;
   letter-spacing: 0;
-  margin-top: 10px;
+  margin-top: calc(10 * var(--design-px));
 }
 .meter-cycle {
   position: absolute;
@@ -132,7 +132,7 @@
 }
 @media (max-width: 800px) {
   .divergence-meter--large {
-    --tube-size: clamp(37px, 13vw, 72px);
+    --tube-size: clamp(calc(37 * var(--design-px)), 13vw, calc(72 * var(--design-px)));
   }
 }
 

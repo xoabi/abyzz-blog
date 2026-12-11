@@ -126,6 +126,10 @@ try {
           size
         );
         if (name === "post") {
+          const scale = width >= 1024 ? 0.9 : 1;
+          const folioType = Math.min(25 * scale, Math.max(20 * scale, 15 * scale + width * 0.00260417));
+          const baseline = width >= 1728 ? folioType * 1.05 : 21 * scale;
+          const expectedSize = ((baseline * size) / 100).toFixed(2);
           await page.waitForFunction(
             (expected) => {
               const content = document.querySelector(".prose-content");
@@ -136,14 +140,14 @@ try {
                 getComputedStyle(content).fontWeight === "700"
               );
             },
-            ((21 * size) / 100).toFixed(2)
+            expectedSize
           );
           const prose = page.locator(".prose-content:visible");
           assert.equal(
             await prose.evaluate((el) =>
               parseFloat(getComputedStyle(el).fontSize).toFixed(2)
             ),
-            ((21 * size) / 100).toFixed(2)
+            expectedSize
           );
           assert.equal(
             await prose.evaluate((el) => getComputedStyle(el).fontWeight),
