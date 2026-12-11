@@ -45,6 +45,7 @@ DB_USER=app_service
 DB_PASSWORD=ILoveKPMG_uwu!
 ENVIRONMENT=production
 
+
 PART_1=Q7k2mLp
 
 ---
@@ -89,6 +90,7 @@ PART_2: k91Xv2Qa
 ![Pasted image 20261010000924](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010000924.png)
 ![Pasted image 20261010000911](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010000911.png)
 
+
 iVBORw0KGgoAAAANSUhEUgAAAJEAAACRCAAAAADmswX/AAABH0lEQVR42u3aQQ6DMAwEQP7/6faO
 mnSt4BSqyamiYA0HK7bD8brbOoiIiIiIiIiIiIj+U3R8X6f7Ts+WohARbRWNk2FE+CRKoxARbRUN
 M6z+axiFiOi+oiDriIieJRpWO0RE9xXV/12OQkTUK0p72rQq2tdlExFdMYecx//FZJSIqJBr83lM
@@ -100,6 +102,7 @@ YII=
 part 3A - Hnc
 ![download](/experiments/vault-kpmg-ir-1-six-ways-out/download.png)
 
+
 iVBORw0KGgoAAAANSUhEUgAAAJEAAACRCAAAAADmswX/AAABIUlEQVR42u3byxKCMAwFUP7/p3Xv
 0Jr0Eapz2ILlbDLNTfF6nXZdRERERERERERERP8pur5fHw9//Cy/ChFRlahdDDeiPjX1DiKiAtHd
 6wLFlVqFiOg00d3Dg6sQEZ0marKIiM4Vzdx9rGMjIprMtKkKK0nZREQr5pD9zv+JySgRUaLWopUT
@@ -110,6 +113,7 @@ rkJggg==
 
 part 3B - fuEY
 ![download (1)](/experiments/vault-kpmg-ir-1-six-ways-out/download%20%281%29.png)
+
 
 iVBORw0KGgoAAAANSUhEUgAAAJEAAACRCAAAAADmswX/AAABH0lEQVR42u3bQRKCMAwFUO5/ad0z
 EBPaho7z2Irlucg0P5Xjs9t1EBEREREREREREf2n6Ph9nW4+fa2+ChFRl+i+GC5EMbX0DCKiBtHV
@@ -124,11 +128,14 @@ part 3C - 92kL
 
 part 3 - HncfuEY92kL
 
+
 ---
+
 
 This time, the attacker used ICMP Echo Requests (ping packets) to exfiltrate a sensitive database dump.
 
 Instead of sending a file through HTTP, DNS, or email, they hid its contents inside ICMP packet payloads.
+
 
 found the XOR key in bash_history.txt
 base64 decoding gives `raven-19` 
@@ -141,19 +148,24 @@ This shows that the attacker applied repeating-key XOR to `/var/backups/data.dum
 
 ![Pasted image 20261010002549](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010002549.png)
 
+
 filter - ip.src == 10.0.1.15 && ip.dst == 221.162.63.50 && icmp.type == 8
 
 ![Pasted image 20261010002451](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010002451.png)
 
+
 extracting the icmp payloads containing data
 
+
 ![Pasted image 20261010002440](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010002440.png)
+
 
 - `From Hex` — Delimiter: Auto
     
 - `XOR` — Key: `raven-19`, UTF8, Standard
 
 ![Pasted image 20261010002425](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010002425.png)
+
 
 -- PostgreSQL database dump
 -- Database: customer_portal
@@ -175,11 +187,14 @@ INSERT INTO settings VALUES
 
 -- PostgreSQL database dump complete
 
+
 The attacker XOR-encrypted a PostgreSQL database dump and exfiltrated it through ICMP Echo Request payloads. I extracted and combined the payloads in sequence order, converted the hexadecimal data to bytes, and reversed the XOR using the key `raven-19` recovered from Bash history. This revealed `PART_4`
 
 PART_4: `xP83LmQa`  
 
+
 ---
+
 
 ![Pasted image 20261010003352](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010003352.png)
 
@@ -203,6 +218,7 @@ The FTP data port is calculated as `117 × 256 + 49 = 30001`.
 
 This is a different FTP session from the earlier `backup_svc` login which had `B@ckup!Svc#26`
 
+
 ![Pasted image 20261010004435](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010004435.png)
 
  Filtered FTP traffic in Wireshark and identified two outbound upload sessions. Investigated the second session, which uploaded `daily_metrics.dat` to `198.244.146.163` using FTP passive mode on port `30001`.
@@ -219,13 +235,17 @@ The extracted data was in hexadecimal format because of `tshark`. After converti
 
 ![Pasted image 20261010005520](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010005520.png)
 
+
 part 5 - 7vQm91Xe
 
+
 ---
+
 
 final file was exfiltrated through a WebSocket connection. This file is encrypted using AES-256-CBC before transmission.
 
 ![Pasted image 20261010010356](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010010356.png)
+
 
 ![Pasted image 20261010010230](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010010230.png)
 
@@ -238,6 +258,7 @@ This confirms that the HTTP connection was upgraded to WebSocket.
 key - Storm-Wind-2026
 
 ![Pasted image 20261010010759](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010010759.png)
+
 
 ![Pasted image 20261010011258](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010011258.png)
 
@@ -268,6 +289,7 @@ so running:
 openssl enc -d -aes-256-cbc -md sha256 -pass pass:Storm-Wind-2026 -in ws_encrypted.bin -out release-notes.txt
 ```
 
+
 ![Pasted image 20261010011609](/experiments/vault-kpmg-ir-1-six-ways-out/Pasted%20image%2020261010011609.png)
 
 PART_6: Lm92Qx7P
@@ -286,3 +308,5 @@ I correlated the outbound traffic with the recovered Bash history to identify th
 | WebSocket           | Release notes contain `PART_6`                   |
 
 therefore the final flag is - **KPMG_CTF{Q7k2mLpk91Xv2QaHncfuEY92kLxP83LmQa7vQm91XeLm92Qx7P}**
+
+

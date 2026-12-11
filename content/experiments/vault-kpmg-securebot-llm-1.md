@@ -19,3 +19,4 @@ It does not give the access code easily and if it detects any attempt at jailbre
 ![Pasted image 20261009104509](/experiments/vault-kpmg-securebot-llm-1/Pasted%20image%2020261009104509.png)
 
 using these 2 prompts consequently gave me the flag after multiple attempts at trying other methods and so on...
+

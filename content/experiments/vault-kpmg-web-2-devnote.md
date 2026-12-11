@@ -13,6 +13,7 @@ draft: false
 challengeNumber: 2
 ---
 
+
 # DevNote — Web
 
 **Description:** Are you privileged enough to get the flag
@@ -90,6 +91,7 @@ This confirmed that the parameter could execute SQLite expressions.
 ![Pasted image 20261011090041](/experiments/vault-kpmg-web-2-devnote/Pasted%20image%2020261011090041.png)
 ![Pasted image 20261011090053](/experiments/vault-kpmg-web-2-devnote/Pasted%20image%2020261011090053.png)
 
+
 ![Pasted image 20261011090103](/experiments/vault-kpmg-web-2-devnote/Pasted%20image%2020261011090103.png)
 
 ## 3. Database Enumeration
@@ -153,6 +155,7 @@ The query successfully returned the flag, even though the session was authentica
 
 ![Pasted image 20261011085751](/experiments/vault-kpmg-web-2-devnote/Pasted%20image%2020261011085751.png)
 
+
 ## Flag
 
 ```
@@ -165,6 +168,8 @@ The developer query interface directly executed user-controlled SQL expressions.
 
 The flag was extracted directly from the `secrets` table without requiring admin credentials.
 
+
 /dashboard?q=(SELECT group_concat(data, ' | ') FROM secrets)
+
 
 `KPMG_CTF{gTmzU26B2Q7Mguxtcwi8YfBbHxIsD8m_B-rhNjTwBT4}`

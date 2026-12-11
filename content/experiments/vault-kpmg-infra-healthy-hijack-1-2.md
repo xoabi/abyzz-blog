@@ -49,6 +49,8 @@ uid=1000(appuser) gid=1000(appuser) groups=1000(appuser)
 
 This confirmed arbitrary command execution as `appuser`.
 
+
+
 ## Command Injection Analysis
 
 Using the same newline bypass, I read the application source:
@@ -78,6 +80,8 @@ The application also used `subprocess.run()` with `shell=True`.
 The validation only checked whether the input started with an allowed command. The sanitizer removed certain shell characters but didn't remove newline characters.
 
 Because `shell=True` was enabled, the shell interpreted the newline as a command separator. This allowed me to execute additional commands after `nslookup`.
+
+
 
 ## System Enumeration
 
@@ -109,11 +113,15 @@ cat /opt/healthcheck.sh
 echo "OK" > /tmp/health.log
 ```
 
+
+
 I then examined `/entrypoint.sh` and `/etc/crontab`.
 
 The entrypoint configured cron, created the user and root flag files, and set `/root/root.txt` to permission `600`.
 
 The cron configuration showed that `/opt/healthcheck.sh` was executed as root every 10 seconds, using jobs staggered with `sleep`.
+
+
 
 This was a privilege-escalation opportunity: `appuser` could modify the script, and cron would execute the modified contents with root privileges.
 
@@ -143,6 +151,8 @@ uid=0(root) gid=0(root) groups=0(root)
 
 This confirmed that my injected command successfully executed as root.
 
+
+
 ## Flag Retrieval
 
 I then attempted to append additional commands to copy `/root/root.txt` to a readable temporary location.
@@ -170,6 +180,7 @@ The challenge involved two vulnerabilities:
 
 I successfully obtained command execution as `appuser`, confirmed execution of an injected command as root, and retrieved the user flag. The root flag retrieval attempt was unsuccessful.
 
+
 # Healthy Hijack - 2
 
 **Category:** Infrastructure  
@@ -189,6 +200,8 @@ cat /etc/crontab
 ```
 
 The crontab showed `/opt/healthcheck.sh` executing as root every 10 seconds, using six jobs staggered with `sleep`.
+
+
 
 Next, I checked the script permissions and contents:
 
@@ -217,6 +230,8 @@ echo "OK" > /tmp/health.log
 The script was owned by root but had `777` permissions, meaning `appuser` could modify it.
 
 Since cron executed the script as root, any commands appended to it would also execute with root privileges.
+
+
 
 ## Exploitation
 
@@ -251,6 +266,10 @@ The original script didn't end with a newline, so the appended `cat` command got
 
 The temporary file was created by root, but it contained incorrect output.
 
+
+
+
+
 I fixed this by adding a leading `\n` to the payload:
 
 ```
@@ -284,6 +303,7 @@ The command runner's incomplete sanitization allowed newline-based OS command in
 I used this to modify `/opt/healthcheck.sh`, a root-owned script with world-writable permissions. Since cron executed it as root every 10 seconds, the injected commands ran with root privileges and copied the protected root flag into a readable temporary file.
 
 **Result:** Root-level command execution confirmed and root flag retrieved.
+
 
 ![Pasted image 20261011094219](/experiments/vault-kpmg-infra-healthy-hijack-1-2/Pasted%20image%2020261011094219.png)
 

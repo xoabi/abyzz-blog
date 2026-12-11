@@ -12,6 +12,7 @@ status: ended
 draft: false
 ---
 
+
 # Latitude of Injection
 
 **Category:** Mobile  
@@ -90,6 +91,7 @@ Location allowed: Distance: 0m
 ```
 
 The Signup and Login buttons became accessible.
+
 
 ## 3. SQL Injection
 
@@ -173,6 +175,7 @@ The value was Base64-encoded, so I decoded it:
 
 ![Pasted image 20261010194823](/experiments/vault-kpmg-mobile-latitude/Pasted%20image%2020261010194823.png)
 
+
 Output:
 
 ```
@@ -205,4 +208,7 @@ KPMG_CTF{jpiB--Q1071njzxvcLM58PU-XQtj6wLHBpcoH3Jj7Qo}
 city - **Moscow**
 privileged info - **rGc7~49t7WWJ~hMf77**
 
+
 ![Pasted image 20261010193009](/experiments/vault-kpmg-mobile-latitude/Pasted%20image%2020261010193009.png)
+
+

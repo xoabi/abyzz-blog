@@ -12,6 +12,7 @@ status: ended
 draft: false
 ---
 
+
 **Category:** Reverse Engineering  
 **Flag format:** `OWASP_CTF{...}`
 
@@ -139,6 +140,7 @@ BIN = Path("chall").read_bytes()
 VA_TO_FILE = lambda va: va - 0x400000
 CIPHER_BASE = 0x482380
 
+
 def decrypt_page(vpn: int, backing: int) -> bytes:
     start = VA_TO_FILE(CIPHER_BASE) + backing * 0x100
     ciphertext = BIN[start:start + 0x100]
@@ -154,6 +156,7 @@ def decrypt_page(vpn: int, backing: int) -> bytes:
         out.append(byte ^ ((x >> 8) & 0xff))
 
     return bytes(out)
+
 
 code = decrypt_page(0x10, 1)
 constants = decrypt_page(0x20, 2)
@@ -383,6 +386,7 @@ import struct
 
 BIN = Path("chall").read_bytes()
 
+
 def decrypt_page(vpn: int, backing: int) -> bytes:
     # 0x482380 is the beginning of the encrypted VM page blob.
     start = (0x482380 - 0x400000) + backing * 0x100
@@ -400,8 +404,10 @@ def decrypt_page(vpn: int, backing: int) -> bytes:
 
     return bytes(out)
 
+
 def rol32(x: int, n: int) -> int:
     return ((x << n) | (x >> (32 - n))) & 0xffffffff
+
 
 def transform(state: int, ch: int) -> int:
     state ^= ch
@@ -409,6 +415,7 @@ def transform(state: int, ch: int) -> int:
     state = (state * 0x9e3779b1) & 0xffffffff
     state ^= state >> 13
     return state & 0xffffffff
+
 
 constants = decrypt_page(0x20, 2)
 expected = struct.unpack("<25I", constants[:25 * 4])

@@ -18,6 +18,7 @@ ExifTool recognized PNG but warned:
 
 Finding: The JPEG header has been overwritten with a PNG signature.
 
+
 ![Pasted image 20261010014859](/experiments/vault-kpmg-crypto-2/Pasted%20image%2020261010014859.png)
 
 says its a png.
@@ -26,6 +27,7 @@ but the exiftool warns that its not png.
 looking at the headers we find the start is png headers, but what follows is actually jfif (jpeg)
 
 ![Pasted image 20261010015304](/experiments/vault-kpmg-crypto-2/Pasted%20image%2020261010015304.png)
+
 
 We first recognize JPEG markers such as `FF DB`, `FF C0`, and `FF DA` in the hex dump. Then we look up the documented JPEG/JFIF header and compare it with the corrupted file to determine which bytes are missing.
 
@@ -80,3 +82,4 @@ it decodes to KPMG_CTF(S33K_AND_F1ND_M3)
 but turns out the brackets must be changed from rounded to curved.
 
 `KPMG_CTF{S33K_AND_F1ND_M3}`
+

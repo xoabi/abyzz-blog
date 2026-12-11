@@ -56,6 +56,7 @@ pdf
 
 ![Pasted image 20261009175035](/experiments/vault-kpmg-rev-1-logic-bypass/Pasted%20image%2020261009175035.png)
 
+
 The important instructions were:
 
 ```
@@ -104,6 +105,7 @@ After exiting Radare2, I executed the patched binary:
 ```
 
 I entered `hello` again, but this time the program returned `[ACCESS GRANTED]` and printed the decoded flag.
+
 
 **Flag:**
 

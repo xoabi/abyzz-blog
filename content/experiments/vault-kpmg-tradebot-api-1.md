@@ -12,7 +12,6 @@ status: ended
 draft: false
 challengeNumber: 1
 ---
-
 **Category:** API
 **Bug:** Race condition (TOCTOU)
 

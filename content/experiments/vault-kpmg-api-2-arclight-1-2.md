@@ -158,6 +158,7 @@ This allowed me to retrieve the administrator's flag using a normal account, wit
 
 **Flag:** `KPMG_CTF{h1dd3n_f13ld_n0t_s0_h1dd3n}`
 
+
 # Arclight - 2
 
 **Category:** API  

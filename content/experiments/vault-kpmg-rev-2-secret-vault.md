@@ -12,7 +12,6 @@ status: ended
 draft: false
 challengeNumber: 2
 ---
-
 ## Initial analysis
 
 I started by checking the binary and running it normally.
@@ -42,6 +41,7 @@ The flag prefix wasn't found in the strings. In `iH`, the section-header offset 
 `pxq 0x2d8 @ 0x40` showed unusual 64-bit values in the `p_paddr` fields, spaced `0x38` bytes apart (the size of an ELF64 program header). These were the encoded data.
 
 ![Pasted image 20261009202157](/experiments/vault-kpmg-rev-2-secret-vault/Pasted%20image%2020261009202157.png)
+
 
 I also found an intact section-header table at `0x3140`. I restored the ELF header fields in a copy and confirmed that radare2 could list the sections again:
 

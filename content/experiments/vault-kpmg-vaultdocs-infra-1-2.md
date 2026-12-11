@@ -12,6 +12,7 @@ status: ended
 draft: false
 ---
 
+
 PHP app passes a `page` POST param straight into `file_get_contents()` with no sanitization → LFI. Used it to recon the box, found weak SSH creds, then a passwordless `sudo tar` rule → root.
 
 ## Recon
@@ -72,8 +73,10 @@ sudo tar cf /dev/null /dev/null --checkpoint=1 --checkpoint-action=exec=/bin/sh
 
 **Flag 2 (root):** `KPMG_CTF{hTWmXeuJFmLjIHB2bJIELRxnamJhFgvqEXljj55BYgM}` — `/root/root.txt`
 
+
 ![Pasted image 20261009122128](/experiments/vault-kpmg-vaultdocs-infra-1-2/Pasted%20image%2020261009122128.png)
 ## Root Cause
 - Unsanitized file path param → arbitrary file read
 - Default SSH password (`changeme`)
 - Passwordless sudo on `tar` (GTFOBins binary)
+

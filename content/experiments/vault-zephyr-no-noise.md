@@ -38,7 +38,8 @@ Run it. Speak to it. Decode what it says.
 The signal is out there. You just have to know how to ask.
 ```
 
-> **Note: > The challenge name "No Noise Hell" is a hint — there's deliberate noise injected into the response to mislead you. The real signal is hidden underneath.**
+> **Note**
+> The challenge name "No Noise Hell" is a hint — there's deliberate noise injected into the response to mislead you. The real signal is hidden underneath.
 
 ---
 
@@ -179,7 +180,8 @@ ASCII (raw): g0_z4w0e_
 ASCII: t0_m4j0r_
 ```
 
-> **Tip: > ROT13 only shifts alphabetic characters. Numbers and underscores pass through unchanged.**
+> **Tip**
+> ROT13 only shifts alphabetic characters. Numbers and underscores pass through unchanged.
 > `g→t`, `z→m`, `w→j`, `e→r`
 
 ### Part D — Reverse Hex String → Hex Decode
@@ -210,7 +212,8 @@ NoiseA: "OWASP_CTF{n0th1ng_t0_s33_h3r3}",
 NoiseB: "OWASP_CTF{wr0ng_tr4ck_buddy}",
 ```
 
-> **Warning: > These are **decoys**. The proto schema itself labels them **`// decoy`, which is the key hint to ignore them. If you submitted either of these, you'd get it wrong.
+> **Warning**
+> These are **decoys**. The proto schema itself labels them `// decoy`, which is the key hint to ignore them. If you submitted either of these, you'd get it wrong.
 
 The **checksum** field (`SHA-256` of the real flag) can be used to verify your answer before submitting.
 

@@ -13,6 +13,7 @@ draft: false
 challengeNumber: 2
 ---
 
+
 looking into the access.log file
 
 explicitly mentions two encoding techniques: ROT13 and Base64.
@@ -50,6 +51,7 @@ Meanwhile, `203.0.113.77` made only 26 requests, but those requests are much mor
 
 The same IP made two failed authentication attempts, followed by an apparently successful login and access to administrative endpoints.
 
+
 ![Pasted image 20261010103924](/experiments/vault-kpmg-ir-2-op-dead-drop/Pasted%20image%2020261010103924.png)
 
 We can interpret these as follows:
@@ -59,6 +61,7 @@ We can interpret these as follows:
 - The attacker uploaded a shell script named `deaddrop.sh`, potentially to execute commands or facilitate exfiltration.
     
 - The attacker accessed `/admin/clearlogs` suggesting an attempt to erase evidence.
+
 
 ![Pasted image 20261010104105](/experiments/vault-kpmg-ir-2-op-dead-drop/Pasted%20image%2020261010104105.png)
 
@@ -106,6 +109,7 @@ script is designed for DNS-based data exfiltration and includes a cleanup comman
 
 ![Pasted image 20261010125630](/experiments/vault-kpmg-ir-2-op-dead-drop/Pasted%20image%2020261010125630.png)
 
+
 the beginning is suspicious, looks like base64
 
 ![Pasted image 20261010125718](/experiments/vault-kpmg-ir-2-op-dead-drop/Pasted%20image%2020261010125718.png)
@@ -113,6 +117,7 @@ the beginning is suspicious, looks like base64
 part 1 - KPMG_CTF{tr4ce_the
 
 ---
+
 
 ![Pasted image 20261010130052](/experiments/vault-kpmg-ir-2-op-dead-drop/Pasted%20image%2020261010130052.png)
 
@@ -135,9 +140,12 @@ POST /admin/notes?tag=deaddrop&layers=rot13,base64
 
 The `layers` parameter tells us which transformations to investigate.
 
+
 ![Pasted image 20261010130503](/experiments/vault-kpmg-ir-2-op-dead-drop/Pasted%20image%2020261010130503.png)![Pasted image 20261010130314](/experiments/vault-kpmg-ir-2-op-dead-drop/Pasted%20image%2020261010130314.png)
 
+
 part 2 - `_intrud3r_follow`
+
 
 ---
 
@@ -181,7 +189,9 @@ This technique is called Least Significant Bit (LSB) steganography.
 This gives us a reason to investigate whether the image contains hidden data.
 Changing bit 0 modifies the channel value by only 1. That makes it a common place to hide data without noticeable visual changes.
 
+
 ![Pasted image 20261010132138](/experiments/vault-kpmg-ir-2-op-dead-drop/Pasted%20image%2020261010132138.png)
+
 
 the ASCII results should now begin with:
 
@@ -193,4 +203,7 @@ DEAD_DROP::L52GQZK7ORZDI2LMPU======::END
 
 part 3 - `_the_tr4il}
 
+
 flag - `KPMG_CTF{tr4ce_the_intrud3r_follow_the_tr4il}
+
+

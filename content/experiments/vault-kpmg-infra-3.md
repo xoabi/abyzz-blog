@@ -13,6 +13,7 @@ draft: false
 challengeNumber: 3
 ---
 
+
 ![Pasted image 20261010143734](/experiments/vault-kpmg-infra-3/Pasted%20image%2020261010143734.png)
 
 ```
@@ -22,6 +23,7 @@ db0:keys=41,expires=8
 
 That's promising because the challenge explicitly mentions secrets stored in an in-memory key-value store.
 
+
 Username
 
 `maya.chen`
@@ -30,11 +32,14 @@ Password
 
 `Onboard-Maya25!`
 
+
 KPMG_CTF{ogHj5_Pbx2wk0LkunW-zGX6sTa-pX_Dq_h36Ks8Mz9I}
+
 
 ---
 
 ![Pasted image 20261010151339](/experiments/vault-kpmg-infra-3/Pasted%20image%2020261010151339.png)
+
 
 Part 1 was to recover a user flag from a legacy Acme system. Part 2 required escalating from that user to root.
 
@@ -100,6 +105,7 @@ KPMG_CTF{ogHj5_Pbx2wk0LkunW-zGX6sTa-pX_Dq_h36Ks8Mz9I}
 ```
 
 ![Pasted image 20261010150730](/experiments/vault-kpmg-infra-3/Pasted%20image%2020261010150730.png)
+
 
 ## Part 2 — Baron Samedit privilege escalation
 

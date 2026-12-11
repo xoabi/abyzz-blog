@@ -11,7 +11,7 @@ tags: ["steganography","png","image-analysis"]
 status: ended
 draft: false
 ---
-
+  
 ## Exact extraction layout
 
 Coordinates below use the usual image convention: `(0, 0)` is the top-left pixel, `x` increases to the right, and `y` increases downward. For this image, the last valid coordinate on either axis is 1253.

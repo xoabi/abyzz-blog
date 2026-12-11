@@ -12,7 +12,6 @@ tags: ["encoding","base64","atbash"]
 status: ended
 draft: false
 ---
-
 Onion
 Our old sysadmin loved stacking things - layer after layer, like he was trying to make you cry before you got to the middle. We found this on a decommissioned box. Peel it back.
 

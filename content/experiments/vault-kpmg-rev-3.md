@@ -13,7 +13,9 @@ draft: false
 challengeNumber: 3
 ---
 
+
 ![Pasted image 20261010220732](/experiments/vault-kpmg-rev-3/Pasted%20image%2020261010220732.png)
+
 
 ![Pasted image 20261010221308](/experiments/vault-kpmg-rev-3/Pasted%20image%2020261010221308.png)
 
@@ -37,6 +39,7 @@ The decompiled code revealed an XOR-encoded instruction table and a repeating 8-
     
 - `140 = 7 × 20`, so we're extracting seven instructions.
 
+
 - XOR
     
 - Key format: `HEX`
@@ -46,6 +49,7 @@ The decompiled code revealed an XOR-encoded instruction table and a repeating 8-
 - Add To Hex to display the decoded bytes.
 
 ![Pasted image 20261010230210](/experiments/vault-kpmg-rev-3/Pasted%20image%2020261010230210.png)
+
 
 | Field     | Size    | Meaning                    |
 | --------- | ------- | -------------------------- |
