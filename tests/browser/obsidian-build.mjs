@@ -209,15 +209,14 @@ field: misc
   assert.doesNotMatch(await page.content(), /DEMO_CTF|invented-answer-726/);
   const layout = page.getByRole("region", { name: "Filter experiments" });
   const count = layout.getByRole("status");
-  const chip = layout
-    .getByRole("group", { name: "Field", exact: true })
-    .getByRole("button", { name: /^web / });
+  const field = layout.getByRole("combobox", { name: "Field" });
   assert.equal(await count.count(), 0);
   const kpmg = page.locator("#event-kpmg-ctf-26");
   const zephyr = page.locator("#event-zephyr-ctf-26");
   assert.equal(await kpmg.locator(".entry-index li").count(), 20);
   assert.equal(await zephyr.locator(".entry-index li").count(), 7);
   assert.equal(await page.locator("#other-experiments").count(), 1);
+  await layout.getByRole("button", { name: "Tags", exact: true }).click();
   await page.getByText("More tags", { exact: true }).click();
   assert.equal(
     await page.locator(".catalogue-disclosure").getAttribute("open"),
@@ -226,15 +225,14 @@ field: misc
   await kpmg.locator("summary").click();
   assert.equal(await kpmg.getAttribute("open"), null);
   await kpmg.locator("summary").click();
-  await chip.focus();
-  await page.keyboard.press("Enter");
+  await field.selectOption("web");
   await page.waitForURL("**/experiments?field=web");
   await page.waitForFunction(
     () =>
       document.querySelector(".experiment-filters [role=status]")
         ?.textContent === "1 of 28 writeups"
   );
-  assert.equal(await chip.getAttribute("aria-pressed"), "true");
+  assert.equal(await field.inputValue(), "web");
   const search = layout.getByRole("searchbox");
   await search.fill("bright catalogue");
   await page.waitForURL(
@@ -253,7 +251,7 @@ field: misc
   );
   await search.fill("absent");
   await page.getByText("No entries match.").waitFor();
-  await page.getByRole("button", { name: "Clear all" }).click();
+  await page.getByRole("button", { name: "Clear filters" }).click();
   await page.getByRole("button", { name: /^Zephyr CTF '26 / }).click();
   await page.waitForURL(
     (url) => url.searchParams.get("event") === "Zephyr CTF '26"
@@ -263,7 +261,7 @@ field: misc
       document.querySelector(".experiment-filters [role=status]")
         ?.textContent === "7 of 28 writeups"
   );
-  await page.getByRole("button", { name: "Clear all" }).click();
+  await page.getByRole("button", { name: "Clear filters" }).click();
   await search.fill("bright catalogue");
   await page.getByRole("link", { name: /Demo braces/ }).click();
   await page.locator(".obsidian-callout mark").getByText("Marked").waitFor();

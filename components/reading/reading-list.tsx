@@ -24,7 +24,11 @@ export async function ReadingList({
 }) {
   const count = (await getPublishedMeterRecords()).length;
   return (
-    <main id="main-content" tabIndex={-1} className="editorial-page">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className={index ? "editorial-page catalogue-page" : "editorial-page"}
+    >
       <header className="catalog-header">
         <div>
           <h1 className="editorial-title">{title}</h1>
