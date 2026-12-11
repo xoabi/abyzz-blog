@@ -12,7 +12,7 @@ status: ended
 draft: false
 ---
 
-# 🛰️ No Noise Hell — CTF Writeup
+# No Noise Hell — CTF Writeup
 
 > **Category:** Reverse Engineering  
 > **Event:** OWASP CTF  
@@ -20,7 +20,7 @@ draft: false
 
 ---
 
-## 📡 Challenge Description
+##  Challenge Description
 
 ```
  0  0
@@ -43,7 +43,7 @@ The signal is out there. You just have to know how to ask.
 
 ---
 
-## 📁 Files Provided
+##  Files Provided
 
 ```
 player_release/
@@ -58,7 +58,7 @@ player_release/
 
 ---
 
-## 🔍 Step 1 — Read the Proto Schema
+##  Step 1 — Read the Proto Schema
 
 The first thing to do is understand the service interface from `oracle.proto`:
 
@@ -105,11 +105,11 @@ message VerifyResponse {
 
 ---
 
-## 🔍 Step 2 — Reverse the Server Logic (`main.go`)
+##  Step 2 — Reverse the Server Logic (`main.go`)
 
 Since we have the server source, this is essentially **white-box reversing**. We don't need to talk to the server at all — we can reconstruct the flag statically.
 
-### 🔐 Gate Requirements (for `Query` RPC)
+###  Gate Requirements (for `Query` RPC)
 
 ```go
 if req.Token != "s3cr3t_t0k3n"       → Unauthenticated
@@ -125,7 +125,7 @@ if CRC32(req.ClientId) != CRC32("phantom_node") → PermissionDenied
 | `seed` | First 4 bytes of `SHA256("deadbeef")` |
 | `client_id` | `phantom_node` (or anything with same CRC32) |
 
-### 🚩 Flag Assembly — `assembleFlag()`
+###  Flag Assembly — `assembleFlag()`
 
 The flag is never stored as a plain string. It's reconstructed at runtime from 4 obfuscated fragments:
 
@@ -152,7 +152,7 @@ func assembleFlag() string {
 
 ---
 
-## 🧩 Step 3 — Decode Each Fragment
+##  Step 3 — Decode Each Fragment
 
 ### Part A — Hex Decode
 
@@ -194,7 +194,7 @@ normal hex string:   "74306d7d"
 ASCII: t0m}
 ```
 
-### 🏁 Assembled Flag
+###  Assembled Flag
 
 ```
 OWASP_CTF{gr0und  +  _c0ntr0l_  +  t0_m4j0r_  +  t0m}
@@ -203,7 +203,7 @@ OWASP_CTF{gr0und  +  _c0ntr0l_  +  t0_m4j0r_  +  t0m}
 
 ---
 
-## 🎭 The Noise / Decoy Trap
+##  The Noise / Decoy Trap
 
 The server deliberately injects two fake flags into `noise_a` and `noise_b`:
 
@@ -219,7 +219,7 @@ The **checksum** field (`SHA-256` of the real flag) can be used to verify your a
 
 ---
 
-## 🔑 Key Encryption Schemes (for completeness)
+##  Key Encryption Schemes (for completeness)
 
 Even though we extracted the flag statically, understanding how the shards are encoded is important if you had to talk to the live service:
 
@@ -262,7 +262,7 @@ func xorRolling(plain []byte, clientID string) []byte {
 
 ---
 
-## 🛠️ Script to Verify (Python)
+##  Script to Verify (Python)
 
 ```python
 import hashlib, base64, binascii
