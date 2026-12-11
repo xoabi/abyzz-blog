@@ -4,6 +4,7 @@ import {
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
@@ -48,9 +49,8 @@ export function ScrollRuler() {
         ? Math.min(1, Math.max(0, scrollY / maximum))
         : 0;
       const length = rail!.clientHeight;
-      const thumb = Math.min(
-        length,
-        Math.max(40, (length * viewport) / root.scrollHeight)
+      const thumb = Math.round(
+        Math.min(length, Math.max(40, (length * viewport) / root.scrollHeight))
       );
       const threshold = (masthead?.getBoundingClientRect().bottom ?? 0) + 36;
       let active = headings[0];
@@ -63,7 +63,7 @@ export function ScrollRuler() {
         maximum,
         thumb,
         percent: Math.round(fraction * 100),
-        offset: fraction * (length - thumb),
+        offset: Math.round(fraction * (length - thumb)),
         heading: active?.textContent?.trim() ?? "",
       };
       setPosition((current) =>
@@ -178,6 +178,12 @@ export function ScrollRuler() {
         data-scrollable={Boolean(position.maximum)}
         data-engaged={engaged}
         data-dragging={dragging}
+        style={
+          {
+            "--ruler-offset": `${position.offset}px`,
+            "--ruler-thumb-height": `${position.thumb}px`,
+          } as CSSProperties
+        }
         role={accessible ? "scrollbar" : undefined}
         tabIndex={accessible ? 0 : undefined}
         aria-hidden={accessible ? undefined : true}
@@ -200,18 +206,12 @@ export function ScrollRuler() {
         onKeyDown={keyDown}
       >
         <span className="scroll-ruler-ticks" aria-hidden="true">
+          <span className="scroll-ruler-dots" />
           {ticks.map((tick) => (
-            <i key={tick} style={{ top: tick * 10 + "%" }} />
+            <i key={tick} />
           ))}
         </span>
-        <span
-          className="scroll-ruler-thumb"
-          style={{
-            height: position.thumb,
-            transform: `translateY(${position.offset}px)`,
-          }}
-          aria-hidden="true"
-        >
+        <span className="scroll-ruler-thumb" aria-hidden="true">
           <span className="scroll-ruler-marker scoop" />
           <span className="scroll-ruler-readout scoop">
             {value}

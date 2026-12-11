@@ -1,7 +1,7 @@
 .scroll-ruler {
   position: fixed;
   z-index: 11;
-  inset: min(96px, 10svh) 10px;
+  inset: round(nearest, min(calc(96 * var(--design-px)), 10svh), 1px) 10px;
   left: auto;
   width: 28px;
   opacity: 0;
@@ -27,28 +27,49 @@ html:has(.settings-panel[open]) .scroll-ruler {
 }
 .scroll-ruler-ticks {
   position: absolute;
-  inset: 0 0 0 50%;
-  border-left: 3px dotted var(--perforation);
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    to bottom,
+    black calc(var(--ruler-offset) - 2px),
+    transparent calc(var(--ruler-offset) - 2px) calc(var(--ruler-offset) + var(--ruler-thumb-height) + 2px),
+    black calc(var(--ruler-offset) + var(--ruler-thumb-height) + 2px)
+  );
+}
+.scroll-ruler-dots {
+  position: absolute;
+  inset-block: 0;
+  width: 4px;
+  background: radial-gradient(circle at 2px 5px, var(--perforation) 1.75px, transparent 2px)
+    center top / 4px 10px repeat-y;
 }
 .scroll-ruler-ticks i {
-  position: absolute;
-  left: 3px;
   width: 8px;
   height: 1px;
   background: var(--perforation);
 }
 .scroll-ruler-thumb {
   position: absolute;
-  inset: 0 0 auto;
+  inset: var(--ruler-offset) 0 auto;
+  height: var(--ruler-thumb-height);
+  display: grid;
+  justify-items: center;
   cursor: grab;
 }
 .scroll-ruler[data-dragging="true"] .scroll-ruler-thumb {
   cursor: grabbing;
 }
 .scroll-ruler-marker {
-  position: absolute;
-  inset: 0;
+  --corner: 3px;
+  width: 8px;
+  height: 100%;
   background: var(--accent);
+}
+.scroll-ruler:is(:hover, [data-dragging="true"]) .scroll-ruler-marker {
+  width: 12px;
 }
 .scroll-ruler-readout {
   position: absolute;
@@ -81,14 +102,15 @@ html:has(.settings-panel[open]) .scroll-ruler {
   right: 2px;
   width: 4px;
 }
-.scroll-ruler[aria-hidden="true"] .scroll-ruler-ticks {
-  inset-inline-start: 0;
-  border-width: 1px;
+.scroll-ruler[aria-hidden="true"] .scroll-ruler-dots {
+  width: 2px;
+  background: repeating-linear-gradient(var(--perforation) 0 2px, transparent 2px 6px);
 }
 .scroll-ruler[aria-hidden="true"] .scroll-ruler-ticks i {
   display: none;
 }
 .scroll-ruler[aria-hidden="true"] .scroll-ruler-marker {
+  width: 4px;
   mask: none;
 }
 [data-no-trace] pre {
