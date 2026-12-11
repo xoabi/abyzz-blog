@@ -68,6 +68,9 @@ html[data-reading-motion="reduce"]::view-transition-new(*) {
 .settings-panel::backdrop {
   background: transparent;
 }
+.settings-sections {
+  display: none;
+}
 .settings-heading,
 .settings-switch-row {
   display: flex;
@@ -246,22 +249,112 @@ html[data-reading-motion="reduce"] .badge-gear {
 }
 @keyframes settings-close {
   to {
-    transform: translateY(-14px) scale(0.98);
+    transform: translateY(var(--settings-travel, -14px)) scale(0.98);
     opacity: 0;
   }
 }
 @keyframes settings-slide {
   from {
-    transform: translateY(-14px) scale(0.98);
+    transform: translateY(var(--settings-travel, -14px)) scale(0.98);
     opacity: 0;
   }
 }
-@media (max-width: 800px) {
-  .settings-panel {
-    inset: var(--settings-top, calc(108 * var(--design-px))) 0 auto;
-    width: 100%;
-    max-height: max(0px, calc(100svh - var(--settings-top, calc(108 * var(--design-px))) - calc(80 * var(--design-px))));
-    transform-origin: top center;
-    padding-inline: clamp(calc(14 * var(--design-px)), 5vw, calc(22 * var(--design-px))) calc(28 * var(--design-px));
+@media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (pointer: coarse) {
+  .settings-panel[open] {
+    --settings-type: round(nearest, calc(22px * var(--text-scale)), var(--ui-grid));
+    --settings-travel: 14px;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    inset: auto 0 max(8px, env(safe-area-inset-bottom));
+    width: min(calc(100% - 16px), 440px);
+    max-height: min(38dvh, calc(100dvh - var(--masthead-clearance) - 12px));
+    margin-inline: auto;
+    padding: 0;
+    overflow: hidden;
+    transform-origin: bottom center;
+    font-size: var(--settings-type);
+  }
+  body:has(.settings-panel[open]) .lab-player {
+    visibility: hidden;
+  }
+  .settings-heading {
+    padding: 4px 10px 2px 14px;
+  }
+  .settings-panel h2 {
+    font-size: min(7.5vw, calc(24px * var(--text-scale)));
+  }
+  .settings-content {
+    padding: 0 12px 8px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block-start: 52px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--perforation) var(--bg-raised);
+  }
+  .settings-sections {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-block: 2px 6px;
+    background: var(--bg-raised);
+  }
+  .settings-sections .settings-key {
+    flex: 1 0 auto;
+  }
+  .settings-controls[data-settings-view="Text"] [data-settings-section]:not([data-settings-section="Text"]),
+  .settings-controls[data-settings-view="Spacing"] [data-settings-section]:not([data-settings-section="Spacing"]),
+  .settings-controls[data-settings-view="Display"] [data-settings-section]:not([data-settings-section="Display"]),
+  .settings-preview {
+    display: none;
+  }
+  .settings-text-row,
+  .settings-range {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 8px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .settings-text-row {
+    flex-wrap: wrap;
+  }
+  .settings-range input {
+    flex: 1;
+    min-width: 60px;
+    min-height: 44px;
+  }
+  .settings-label {
+    margin: 4px 0;
+    font-size: inherit;
+  }
+  .settings-key.scoop {
+    padding-inline: 8px;
+    min-height: 44px;
+    font-size: inherit;
+  }
+  .settings-options {
+    gap: 4px;
+  }
+  .settings-stepper output {
+    min-width: 58px;
+    font-size: var(--settings-type);
+  }
+  .settings-switches,
+  .settings-reset {
+    margin-top: 4px;
+  }
+  .settings-switch-row,
+  .settings-switch {
+    font-size: inherit;
+    min-height: 44px;
+  }
+  @media (max-height: 540px) {
+    .settings-panel[open] {
+      max-height: min(48dvh, calc(100dvh - var(--masthead-clearance) - 12px));
+    }
   }
 }

@@ -6,6 +6,7 @@
   --prose-weight: 500;
   --tag-caption-ink: #3a332c;
   --masthead-clearance: calc(72 * var(--design-px));
+  --masthead-gap: calc(12 * var(--design-px));
   --folio-width: calc(1360 * var(--design-px));
   --folio-type: clamp(calc(20 * var(--design-px)), calc(calc(15 * var(--design-px)) + 0.260417vw), calc(25 * var(--design-px)));
 }
@@ -96,7 +97,7 @@ body {
   z-index: 10;
   top: 0;
   min-block-size: calc(100 * var(--design-px));
-  padding-bottom: calc(12 * var(--design-px));
+  padding-bottom: var(--masthead-gap);
   pointer-events: none;
 }
 .folio-head {
@@ -115,17 +116,19 @@ body {
   pointer-events: none;
 }
 .folio-head::after {
+  --terminal-ink: color-mix(in srgb, var(--perforation), var(--nixie) 25%);
   content: "";
   position: absolute;
   inset: auto 0 0;
-  block-size: 5px;
+  block-size: 7px;
   pointer-events: none;
   background:
-    repeating-linear-gradient(90deg, var(--perforation) 0 1px, transparent 1px 6px)
-      center / 25px 5px no-repeat,
-    linear-gradient(90deg, var(--nixie), var(--nixie)) left center / 16px 1px no-repeat,
-    linear-gradient(90deg, var(--key-fill), var(--perforation), var(--key-fill))
-      center / 100% 1px no-repeat;
+    radial-gradient(circle at 50% calc(100% - 3px), var(--bg) 0 1px, var(--terminal-ink) 1.25px 2.5px, transparent 3px)
+      center bottom / 7px 7px no-repeat,
+    linear-gradient(var(--terminal-ink), var(--terminal-ink)) left bottom / 14px 3px no-repeat,
+    linear-gradient(var(--terminal-ink), var(--terminal-ink)) right bottom / 14px 3px no-repeat,
+    linear-gradient(90deg, var(--perforation), var(--key-fill), var(--perforation))
+      bottom / 100% 1px no-repeat;
 }
 .folio-head .folio-menu-toggle {
   display: none;
@@ -217,9 +220,11 @@ body {
 }
 .folio-hero {
   --wordmark-size: clamp(calc(120 * var(--design-px)), 19.54vw, calc(250 * var(--design-px)));
+  --hero-gap: calc(40 * var(--design-px));
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) calc(420 * var(--design-px));
-  gap: calc(40 * var(--design-px));
+  gap: var(--hero-gap);
   align-items: start;
 }
 .folio-hero h1 {
@@ -387,17 +392,18 @@ body {
   outline-offset: 3px;
 }
 .tag-hanger {
+  --tag-offset: calc(16 * var(--design-px));
+  --cord-rise: calc(var(--tag-offset) + var(--masthead-gap) + 2px);
   position: relative;
-  transform: rotate(2deg);
-  margin-top: calc(16 * var(--design-px));
+  margin-block-start: var(--tag-offset);
 }
 .tag-hanger::before {
   content: "";
   position: absolute;
-  left: calc(50% - 3.5px);
-  top: calc(-64 * var(--design-px));
-  height: calc(70 * var(--design-px));
-  border-left: 3px solid var(--red-art);
+  inset: calc(-1 * var(--cord-rise)) auto auto calc(50% - 1px);
+  height: calc(var(--cord-rise) + 6px);
+  border-inline-start: 2px solid var(--red-art);
+  pointer-events: none;
 }
 .tag-paper {
   background: var(--ink);
@@ -405,6 +411,8 @@ body {
   padding: calc(58 * var(--design-px)) calc(28 * var(--design-px)) calc(26 * var(--design-px));
   container-type: inline-size;
   position: relative;
+  transform: rotate(2deg);
+  transform-origin: 50% calc(29 * var(--design-px));
 }
 .tag-paper::before {
   content: "";
@@ -701,8 +709,8 @@ body {
     gap: calc(14 * var(--design-px));
   }
   .folio-hero {
+    --hero-gap: calc(20 * var(--design-px));
     grid-template-columns: 1fr minmax(calc(280 * var(--design-px)), 36vw);
-    gap: calc(20 * var(--design-px));
   }
 }
 @media (max-width: 800px) {
@@ -710,14 +718,27 @@ body {
     padding-inline: round(nearest, 6vw, var(--device-pixel));
   }
   .folio-hero {
+    --cord-elbow: 12px;
     grid-template-columns: 1fr;
+  }
+  .folio-hero::before {
+    content: "";
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    inset: calc(-1 * var(--masthead-gap) - 1px) 0 calc(-1 * (var(--hero-gap) + var(--cord-elbow))) auto;
+    width: calc(50% + 1px);
+    border-inline-end: 2px solid var(--red-art);
+    border-block-end: 2px solid var(--red-art);
+    pointer-events: none;
   }
   .folio-hero h1 {
     margin: 0;
   }
   .tag-hanger {
+    --tag-offset: calc(40 * var(--design-px));
+    --cord-rise: calc(var(--tag-offset) - var(--cord-elbow) + 2px);
     width: min(100%, calc(420 * var(--design-px)));
-    margin: calc(40 * var(--design-px)) auto 0;
+    margin-inline: auto;
   }
   .outline-gear {
     width: calc(320 * var(--design-px));
@@ -997,9 +1018,11 @@ html {
 }
 
 @media (max-width: 800px), (max-width: 950px) and (max-height: 540px) and (pointer: coarse) {
+  :root {
+    --masthead-gap: 8px;
+  }
   .masthead-slot {
     min-block-size: 0;
-    padding-block-end: 8px;
   }
   .folio-head {
     align-items: center;

@@ -361,33 +361,6 @@ html:has(.scroll-ruler[role="scrollbar"]) .lab-player-panel {
   margin: 0;
   color: var(--ink);
 }
-@media (max-width: 850px) {
-  html:has(.lab-player) .settings-panel {
-    max-height: min(
-      calc(100svh - calc(140 * var(--design-px))),
-      calc(100svh - var(--settings-top, calc(140 * var(--design-px))) - calc(86 * var(--design-px)))
-    );
-  }
-  html:has(.lab-player[data-phase="closed"]) .settings-panel {
-    max-height: min(
-      calc(100svh - calc(140 * var(--design-px))),
-      calc(
-        100svh - var(--settings-top, calc(140 * var(--design-px))) - calc(86 * var(--design-px)) -
-          max(0px, var(--player-lift, 0px))
-      )
-    );
-  }
-}
-@media (max-width: 850px) and (max-height: 519px) {
-  html:has(.lab-player) .settings-panel,
-  html:has(.lab-player[data-phase="closed"]) .settings-panel {
-    inset: var(--settings-top, calc(108 * var(--design-px))) calc(16 * var(--design-px)) auto auto;
-    width: min(calc(360 * var(--design-px)), calc(100vw - calc(100 * var(--design-px))));
-    max-height: calc(100dvh - var(--settings-top, calc(108 * var(--design-px))) - calc(12 * var(--design-px)));
-    padding-block: calc(8 * var(--design-px));
-    transform-origin: top right;
-  }
-}
 @container (max-width: 270px) {
   .lab-player-title {
     gap: calc(8 * var(--design-px));

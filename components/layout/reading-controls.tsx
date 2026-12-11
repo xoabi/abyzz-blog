@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import { READING_DEFAULTS, type ReadingSettings } from "@/lib/reading-settings";
 import {
   updateReadingSettings,
@@ -12,6 +13,7 @@ const toggles = [
   ["cursor", "Cursor trace"],
   ["sound", "Sound"],
 ] as const;
+const sections = ["Text", "Spacing", "Display"] as const;
 
 function Range({
   id,
@@ -31,7 +33,7 @@ function Range({
   change: (value: number) => void;
 }) {
   return (
-    <div className="settings-range">
+    <div className="settings-range" data-settings-section="Spacing">
       <label className="settings-label" htmlFor={id}>
         {label}
       </label>
@@ -50,6 +52,7 @@ function Range({
 
 export default function ReadingControls() {
   const settings = useReadingSettings();
+  const [section, setSection] = useState<(typeof sections)[number]>("Text");
   function change<K extends keyof ReadingSettings>(
     key: K,
     value: ReadingSettings[K]
@@ -58,40 +61,62 @@ export default function ReadingControls() {
   }
 
   return (
-    <>
-      <div className="settings-label" id="settings-size">
-        Text size
-      </div>
+    <div className="settings-controls" data-settings-view={section}>
       <div
-        className="settings-options settings-stepper"
+        className="settings-sections"
         role="group"
-        aria-labelledby="settings-size"
+        aria-label="Settings section"
       >
-        <button
-          type="button"
-          className="settings-key scoop"
-          aria-label="A− Decrease text size"
-          disabled={settings.size <= 85}
-          onClick={() => change("size", settings.size - 5)}
+        {sections.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="settings-key scoop"
+            aria-pressed={section === name}
+            onClick={(event) => {
+              setSection(name);
+              event.currentTarget.closest(".settings-content")?.scrollTo(0, 0);
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="settings-text-row" data-settings-section="Text">
+        <div className="settings-label" id="settings-size">
+          Text size
+        </div>
+        <div
+          className="settings-options settings-stepper"
+          role="group"
+          aria-labelledby="settings-size"
         >
-          A−
-        </button>
-        <output
-          className="index-number"
-          aria-label="Text size"
-          aria-live="polite"
-        >
-          <span key={settings.size}>{settings.size}%</span>
-        </output>
-        <button
-          type="button"
-          className="settings-key scoop"
-          aria-label="A+ Increase text size"
-          disabled={settings.size >= 140}
-          onClick={() => change("size", settings.size + 5)}
-        >
-          A+
-        </button>
+          <button
+            type="button"
+            className="settings-key scoop"
+            aria-label="A− Decrease text size"
+            disabled={settings.size <= 85}
+            onClick={() => change("size", settings.size - 5)}
+          >
+            A−
+          </button>
+          <output
+            className="index-number"
+            aria-label="Text size"
+            aria-live="polite"
+          >
+            <span key={settings.size}>{settings.size}%</span>
+          </output>
+          <button
+            type="button"
+            className="settings-key scoop"
+            aria-label="A+ Increase text size"
+            disabled={settings.size >= 140}
+            onClick={() => change("size", settings.size + 5)}
+          >
+            A+
+          </button>
+        </div>
       </div>
       <Range
         id="line-spacing"
@@ -111,54 +136,62 @@ export default function ReadingControls() {
         step={0.001}
         change={(value) => change("tracking", value)}
       />
-      <div className="settings-label" id="settings-width">
-        Text width
+      <div className="settings-text-row" data-settings-section="Text">
+        <div className="settings-label" id="settings-width">
+          Text width
+        </div>
+        <div
+          className="settings-options"
+          role="group"
+          aria-labelledby="settings-width"
+        >
+          {(["Narrow", "Standard", "Wide"] as const).map((width) => (
+            <button
+              type="button"
+              key={width}
+              className="settings-key scoop"
+              aria-pressed={settings.width === width}
+              onClick={() => change("width", width)}
+            >
+              {width}
+            </button>
+          ))}
+        </div>
       </div>
-      <div
-        className="settings-options"
-        role="group"
-        aria-labelledby="settings-width"
-      >
-        {(["Narrow", "Standard", "Wide"] as const).map((width) => (
+      <div data-settings-section="Display">
+        <div className="settings-label" id="settings-field">
+          Attractor field
+        </div>
+        <div
+          className="settings-options"
+          role="group"
+          aria-labelledby="settings-field"
+        >
           <button
             type="button"
-            key={width}
             className="settings-key scoop"
-            aria-pressed={settings.width === width}
-            onClick={() => change("width", width)}
+            aria-pressed={settings.field === "Alpha"}
+            onClick={() => change("field", "Alpha")}
           >
-            {width}
+            Alpha orange
           </button>
-        ))}
-      </div>
-      <div className="settings-label" id="settings-field">
-        Attractor field
-      </div>
-      <div
-        className="settings-options"
-        role="group"
-        aria-labelledby="settings-field"
-      >
-        <button
-          type="button"
-          className="settings-key scoop"
-          aria-pressed={settings.field === "Alpha"}
-          onClick={() => change("field", "Alpha")}
-        >
-          Alpha orange
-        </button>
-        <button
-          type="button"
-          className="settings-key scoop"
-          aria-pressed={settings.field === "Beta"}
-          onClick={() => change("field", "Beta")}
-        >
-          Beta red
-        </button>
+          <button
+            type="button"
+            className="settings-key scoop"
+            aria-pressed={settings.field === "Beta"}
+            onClick={() => change("field", "Beta")}
+          >
+            Beta red
+          </button>
+        </div>
       </div>
       <div className="settings-switches">
         {toggles.map(([key, label]) => (
-          <div className="settings-switch-row" key={key}>
+          <div
+            className="settings-switch-row"
+            data-settings-section={key === "bold" ? "Text" : "Display"}
+            key={key}
+          >
             <span id={`settings-${key}`}>{label}</span>
             <button
               type="button"
@@ -188,10 +221,11 @@ export default function ReadingControls() {
       <button
         type="button"
         className="settings-key settings-reset scoop"
+        data-settings-section="Display"
         onClick={() => updateReadingSettings(READING_DEFAULTS)}
       >
         Reset
       </button>
-    </>
+    </div>
   );
 }

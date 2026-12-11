@@ -48,7 +48,6 @@ async function checkPanel(width) {
       .querySelector(".masthead-field .field-label")
       .getBoundingClientRect();
     const sheet = dialog.getBoundingClientRect();
-    const style = getComputedStyle(dialog);
     return {
       target: badge.width,
       order: badge.left >= label.right,
@@ -56,24 +55,21 @@ async function checkPanel(width) {
       flush: Math.abs(sheet.right - badge.right) < 1,
       width: sheet.width,
       overflow: document.documentElement.scrollWidth > innerWidth,
-      scrollReserve: Math.max(
-        innerWidth - sheet.right,
-        parseFloat(style.paddingRight)
-      ),
-      playerClear: sheet.left >= 380 || innerHeight - sheet.bottom >= 70,
+      bottomGap: innerHeight - sheet.bottom,
+      heightRatio: sheet.height / innerHeight,
     };
   });
   assert.equal(placement.target, 44);
   assert.equal(placement.order, true);
   assert.equal(placement.below, true);
   assert.equal(placement.overflow, false);
-  assert.ok(placement.scrollReserve >= 28);
-  assert.ok(placement.playerClear);
   if (width > 800) {
     assert.equal(placement.flush, true, JSON.stringify(placement));
     assert.equal(placement.width, 360);
   } else {
-    assert.ok(placement.width >= width - 17);
+    assert.ok(placement.width <= Math.min(width - 16, 440));
+    assert.ok(placement.bottomGap >= 8);
+    assert.ok(placement.heightRatio <= 0.38);
   }
 }
 

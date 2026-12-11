@@ -220,9 +220,11 @@ export function ReadingSettingsPanel({ artwork }: { artwork: ReactNode }) {
                 </svg>
               </button>
             </div>
-            <Suspense fallback={<p role="status">Loading settings…</p>}>
-              <ReadingControls />
-            </Suspense>
+            <div className="settings-content">
+              <Suspense fallback={<p role="status">Loading settings…</p>}>
+                <ReadingControls />
+              </Suspense>
+            </div>
           </dialog>,
           document.body
         )}

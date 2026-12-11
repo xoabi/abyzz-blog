@@ -192,8 +192,8 @@ async function paint(density, zoom) {
               transform:
                 face === "site" &&
                 name === "tag" &&
-                document.querySelector(".tag-hanger")
-                  ? getComputedStyle(document.querySelector(".tag-hanger"))
+                document.querySelector(".tag-paper")
+                  ? getComputedStyle(document.querySelector(".tag-paper"))
                       .transform
                   : "none",
             });
