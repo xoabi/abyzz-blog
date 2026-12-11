@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 
 async function setup(page, reduced) {
   await page.addInitScript((reduced) => {
-    if (reduced) localStorage.setItem("abyzz:reading", '{"reduced":true}');
+    localStorage.setItem("abyzz:reading", JSON.stringify({ cursor: true, reduced }));
     window.folioAnimations = [];
     window.folioTransitionCount = 0;
     window.folioTransitions = [];

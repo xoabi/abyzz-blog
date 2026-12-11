@@ -166,13 +166,14 @@ try {
   const shortTargets = await touch.evaluate(() =>
     [
       ...document.querySelectorAll(
-        ".folio-nav a, .lab-badge, .settings-panel button, .settings-panel input"
+        ".folio-nav a, .folio-menu-toggle, .lab-badge, .settings-panel button, .settings-panel input"
       ),
     ]
       .filter(
         (item) =>
-          item.getBoundingClientRect().height < 44 ||
-          item.getBoundingClientRect().width < 44
+          item.getClientRects().length > 0 &&
+          (item.getBoundingClientRect().height < 44 ||
+            item.getBoundingClientRect().width < 44)
       )
       .map((item) => item.getAttribute("aria-label") || item.textContent)
   );

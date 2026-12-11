@@ -133,6 +133,13 @@ try {
   }
 
   await page.goto(new URL(entry, origin).href);
+  await page.locator('html[data-cursor-trace="off"]').waitFor({ state: "attached" });
+  await spinMouse(page);
+  await dormant(page);
+  await page.getByRole("button", { name: "Reading settings", exact: true }).click();
+  await page.getByRole("switch", { name: "Cursor trace" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Reading settings" }).waitFor({ state: "hidden" });
   await spinMouse(page);
   await active(page);
   const canvas = page.locator(".worldline-trace");
@@ -191,11 +198,9 @@ try {
         });
       });
     }
-    if (name === "reading preference") {
-      await restricted.addInitScript(() =>
-        localStorage.setItem("abyzz:reading", '{"cursor":false}')
-      );
-    }
+    await restricted.addInitScript((cursor) => {
+      localStorage.setItem("abyzz:reading", JSON.stringify({ cursor }));
+    }, name !== "reading preference");
     await restricted.goto(new URL(entry, origin).href);
     await restricted.waitForFunction(
       () =>

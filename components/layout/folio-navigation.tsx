@@ -6,6 +6,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   useSyncExternalStore,
 } from "react";
 import { sitePages } from "@/lib/site-pages";
@@ -55,6 +56,8 @@ function readLocation() {
 
 export function FolioNavigation() {
   const nav = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const hash = useSyncExternalStore(subscribe, readLocation, () => "");
   useEffect(() => {
@@ -91,33 +94,101 @@ export function FolioNavigation() {
       root.style.removeProperty("--masthead-clearance");
     };
   }, []);
+  useEffect(() => {
+    if (!open) return;
+
+    function dismissOutside(event: Event) {
+      if (
+        event.target instanceof Node &&
+        !toggle.current?.contains(event.target) &&
+        !nav.current?.contains(event.target)
+      ) {
+        setOpen(false);
+      }
+    }
+    function dismissOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      toggle.current?.focus({ preventScroll: true });
+    }
+    function dismissOnDesktop() {
+      if (!toggle.current?.getClientRects().length) setOpen(false);
+    }
+    const dismissOnHistory = () => setOpen(false);
+
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    document.addEventListener("keydown", dismissOnEscape);
+    window.addEventListener("resize", dismissOnDesktop);
+    window.addEventListener("popstate", dismissOnHistory);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+      document.removeEventListener("keydown", dismissOnEscape);
+      window.removeEventListener("resize", dismissOnDesktop);
+      window.removeEventListener("popstate", dismissOnHistory);
+    };
+  }, [open]);
+
   return (
-    <nav ref={nav} className="folio-nav" aria-label="Primary">
-      {links.map(({ href, label }, index) => (
-        <Link
-          prefetch={false}
-          scroll={href.includes("#")}
-          href={href}
-          key={href}
-          aria-current={active === href ? "page" : undefined}
-          onNavigate={(event) => {
-            const [path, anchor] = href.split("#");
-            if (pathname !== path) return;
-            if (anchor) {
-              event.preventDefault();
-              window.location.hash = anchor;
-            } else if (window.location.hash) {
-              event.preventDefault();
-              window.history.pushState(null, "", href);
-              window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-              window.dispatchEvent(new HashChangeEvent("hashchange"));
-            }
-          }}
-        >
-          <span className="index-number">0{index + 1}</span>
-          {label}
-        </Link>
-      ))}
-    </nav>
+    <>
+      <button
+        type="button"
+        className="folio-menu-toggle editorial-key scoop"
+        ref={toggle}
+        aria-controls="folio-primary-nav"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        Menu
+        <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true">
+          <path
+            d="m1 1 5 5 5-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          />
+        </svg>
+      </button>
+      <nav
+        ref={nav}
+        id="folio-primary-nav"
+        className="folio-nav"
+        aria-label="Primary"
+        data-open={open}
+      >
+        {links.map(({ href, label }, index) => (
+          <Link
+            prefetch={false}
+            scroll={href.includes("#")}
+            href={href}
+            key={href}
+            aria-current={active === href ? "page" : undefined}
+            onNavigate={(event) => {
+              if (open) {
+                if (document.activeElement?.matches(":focus-visible")) {
+                  toggle.current?.focus({ preventScroll: true });
+                }
+                setOpen(false);
+              }
+              const [path, anchor] = href.split("#");
+              if (pathname !== path) return;
+              if (anchor) {
+                event.preventDefault();
+                window.location.hash = anchor;
+              } else if (window.location.hash) {
+                event.preventDefault();
+                window.history.pushState(null, "", href);
+                window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+                window.dispatchEvent(new HashChangeEvent("hashchange"));
+              }
+            }}
+          >
+            <span className="index-number">0{index + 1}</span>
+            {label}
+          </Link>
+        ))}
+      </nav>
+    </>
   );
 }

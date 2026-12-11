@@ -2,7 +2,7 @@
 
 ## Editorial direction
 
-abyzz is a personal notebook for digital forensics and security tooling. EB Garamond gives the articles and headings their print character. The evidence meter, file labels and schematic artwork carry the lab theme around the reading area. Pages share a sticky masthead, two rule weights, a perforated footer and a consistent left-to-right reading order.
+abyzz is a personal notebook for digital forensics and security tooling. EB Garamond gives the articles and headings their print character. The evidence meter, file labels and schematic artwork carry the lab theme around the reading area. Pages share a sticky masthead, a perforated footer and a consistent left-to-right reading order.
 
 Lab Notes lives at /notes and Experiments at /experiments.
 
@@ -32,7 +32,7 @@ At 1024 px and wider, `--scale` is 0.82. Desktop type, spacing, cut-outs and con
 
 ## Edges and controls
 
-Solid surfaces use concave scoops. The masthead has a Scotch rule. Entry index belts, pulley outlines, dot leaders, and footer perforations use the neutral perforation tone. The ruler track and player seek track use the same tone. The active ruler thumb and seek progress take the selected field accent. The scroll ruler reports document position and current article section. Focus adopts a visible accent outline. The reading panel and player follow the same surface language and return focus to their own controls on Escape.
+Solid surfaces use concave scoops. A thin rule with calibration ticks marks the bottom of the masthead. On phones, the Menu key opens the numbered navigation beneath the wordmark row. Entry index belts, pulley outlines, dot leaders, and footer perforations use the neutral perforation tone. The ruler track and player seek track use the same tone. The active ruler thumb and seek progress take the selected field accent. The scroll ruler reports document position and current article section. Focus adopts a visible accent outline. The reading panel and player follow the same surface language and return focus to their own controls on Escape.
 
 Note and experiment entries have collapsible contents at narrow widths, annotations and a Provenance section showing ID, Born, Status and Field. Their breadcrumbs contain the record ID and link to the experiment event when present. Topic tags are the only chips on those entries. D-Mail opens a local email composer. About has three unboxed ledgers for recent records, CTF events and members. The profile provides the author's bio and social tickets.
 
@@ -40,7 +40,7 @@ Lab Notes and Experiments share the belt catalogue and URL-synced filters. Exper
 
 ## Motion and sound
 
-A session-only 900 ms sequence lights the meter tubes in order and turns the lab gear. A key or click skips it. Same-document transitions move the content while the masthead, wallpaper, player key and ruler remain stationary. The wide wallpaper drifts up to 40 px while scrolling. Index rows rise on entry, Doto numerals briefly change roundness on selection, the stub separates on press, and the nixie bloom flickers on digit change. The native cursor stays visible alongside the idle-aware canvas trace.
+A session-only 900 ms sequence lights the meter tubes in order and turns the lab gear. A key or click skips it. Same-document transitions move the content while the masthead, wallpaper, player key and ruler remain stationary. The wide wallpaper drifts up to 40 px while scrolling. Index rows rise on entry, Doto numerals briefly change roundness on selection, the stub separates on press, and the nixie bloom flickers on digit change. The native cursor stays visible. The idle-aware canvas trace is opt-in through Reading settings.
 
 Both the browser preference and Reading settings can suppress motion. When reduced motion is active, controls remain operable, route changes skip the animation, and meter values settle immediately. The app starts a native View Transition for the incoming content after the route commits and uses one canvas for the pointer trace.
 

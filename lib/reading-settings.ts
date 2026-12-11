@@ -10,7 +10,7 @@ export const READING_DEFAULTS = {
   bold: false,
   reduced: false,
   background: true,
-  cursor: true,
+  cursor: false,
   sound: false,
 };
 
