@@ -79,10 +79,10 @@ async function checkReduced(page, source) {
     await page.locator("html").getAttribute("data-folio-boot"),
     null
   );
-  await page.mouse.move(340, 240);
+  await page.mouse.click(10, 240);
   assert.equal(
-    await page.locator(".worldline-trace").getAttribute("data-active"),
-    "false"
+    await page.locator(".click-marker").evaluate(el => el.getAnimations().length),
+    0
   );
   await page.getByRole("button", { name: /^Switch meter/ }).click();
   assert.equal(
@@ -157,9 +157,9 @@ try {
     flicker: "tube-ignite",
     equaliser: "tape-wind",
   });
-  await page.mouse.move(340, 240);
+  await page.mouse.click(10, 240);
   await page.waitForFunction(
-    () => document.querySelector(".worldline-trace").dataset.active === "true"
+    () => document.querySelector(".click-marker").getAnimations().length === 1
   );
   const stub = page.locator(".stub").first();
   await stub.hover();

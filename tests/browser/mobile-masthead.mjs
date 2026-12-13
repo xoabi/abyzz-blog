@@ -96,17 +96,17 @@ try {
   const about = nav.getByRole("link", { name: /About/ });
   await desktop.waitForFunction(underlineFits, await about.elementHandle());
 
-  await desktop.locator('html[data-cursor-trace="off"]').waitFor({ state: "attached" });
+  await desktop.locator('html[data-click-marker="off"]').waitFor({ state: "attached" });
   await desktop.mouse.move(320, 270, { steps: 12 });
-  assert.equal(await desktop.locator(".worldline-trace").getAttribute("data-active"), "false");
+  assert.equal(await desktop.locator(".click-marker").evaluate(el => el.getAnimations().length), 0);
   await desktop.getByRole("button", { name: "Reading settings" }).click();
-  const trace = desktop.getByRole("switch", { name: "Cursor trace" });
+  const trace = desktop.getByRole("switch", { name: "Click marker" });
   await trace.waitFor();
   assert.equal(await trace.getAttribute("aria-checked"), "false");
   await trace.click();
-  await desktop.locator('html[data-cursor-trace="on"]').waitFor({ state: "attached" });
+  await desktop.locator('html[data-click-marker="on"]').waitFor({ state: "attached" });
   await desktop.reload();
-  await desktop.locator('html[data-cursor-trace="on"]').waitFor({ state: "attached" });
+  await desktop.locator('html[data-click-marker="on"]').waitFor({ state: "attached" });
   await desktop.close();
   console.log("Desktop navigation, active underline, and cursor opt-in passed.");
 } finally {

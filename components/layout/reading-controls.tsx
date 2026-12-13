@@ -10,7 +10,7 @@ const toggles = [
   ["bold", "Bold prose"],
   ["reduced", "Reduced motion"],
   ["background", "Background art"],
-  ["cursor", "Cursor trace"],
+  ["cursor", "Click marker"],
   ["sound", "Sound"],
 ] as const;
 const sections = ["Text", "Spacing", "Display"] as const;

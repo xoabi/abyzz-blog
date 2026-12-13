@@ -14,7 +14,7 @@ import { SkipToContent } from "@/components/layout/skip-to-content";
 import { FolioNavigation } from "@/components/layout/folio-navigation";
 import { WorldlineContent } from "@/components/layout/worldline-motion";
 import { ScrollRuler } from "@/components/layout/scroll-ruler";
-import { WorldlineTrace } from "@/components/layout/worldline-trace";
+import { ClickMarker } from "@/components/layout/click-marker";
 import { LabPlayerGate } from "@/components/layout/lab-player-gate";
 import { FolioMotion } from "@/components/layout/folio-motion";
 import { FooterCredits } from "@/components/layout/footer-credits";
@@ -155,7 +155,7 @@ export default function RootLayout({
             <span className="wallpaper-edge" />
           </div>
           <div className="folio">
-            <WorldlineTrace />
+            <ClickMarker />
             <div className="masthead-slot">
               <Masthead />
             </div>

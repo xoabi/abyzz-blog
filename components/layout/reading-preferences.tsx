@@ -77,7 +77,7 @@ export function ReadingPreferences({ children }: { children: ReactNode }) {
     root.dataset.field = settings.field;
     root.dataset.readingMotion = settings.reduced ? "reduce" : "full";
     root.dataset.backgroundArt = settings.background ? "on" : "off";
-    root.dataset.cursorTrace = settings.cursor ? "on" : "off";
+    root.dataset.clickMarker = settings.cursor ? "on" : "off";
     if (sfx.isEnabled() !== settings.sound) sfx.setEnabled(settings.sound);
   }, [snapshot]);
   return (

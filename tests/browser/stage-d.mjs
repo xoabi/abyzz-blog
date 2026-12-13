@@ -13,12 +13,8 @@ const browser = await chromium.launch({
 });
 const pending = (page, pixels = 0) =>
   page.waitForFunction((minimum) => scrollY > minimum, pixels);
-const active = (page) =>
-  page.locator(".worldline-trace[data-active='true']").waitFor();
 const dormant = (page) =>
-  page
-    .locator(".worldline-trace[data-active='false']")
-    .waitFor({ state: "attached" });
+  page.waitForFunction(() => !document.querySelector(".click-marker").getAnimations().length);
 
 async function spinMouse(page) {
   for (let n = 0; n < 17; n++) {
@@ -133,28 +129,20 @@ try {
   }
 
   await page.goto(new URL(entry, origin).href);
-  await page.locator('html[data-cursor-trace="off"]').waitFor({ state: "attached" });
+  await page.locator('html[data-click-marker="off"]').waitFor({ state: "attached" });
   await spinMouse(page);
   await dormant(page);
   await page.getByRole("button", { name: "Reading settings", exact: true }).click();
-  await page.getByRole("switch", { name: "Cursor trace" }).click();
+  await page.getByRole("switch", { name: "Click marker" }).click();
   await page.keyboard.press("Escape");
   await page.getByRole("dialog", { name: "Reading settings" }).waitFor({ state: "hidden" });
   await spinMouse(page);
-  await active(page);
-  const canvas = page.locator(".worldline-trace");
-  await page.waitForFunction(() => {
-    const cn = document.querySelector(".worldline-trace");
-    return cn
-      .getContext("2d")
-      .getImageData(0, 200, 420, 140)
-      .data.some((byte, index) => index % 4 === 3 && byte > 0);
-  });
-  await page.screenshot({ path: resolve(output, "trace-mid-movement.png") });
-  assert.equal(
-    await canvas.evaluate((el) => getComputedStyle(el).pointerEvents),
-    "none"
-  );
+  const marker = page.locator(".click-marker");
+  assert.equal(await marker.evaluate(el => el.getAnimations().length), 0);
+  await page.mouse.click(10, 240);
+  await page.waitForFunction(() => document.querySelector(".click-marker").getAnimations().length === 1);
+  assert.equal(await marker.evaluate(el => getComputedStyle(el).pointerEvents), "none");
+  await dormant(page);
   await page.mouse.wheel(0, 340);
   await pending(page);
   await page
@@ -177,7 +165,7 @@ try {
     .waitFor({ state: "attached" });
   assert.equal(await ruler.count(), 0);
   console.log(
-    "Trace renders and settles, passes clicks and wheel events, and skips code and D-Mail"
+    "Click marker renders and settles, passes clicks and wheel events, and skips code and D-Mail"
   );
   await page.close();
 
@@ -206,7 +194,8 @@ try {
       () =>
         document.querySelector("#scroll-ruler").dataset.scrollable === "true"
     );
-    await spinMouse(restricted);
+    await restricted.mouse.click(10, 240);
+    assert.equal(await restricted.locator(".click-marker").evaluate(el => el.getAnimations().length), 0);
     await dormant(restricted);
     if (name === "touch") {
       assert.equal(await restricted.getByRole("scrollbar").count(), 0);
@@ -220,7 +209,7 @@ try {
         ["4px", "none"]
       );
     }
-    console.log("Trace disabled:", name);
+    console.log("Click marker disabled:", name);
     await restricted.close();
   }
 } finally {
