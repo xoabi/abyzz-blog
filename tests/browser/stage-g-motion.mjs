@@ -79,11 +79,6 @@ async function checkReduced(page, source) {
     await page.locator("html").getAttribute("data-folio-boot"),
     null
   );
-  await page.mouse.click(10, 240);
-  assert.equal(
-    await page.locator(".click-marker").evaluate(el => el.getAnimations().length),
-    0
-  );
   await page.getByRole("button", { name: /^Switch meter/ }).click();
   assert.equal(
     await page.locator(".divergence-meter").getAttribute("data-scrambling"),
@@ -157,10 +152,6 @@ try {
     flicker: "tube-ignite",
     equaliser: "tape-wind",
   });
-  await page.mouse.click(10, 240);
-  await page.waitForFunction(
-    () => document.querySelector(".click-marker").getAnimations().length === 1
-  );
   const stub = page.locator(".stub").first();
   await stub.hover();
   await page.mouse.down();

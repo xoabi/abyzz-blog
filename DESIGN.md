@@ -40,7 +40,7 @@ Lab Notes and Experiments share the belt catalogue and URL-synced filters. Exper
 
 ## Motion and sound
 
-A session-only 900 ms sequence lights the meter tubes in order and turns the lab gear. A key or click skips it. Same-document transitions move the content while the masthead, wallpaper, player key and ruler remain stationary. The wide wallpaper drifts up to 40 px while scrolling. Index rows rise on entry, Doto numerals briefly change roundness on selection, the stub separates on press, and the nixie bloom flickers on digit change. The native cursor stays visible. The optional Click marker closes four accent brackets around a primary mouse press and fades within 300 ms. Pointer movement leaves no trail.
+A session-only 900 ms sequence lights the meter tubes in order and turns the lab gear. A key or click skips it. Same-document transitions move the content while the masthead, wallpaper, player key and ruler remain stationary. The wide wallpaper drifts up to 40 px while scrolling. Index rows rise on entry, Doto numerals briefly change roundness on selection, the stub separates on press, and the nixie bloom flickers on digit change. Reading settings offers a custom SVG nib on fine pointers. Links and actions switch to the field accent. Text controls, code, drag handles and image zoom retain their native cursors.
 
 Both the browser preference and Reading settings can suppress motion. When reduced motion is active, controls remain operable, route changes skip the animation, and meter values settle immediately. The app starts a native View Transition for the incoming content after the route commits.
 

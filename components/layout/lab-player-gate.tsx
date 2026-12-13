@@ -29,7 +29,6 @@ export function LabPlayerGate({
       aria-label="Music player"
       data-phase="closed"
       data-playing="false"
-      data-no-trace
     >
       <button
         type="button"

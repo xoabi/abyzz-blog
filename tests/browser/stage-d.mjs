@@ -13,14 +13,7 @@ const browser = await chromium.launch({
 });
 const pending = (page, pixels = 0) =>
   page.waitForFunction((minimum) => scrollY > minimum, pixels);
-const dormant = (page) =>
-  page.waitForFunction(() => !document.querySelector(".click-marker").getAnimations().length);
-
-async function spinMouse(page) {
-  for (let n = 0; n < 17; n++) {
-    await page.mouse.move(75 + n * 20, 235 + Math.sin(n / 5) * 70);
-  }
-}
+const cursorStyle = element => getComputedStyle(element).cursor;
 
 try {
   const page = await browser.newPage({
@@ -129,20 +122,13 @@ try {
   }
 
   await page.goto(new URL(entry, origin).href);
-  await page.locator('html[data-click-marker="off"]').waitFor({ state: "attached" });
-  await spinMouse(page);
-  await dormant(page);
+  await page.locator('html[data-custom-cursor="off"]').waitFor({ state: "attached" });
+  assert.doesNotMatch(await page.locator("body").evaluate(cursorStyle), /nib\.svg/);
   await page.getByRole("button", { name: "Reading settings", exact: true }).click();
-  await page.getByRole("switch", { name: "Click marker" }).click();
+  await page.getByRole("switch", { name: "Custom cursor" }).click();
   await page.keyboard.press("Escape");
   await page.getByRole("dialog", { name: "Reading settings" }).waitFor({ state: "hidden" });
-  await spinMouse(page);
-  const marker = page.locator(".click-marker");
-  assert.equal(await marker.evaluate(el => el.getAnimations().length), 0);
-  await page.mouse.click(10, 240);
-  await page.waitForFunction(() => document.querySelector(".click-marker").getAnimations().length === 1);
-  assert.equal(await marker.evaluate(el => getComputedStyle(el).pointerEvents), "none");
-  await dormant(page);
+  assert.match(await page.locator("body").evaluate(cursorStyle), /nib\.svg/);
   await page.mouse.wheel(0, 340);
   await pending(page);
   await page
@@ -150,14 +136,11 @@ try {
     .click();
   await page.getByRole("dialog", { name: "Reading settings" }).waitFor();
   await page.keyboard.press("Escape");
-  await dormant(page);
   const code = page.getByRole("region", { name: "Code block" });
   const pre = (await code.count()) ? code.first() : page.locator("pre").first();
-  await pre.hover();
-  await dormant(page);
+  assert.equal(await pre.evaluate(cursorStyle), "text");
   await page.goto(new URL("/about#d-mail", origin).href);
   await page.locator("#d-mail").hover();
-  await dormant(page);
   await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto(origin);
   await page
@@ -165,27 +148,18 @@ try {
     .waitFor({ state: "attached" });
   assert.equal(await ruler.count(), 0);
   console.log(
-    "Click marker renders and settles, passes clicks and wheel events, and skips code and D-Mail"
+    "Custom cursor preserves scrolling and native code selection"
   );
   await page.close();
 
   for (const [name, options] of [
     ["touch", { isMobile: true, hasTouch: true }],
-    ["reduced motion", { reducedMotion: "reduce" }],
-    ["Save-Data", {}],
     ["reading preference", {}],
   ]) {
     const restricted = await browser.newPage({
       viewport: { width: 390, height: 640 },
       ...options,
     });
-    if (name === "Save-Data") {
-      await restricted.addInitScript(() => {
-        Object.defineProperty(navigator, "connection", {
-          value: Object.assign(new EventTarget(), { saveData: true }),
-        });
-      });
-    }
     await restricted.addInitScript((cursor) => {
       localStorage.setItem("abyzz:reading", JSON.stringify({ cursor }));
     }, name !== "reading preference");
@@ -194,9 +168,8 @@ try {
       () =>
         document.querySelector("#scroll-ruler").dataset.scrollable === "true"
     );
-    await restricted.mouse.click(10, 240);
-    assert.equal(await restricted.locator(".click-marker").evaluate(el => el.getAnimations().length), 0);
-    await dormant(restricted);
+    await restricted.locator("html[data-custom-cursor]").waitFor();
+    assert.doesNotMatch(await restricted.locator("body").evaluate(cursorStyle), /nib\.svg/);
     if (name === "touch") {
       assert.equal(await restricted.getByRole("scrollbar").count(), 0);
       assert.deepEqual(
@@ -209,7 +182,7 @@ try {
         ["4px", "none"]
       );
     }
-    console.log("Click marker disabled:", name);
+    console.log("Custom cursor disabled:", name);
     await restricted.close();
   }
 } finally {

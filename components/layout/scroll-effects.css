@@ -119,18 +119,24 @@ html:has(.settings-panel[open]) .scroll-ruler {
   width: 4px;
   mask: none;
 }
-[data-no-trace] pre {
+[data-copy] pre {
   scrollbar-width: thin;
   scrollbar-color: var(--perforation) var(--bg-raised);
 }
-.click-marker {
-  position: fixed;
-  top: -13px;
-  left: -13px;
-  z-index: 12;
-  color: var(--nixie);
-  opacity: 0;
-  pointer-events: none;
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  html[data-custom-cursor="on"] {
+    --action-cursor: url("/cursors/alpha.svg") 2 2, pointer;
+    cursor: url("/cursors/nib.svg") 2 2, auto;
+  }
+  html[data-custom-cursor="on"][data-field="Beta"] {
+    --action-cursor: url("/cursors/beta.svg") 2 2, pointer;
+  }
+  html[data-custom-cursor="on"] :where(pre, code, textarea, [contenteditable="true"]) {
+    cursor: text;
+  }
+  html[data-custom-cursor="on"] :is(a[href], button:enabled:not(:has(> img)), summary, select:enabled, input[type="range"]) {
+    cursor: var(--action-cursor);
+  }
 }
 ::view-transition-group(scroll-ruler),
 ::view-transition-new(scroll-ruler) {

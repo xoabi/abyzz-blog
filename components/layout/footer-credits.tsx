@@ -31,7 +31,6 @@ export function FooterCredits() {
         id="footer-credits"
         className="editorial-credits scoop"
         aria-labelledby="credits-heading"
-        data-no-trace
         onClose={() => setOpen(false)}
         onPointerDown={(event) => {
           if (event.target !== event.currentTarget || event.button !== 0)

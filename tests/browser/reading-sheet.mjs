@@ -125,7 +125,7 @@ try {
     await panel.getByRole("slider", { name: "Paragraph spacing" }).focus();
     assert.equal(await panel.getByRole("slider").count(), 3);
     await panel.getByRole("button", { name: "Display", exact: true }).tap();
-    const cursor = panel.getByRole("switch", { name: "Click marker" });
+    const cursor = panel.getByRole("switch", { name: "Custom cursor" });
     assert.equal(await cursor.getAttribute("aria-checked"), "false");
     await cursor.tap();
     assert.equal(await cursor.getAttribute("aria-checked"), "true");

@@ -202,7 +202,6 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
         data-playing={playing}
         data-expanded={expanded}
         data-phase={phase}
-        data-no-trace
       >
         {!expanded && (
           <button
