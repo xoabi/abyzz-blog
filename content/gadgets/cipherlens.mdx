@@ -1,0 +1,28 @@
+---
+id: G-02
+title: CipherLens
+summary: Local file triage and steganography analysis for OSINT and digital forensics, with a CLI and browser interface.
+repo: https://github.com/xoabi/cipherlens
+started: "2026-12"
+status: Public project
+stack: [Python, Flask, JavaScript]
+highlights:
+  - Quick triage with hashes, entropy, strings and file signature hints
+  - Batch analysis from the command line or a local browser
+  - Exports JSON and HTML reports
+draft: false
+---
+
+## What it does
+
+CipherLens helps triage a collection of files and decide which ones deserve a closer look. It can examine a single file or scan a folder, keep findings and generated artifacts together for each input, and export the results as an HTML report for review or JSON for further analysis.
+
+## How it works
+
+Quick mode records each file's SHA-256 and entropy. It also surfaces readable strings, possible file signatures with byte offsets, and data beyond a PNG's end marker. These findings help prioritize files for a closer look.
+
+For deeper analysis, CipherLens builds on [StegoVeritas](https://github.com/bannsec/stegoVeritas), created by Michael Bann and its contributors. StegoVeritas provides the engine for metadata inspection, image transformations, bit-plane analysis, and file carving. CipherLens adds the initial triage step, batch handling, a local browser interface, and reporting.
+
+## Usage
+
+Use the CLI for batch jobs or open the local browser interface to review findings and artifacts file by file. Linux or WSL is recommended for full analysis. Native Windows supports quick triage. The repository README has installation instructions and example scans using the included test files.
