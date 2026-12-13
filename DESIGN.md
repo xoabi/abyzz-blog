@@ -2,7 +2,7 @@
 
 ## Editorial direction
 
-abyzz is a personal notebook for digital forensics and security tooling. EB Garamond gives the articles and headings their print character. The evidence meter, file labels and schematic artwork carry the lab theme around the reading area. Pages share a sticky masthead, a footer spelling abyzz in Morse code and a consistent left-to-right reading order.
+abyzz is a personal notebook for digital forensics and security tooling. EB Garamond gives the articles and headings their print character. The evidence meter, file labels and schematic artwork carry the lab theme around the reading area. Pages share a sticky masthead, a matching footer rule and a consistent left-to-right reading order.
 
 Lab Notes lives at /notes and Experiments at /experiments.
 
@@ -18,7 +18,7 @@ The interface uses one dark ground. Alpha (orange) and Beta (red) change the pag
 | Decorative red and perforations | #B3261E and #7A6F63 |
 | Evidence tag | Paper ink background with dark type and `--tag-caption-ink` |
 | Article type | EB Garamond, weight 500, with 700 available in Reading settings |
-| Headings and wordmark | EB Garamond 700–800 |
+| Headings | EB Garamond 700–800 |
 | Controls and metadata | VT323, with DotGothic16 for Japanese glyphs |
 | Digit controls and ordinals | Doto with the ROND axis resting at 50 |
 | Drop initials | EB Garamond Initials F2 |
@@ -32,9 +32,9 @@ At 1024 px and wider, `--scale` is 0.82. Desktop type, spacing, cut-outs and con
 
 ## Edges and controls
 
-Solid surfaces use concave scoops. The masthead ends with a thin rule, mirrored terminals and a central eyelet. The homepage evidence tag hangs from this rule, with the cord following the edge of the hero on narrow screens. On phones, the Menu key opens the numbered navigation beneath the wordmark row. Entry index belts, pulley outlines, dot leaders, and the footer signal rails use the neutral perforation tone. The ruler track and player seek track use the same tone. The active ruler thumb and seek progress take the selected field accent. The scroll ruler reports document position and current article section. Focus adopts a visible accent outline. On phones the reading panel opens as a short bottom sheet with Text, Spacing and Display sections so the article stays visible as preferences change. The reading panel and player return focus to their own controls on Escape.
+Solid surfaces use concave scoops. The masthead and footer use the same mirrored circuit with a central diamond. The homepage evidence tag hangs from this rule, with the cord following the edge of the hero on narrow screens. On phones, the Menu key opens the numbered navigation beneath the wordmark row. Entry index belts, pulley outlines, fine rule leaders, and the footer signal rails use the neutral perforation tone. The ruler track and player seek track use the same tone. The active ruler thumb and seek progress take the selected field accent. The scroll ruler reports document position and current article section. Focus adopts a visible accent outline. On phones the reading panel opens as a short bottom sheet with Text, Spacing and Display sections so the article stays visible as preferences change. The reading panel and player return focus to their own controls on Escape.
 
-Note and experiment entries have collapsible contents at narrow widths, annotations and a Provenance section showing ID, Born, Status and Field. Their breadcrumbs contain the record ID and link to the experiment event when present. Topic tags are the only chips on those entries. D-Mail opens a local email composer. About me has a working platter dial with synthetic file signatures. The masthead iris and homepage scan echo this instrument. The music key uses two cassette reels that turn during playback. The profile provides the author's bio and social tickets.
+Note and experiment entries have collapsible contents at narrow widths, annotations and a Provenance section showing ID, Born, Status and Field. Their breadcrumbs contain the record ID and link to the experiment event when present. Topic tags are the only chips on those entries. D-Mail opens a local email composer. About me has a working platter dial with synthetic file signatures. The masthead iris and homepage lettering echo this instrument. The music key uses two cassette reels that turn during playback. The profile provides the author's bio and social tickets.
 
 Lab Notes and Experiments share the belt catalogue and URL-synced filters. Experiments groups numbered challenges by event and field. Lab Notes Takes pair a subject and one-line verdict with a cut-out Alpha, Beta or Mixed stamp. Entry and ledger dates display as DD/MM/YYYY.
 
@@ -51,7 +51,7 @@ ZzFX cues are opt-in. They indicate button interaction or state changes, and the
 | Exception | Reason |
 | --- | --- |
 | Nixie bloom | It depicts the light emitted inside a tube. Keep the effect inside the meter. |
-| Serif display face | EB Garamond carries the notebook’s editorial hierarchy and oversized wordmark. |
+| Serif display face | EB Garamond carries the notebook’s editorial hierarchy and masthead. Custom lowercase SVG lettering on the homepage draws in once on entry. |
 | Pixel fonts | VT323 separates labels from prose, DotGothic16 covers Japanese glyphs, and Doto gives numeric displays a consistent voice. |
 | Lab badge | The supplied vectorisation is the settings affordance and anchors the theme. The gear rotates inside the fixed outline. |
 | Ruler readout | The temporary position label uses a plain raised rectangle so its compact text stays clear alongside the thin scroll track. |

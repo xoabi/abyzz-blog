@@ -66,6 +66,30 @@ export const viewport = { colorScheme: "dark", themeColor: "#0c0a09" };
 const playerDemo =
   process.env.NODE_ENV === "development" &&
   process.env.NEXT_PUBLIC_PLAYER_DEMO === "1";
+function SignalRule() {
+  return (
+    <div className="signal-rule" aria-hidden="true">
+      <svg
+        width="114"
+        height="14"
+        viewBox="-57 -7 114 14"
+        fill="none"
+        stroke="currentColor"
+      >
+        {[-1, 1].map((side) => (
+          <g key={side} transform={`scale(${side} 1)`}>
+            <path d="M57 0H36L31 -4H18L12 0H6M36 0L31 4H18L12 0" />
+            <path d="M47 -2V2M51 -2V2" />
+            <path stroke="var(--nixie)" strokeWidth="2" d="M29 0H20" />
+          </g>
+        ))}
+        <path stroke="var(--nixie)" d="M0 -5 5 0 0 5 -5 0Z" />
+        <circle r="1.5" fill="var(--nixie)" stroke="none" />
+      </svg>
+    </div>
+  );
+}
+
 function Masthead() {
   return (
     <header className="folio-head">
@@ -92,6 +116,7 @@ function Masthead() {
         <AttractorFieldLabel />
         <ReadingSettingsPanel artwork={<BadgeArtwork />} />
       </div>
+      <SignalRule />
     </header>
   );
 }
@@ -138,15 +163,7 @@ export default function RootLayout({
               <WorldlineContent>{children}</WorldlineContent>
             </MeterHistoryProvider>
             <footer className="folio-footer">
-              <div aria-hidden="true" className="folio-signal">
-                {[".-", "-...", "-.--", "--..", "--.."].map((letter, i) => (
-                  <span key={i}>
-                    {[...letter].map((unit, j) => (
-                      <i key={j} data-unit={unit} />
-                    ))}
-                  </span>
-                ))}
-              </div>
+              <SignalRule />
               <div className="folio-footer-signature">
                 <span className="caps">El Psy Kongroo</span>
                 <small className="folio-copyright">

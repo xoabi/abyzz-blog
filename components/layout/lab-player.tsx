@@ -182,7 +182,7 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
     );
   }, [tracksExpanded]);
 
-  usePlayerPlacement(root);
+  usePlayerPlacement(root, true, expanded);
 
   const percent = duration ? (selection.position / duration) * 100 : 0;
 

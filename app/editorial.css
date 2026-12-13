@@ -115,21 +115,6 @@ body {
   background: var(--bg);
   pointer-events: none;
 }
-.folio-head::after {
-  --terminal-ink: color-mix(in srgb, var(--perforation), var(--nixie) 25%);
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  block-size: 7px;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 50% calc(100% - 3px), var(--bg) 0 1px, var(--terminal-ink) 1.25px 2.5px, transparent 3px)
-      center bottom / 7px 7px no-repeat,
-    linear-gradient(var(--terminal-ink), var(--terminal-ink)) left bottom / 14px 3px no-repeat,
-    linear-gradient(var(--terminal-ink), var(--terminal-ink)) right bottom / 14px 3px no-repeat,
-    linear-gradient(90deg, var(--perforation), var(--key-fill), var(--perforation))
-      bottom / 100% 1px no-repeat;
-}
 .folio-head .folio-menu-toggle {
   display: none;
 }
@@ -242,20 +227,24 @@ body {
 }
 .folio-hero h1 {
   font-size: var(--wordmark-size);
-  padding-bottom: 0.28em;
-  line-height: 0.8;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  margin-left: calc(-10 * var(--design-px));
+  width: min(100%, 2.65em);
+  margin-block: .06em .1em;
+}
+.folio-hero > div {
+  min-width: 0;
 }
 .folio-lead {
-  /* Keep the descender clearance independent of the gap below the lead. */
-  margin: calc(var(--wordmark-size) * -0.07) 0 0.962963em;
+  margin: 0 0 .962963em;
   font-size: calc(27 * var(--design-px) * var(--text-scale));
   font-weight: var(--prose-weight);
   line-height: max(1.4, calc(var(--leading) - 0.15));
   letter-spacing: var(--tracking);
   max-width: calc(var(--measure) * (27 / 66));
+}
+#profile .editorial-title {
+  color: var(--nixie);
+  line-height: 1.08;
+  margin-block-end: .28em;
 }
 .profile-bio {
   display: grid;
@@ -660,8 +649,16 @@ body {
 }
 .leader {
   flex: 1;
-  border-bottom: 2px dotted var(--perforation);
-  transform: translateY(-7px);
+  align-self: center;
+  height: 3px;
+  color: color-mix(in srgb, var(--perforation) 70%, transparent);
+  background:
+    linear-gradient(currentColor, currentColor) left center / 3px 3px no-repeat,
+    linear-gradient(currentColor, currentColor) right center / 3px 3px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+}
+@media (max-width: 800px) {
+  .leader { display: none; }
 }
 .record-date {
   display: inline-block;
@@ -745,7 +742,7 @@ body {
     pointer-events: none;
   }
   .folio-hero h1 {
-    margin: 0;
+    width: min(94%, 2.65em);
   }
   .tag-hanger {
     --tag-offset: calc(40 * var(--design-px));
@@ -851,7 +848,7 @@ body {
 }
 .entry-index.home-ledger li > a {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(calc(12 * var(--design-px)), 0.35fr) minmax(0, auto);
+  grid-template-columns: minmax(0, auto) minmax(12px, 1fr) minmax(0, max-content);
   align-items: center;
   block-size: var(--home-row-height);
   padding-block: calc(8 * var(--design-px));
@@ -1422,7 +1419,6 @@ html:has(.editorial-credits[open]) {
 .catalogue-index .leader {
   grid-column: 2;
   grid-row: 2;
-  transform: none;
 }
 .catalogue-index .entry-meta {
   grid-column: 3;

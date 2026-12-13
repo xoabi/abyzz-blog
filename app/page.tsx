@@ -1,3 +1,4 @@
+import { Wordmark } from "@/components/ui/wordmark";
 import { getNoteIndex } from "@/lib/note-index";
 import { getAllExperiments } from "@/lib/experiments";
 import { RecordDate } from "@/components/reading/record-date";
@@ -74,13 +75,9 @@ function Hero({ count, worldline }: { count: number; worldline: string }) {
   return (
     <section className="folio-hero">
       <div>
-        <h1 aria-label="abyzz">
-          <span className="word-scan" aria-hidden="true">
-            abyzz
-            <span className="scan-window">
-              <span className="scan-beam" />
-            </span>
-          </span>
+        <h1>
+          <span className="sr-only">abyzz</span>
+          <Wordmark />
         </h1>
         <p className="folio-lead">
           Notes on cybersecurity and digital forensics, from research to

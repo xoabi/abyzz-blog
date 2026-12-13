@@ -62,11 +62,11 @@ export default function ProfilePage(): ReactNode {
             probably need to.
           </p>
           <p>
-            I enjoy playing CTFs with my cough{" "}
+            I enjoy playing CTFs with my *cough*{" "}
             <Link href="/members" className="folio-link" scroll={false}>
               lab members
             </Link>{" "}
-            cough. I&apos;m a sucker for good design, a cat person, and someone
+            *cough*. I&apos;m a sucker for good design, a cat person, and someone
             who spends way too much time on Twitter and YouTube.
           </p>
           <p>

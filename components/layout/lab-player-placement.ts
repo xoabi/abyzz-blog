@@ -2,7 +2,8 @@ import { useLayoutEffect, type RefObject } from "react";
 
 export function usePlayerPlacement(
   root: RefObject<HTMLElement | null>,
-  enabled = true
+  enabled = true,
+  expanded = false
 ) {
   useLayoutEffect(() => {
     if (!enabled) return;
@@ -50,5 +51,5 @@ export function usePlayerPlacement(
       window.removeEventListener("scroll", queueAlignment);
       window.removeEventListener("resize", queueAlignment);
     };
-  }, [root, enabled]);
+  }, [root, enabled, expanded]);
 }

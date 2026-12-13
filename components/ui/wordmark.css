@@ -1,0 +1,55 @@
+.wordmark {
+  display: block;
+  width: 100%;
+  fill: var(--ink);
+}
+.wordmark .register {
+  fill: var(--nixie);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reading-motion="reduce"]) .wordmark g > g {
+    animation: register-letter 800ms cubic-bezier(0.2, 0.8, 0.23, 1) both;
+  }
+  html:not([data-reading-motion="reduce"]) .wordmark g > g > path {
+    stroke: var(--nixie);
+    stroke-dasharray: 1;
+    animation: draw-letter 800ms ease-out both;
+    animation-delay: inherit;
+  }
+  html:not([data-reading-motion="reduce"]) .wordmark .register {
+    animation: register-letter 380ms ease-out 800ms both;
+  }
+}
+@keyframes register-letter {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  45% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes draw-letter {
+  from {
+    stroke-dashoffset: 1;
+    fill-opacity: 0;
+  }
+  55% {
+    stroke-dashoffset: 0;
+    fill-opacity: 0;
+  }
+  75% {
+    fill: var(--nixie);
+    fill-opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    stroke-opacity: 0;
+    fill: var(--ink);
+  }
+}

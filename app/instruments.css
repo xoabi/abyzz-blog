@@ -1,35 +1,28 @@
-.folio-signal {
+.signal-rule {
   position: absolute;
-  inset: 0 0 auto;
+  inset-inline: 0;
   display: flex;
-  gap: 9px;
   align-items: center;
+  pointer-events: none;
   color: var(--perforation);
 }
-.folio-signal::before,
-.folio-signal::after {
+.folio-head .signal-rule {
+  bottom: -6px;
+}
+.folio-footer .signal-rule {
+  top: -6px;
+}
+.signal-rule::before,
+.signal-rule::after {
   content: "";
   flex: 1;
-  height: 9px;
+  height: 5px;
   background:
-    linear-gradient(currentColor, currentColor) center/100% 1px no-repeat,
-    repeating-linear-gradient(110deg, currentColor 0 2px, transparent 2px 5px)
-      right/16px 100% no-repeat;
+    linear-gradient(currentColor, currentColor) left / 3px 5px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
 }
-.folio-signal::after {
+.signal-rule::after {
   transform: scaleX(-1);
-}
-.folio-signal span {
-  display: flex;
-  gap: 3px;
-}
-.folio-signal i {
-  width: 3px;
-  height: 4px;
-  background: var(--nixie);
-}
-.folio-signal [data-unit="-"] {
-  width: 9px;
 }
 .entry-index.gadget-index li > a {
   display: grid;
@@ -75,61 +68,11 @@
 .iris {
   transform-origin: center;
 }
-.word-scan {
-  display: inline-block;
-  position: relative;
-}
-.scan-window {
-  position: absolute;
-  inset: 0 -0.03em -0.24em 0;
-  overflow: clip;
-  pointer-events: none;
-}
-.scan-beam::before {
-  content: "61 62 79 7A 7A";
-}
-.scan-beam {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100%;
-  padding-inline-start: 5px;
-  border-left: 2px solid;
-  color: var(--nixie);
-  white-space: nowrap;
-  letter-spacing: normal;
-  font: 400 var(--ui-small)/1 var(--font-ui);
-  opacity: 0;
-  pointer-events: none;
-  user-select: none;
-}
-.word-scan::after {
-  content: "abyzz";
-  position: absolute;
-  inset: 0 0 auto;
-  padding-bottom: 0.3em;
-  color: var(--nixie);
-  pointer-events: none;
-  opacity: 0;
-}
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-reading-motion="reduce"]) {
-    .folio-brand:is(:hover, :focus-visible, :active) .iris {
-      animation: iris-lock 640ms ease-in-out;
-    }
-    .word-scan .scan-beam {
-      animation: scan-line 1440ms ease-in-out;
-    }
-    .word-scan::after {
-      animation: scan-ink 1440ms ease-in-out;
-    }
-    .word-scan:is(:hover, :active) .scan-beam {
-      animation-name: rescan-line;
-    }
-    .word-scan:is(:hover, :active)::after {
-      animation-name: rescan-ink;
-    }
+  html:not([data-reading-motion="reduce"])
+    .folio-brand:is(:hover, :focus-visible, :active)
+    .iris {
+    animation: iris-lock 640ms ease-in-out;
   }
 }
 @keyframes iris-lock {
@@ -138,50 +81,5 @@
   }
   to {
     transform: rotate(360deg);
-  }
-}
-@keyframes scan-line {
-  10%,
-  60% {
-    opacity: 1;
-  }
-  to {
-    transform: translateX(100%);
-    opacity: 0;
-  }
-}
-@keyframes scan-ink {
-  from {
-    clip-path: inset(0 100% 0 0);
-    opacity: 1;
-  }
-  75% {
-    opacity: 0.8;
-  }
-  to {
-    clip-path: inset(0);
-    opacity: 0;
-  }
-}
-@keyframes rescan-line {
-  from {
-    transform: translateX(100%);
-  }
-  40%,
-  80% {
-    opacity: 1;
-  }
-}
-@keyframes rescan-ink {
-  from {
-    clip-path: inset(0 0 0 100%);
-    opacity: 1;
-  }
-  75% {
-    opacity: 0.8;
-  }
-  to {
-    clip-path: inset(0);
-    opacity: 0;
   }
 }
