@@ -21,6 +21,7 @@ import { FooterCredits } from "@/components/layout/footer-credits";
 import { musicTracks } from "@/lib/music";
 import "./globals.css";
 import "./editorial.css";
+import "./instruments.css";
 import "@/components/layout/scroll-effects.css";
 import "@/components/layout/folio-motion.css";
 
@@ -68,7 +69,22 @@ const playerDemo =
 function Masthead() {
   return (
     <header className="folio-head">
-      <Link className="folio-brand caps" href="/" scroll={false}>
+      <Link className="folio-brand" href="/" scroll={false}>
+        <svg
+          width="29"
+          height="29"
+          viewBox="0 0 32 32"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <path d="M2 10V2h8m12 0h8v8M2 22v8h8m12 0h8v-8" />
+          <g className="iris">
+            <circle cx="16" cy="16" r="11" strokeDasharray="14 3.28" />
+            <path d="M7 21 16 9l9 12M12 15h8" />
+          </g>
+        </svg>
         abyzz
       </Link>
       <FolioNavigation />
@@ -122,6 +138,15 @@ export default function RootLayout({
               <WorldlineContent>{children}</WorldlineContent>
             </MeterHistoryProvider>
             <footer className="folio-footer">
+              <div aria-hidden="true" className="folio-signal">
+                {[".-", "-...", "-.--", "--..", "--.."].map((letter, i) => (
+                  <span key={i}>
+                    {[...letter].map((unit, j) => (
+                      <i key={j} data-unit={unit} />
+                    ))}
+                  </span>
+                ))}
+              </div>
               <div className="folio-footer-signature">
                 <span className="caps">El Psy Kongroo</span>
                 <small className="folio-copyright">

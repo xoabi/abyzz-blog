@@ -23,21 +23,33 @@ export default async function ProjectsPage(): Promise<ReactNode> {
         </p>
       </header>
       <BeltIndex
-        items={gadgets.map(({ slug, frontmatter: gadget }) => ({
+        className="gadget-index"
+        items={gadgets.map(({ slug, frontmatter: gadget }, index) => ({
           href: "/projects/" + slug,
-          ordinal: gadget.id,
+          ordinal: String(index + 1),
           title: gadget.title,
           summary: gadget.summary,
           meta: (
             <>
-              {gadget.stack.join(" · ")} · {gadget.status} ·{" "}
-              <RecordDate iso={gadget.started} draft={gadget.draft} />
-              {gadget.finished && (
-                <>
-                  {" "}
-                  to <RecordDate iso={gadget.finished} />
-                </>
-              )}
+              <span className="gadget-stack">
+                {gadget.stack.map((tool) => (
+                  <span key={tool} className="take-mark scoop">
+                    {tool}
+                  </span>
+                ))}
+              </span>
+              <span className="gadget-details">
+                <span>{gadget.status}</span>
+                <span>
+                  <RecordDate iso={gadget.started} draft={gadget.draft} />
+                  {gadget.finished && (
+                    <>
+                      {" "}
+                      – <RecordDate iso={gadget.finished} />
+                    </>
+                  )}
+                </span>
+              </span>
             </>
           ),
         }))}

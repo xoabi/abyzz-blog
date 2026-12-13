@@ -47,7 +47,7 @@ function animationNames(page) {
       wallpaper: name(".wallpaper-center", "::before"),
       reveal: name(".entry-index li > .belt-static"),
       flicker: name(".tube-bloom"),
-      equaliser: name(".lab-player-equaliser i"),
+      equaliser: name(".tape-reel"),
     };
   });
 }
@@ -155,7 +155,7 @@ try {
     wallpaper: "drift-wallpaper",
     reveal: "reveal-index",
     flicker: "tube-ignite",
-    equaliser: "lab-level",
+    equaliser: "tape-wind",
   });
   await page.mouse.move(340, 240);
   await page.waitForFunction(

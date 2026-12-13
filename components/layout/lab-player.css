@@ -23,49 +23,24 @@
   height: calc(56 * var(--design-px));
   background: var(--bg-raised);
 }
-.lab-player-equaliser {
-  display: flex;
-  align-items: end;
-  gap: 3px;
-  height: calc(22 * var(--design-px));
+.tape-icon {
+  width: 76%;
+  color: var(--accent);
 }
-.lab-player-equaliser i {
-  display: block;
-  width: 4px;
-  height: calc(12 * var(--design-px));
-  background: var(--accent);
-  transform-origin: bottom;
-}
-.lab-player-equaliser i:nth-child(2) {
-  height: calc(22 * var(--design-px));
-}
-.lab-player-equaliser i:nth-child(3) {
-  height: calc(16 * var(--design-px));
+.tape-reel {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-reading-motion="reduce"])
-    .lab-player[data-playing="true"]
-    .lab-player-equaliser
-    i {
-    animation: lab-level 720ms ease-in-out var(--level-delay, 0ms) infinite
-      alternate;
+  html:not([data-reading-motion="reduce"]) .lab-player-toggle:is(:hover, :focus-visible, :active) .tape-reel {
+    animation: tape-wind 800ms ease-in-out;
   }
-  .lab-player-equaliser i:nth-child(2) {
-    --level-delay: -240ms;
-  }
-  .lab-player-equaliser i:nth-child(3) {
-    --level-delay: -460ms;
+  html:not([data-reading-motion="reduce"]) .lab-player[data-playing="true"] .lab-player-toggle .tape-reel {
+    animation: tape-wind 2.6s linear infinite;
   }
 }
-@keyframes lab-level {
-  0%,
-  80% {
-    transform: scaleY(0.55);
-  }
-  35%,
-  100% {
-    transform: scaleY(1);
-  }
+@keyframes tape-wind {
+  to { transform: rotate(1turn); }
 }
 .lab-player-panel {
   width: min(calc(372 * var(--design-px)), calc(100vw - calc(32 * var(--design-px))));

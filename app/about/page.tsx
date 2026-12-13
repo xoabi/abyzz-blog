@@ -4,7 +4,7 @@ import { createMetadata } from "@/lib/metadata";
 import { sitePages } from "@/lib/site-pages";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { FieldLog } from "@/components/layout/field-log";
+import { DiskReader } from "@/components/layout/disk-reader";
 
 export const metadata: Metadata = createMetadata({
   title: sitePages.about.label,
@@ -39,7 +39,7 @@ export default function AboutPage(): ReactNode {
 
         <ContactCard />
       </div>
-      <FieldLog />
+      <DiskReader />
     </main>
   );
 }

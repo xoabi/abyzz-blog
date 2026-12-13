@@ -47,7 +47,7 @@ export function SoundInteractions() {
           link.contains(event.relatedTarget)
         )
       ) {
-        sfx.play("tick");
+        sfx.play(link.matches(".folio-brand") ? "signature" : "tick");
       }
     }
 
@@ -56,11 +56,17 @@ export function SoundInteractions() {
         event.target instanceof HTMLElement &&
         event.target.matches("a[href]:focus-visible, button.stub:focus-visible")
       ) {
-        sfx.play("tick");
+        sfx.play(event.target.matches(".folio-brand") ? "signature" : "tick");
       }
     }
 
     function onPress(event: PointerEvent) {
+      if (
+        event.pointerType === "touch" &&
+        event.target instanceof Element &&
+        event.target.closest(".folio-brand")
+      )
+        sfx.play("signature");
       const control = soundControl(event);
       if (control && control.dataset.sfx !== "custom") sfx.play("press");
     }

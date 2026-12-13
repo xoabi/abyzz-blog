@@ -1,5 +1,6 @@
 "use client";
 
+import { TapeIcon } from "./tape-icon";
 import { useRef, useState } from "react";
 import type { PlayerTrack } from "@/lib/music";
 import { usePlayerPlacement } from "./lab-player-placement";
@@ -48,11 +49,7 @@ export function LabPlayerGate({
           }
         }}
       >
-        <span className="lab-player-equaliser" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
+        <TapeIcon />
       </button>
     </aside>
   );

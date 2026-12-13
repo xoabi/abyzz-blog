@@ -1,5 +1,6 @@
 "use client";
 
+import { TapeIcon } from "./tape-icon";
 import {
   useCallback,
   useEffect,
@@ -217,11 +218,7 @@ function Player({ queue, demo }: { queue: PlayerSource[]; demo: boolean }) {
               setPhase("open");
             }}
           >
-            <span className="lab-player-equaliser" aria-hidden="true">
-              <i />
-              <i />
-              <i />
-            </span>
+            <TapeIcon />
           </button>
         )}
         {expanded && (

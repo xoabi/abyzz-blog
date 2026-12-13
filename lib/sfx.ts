@@ -34,6 +34,7 @@ type Tone = readonly [
 ];
 
 const SOUNDS = {
+  signature: [0.17, 0, 440, 0.004, 0.047, 0.082, 0, 1, 0, 0, 220, 0.046],
   // An almost inaudible 26 ms relay tap, with a short burst of grain.
   tick: [0.12, 0.09, 960, 0.001, 0.001, 0.024, 1, 0.85, -8, 0, 0, 0, 0, 0.45],
   // A dry, low mechanical click with no sustained pitch.

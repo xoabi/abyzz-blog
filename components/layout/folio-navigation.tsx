@@ -15,7 +15,7 @@ const links = [
   sitePages.notes,
   sitePages.experiments,
   sitePages.projects,
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About me" },
   sitePages.members,
   sitePages.contact,
 ];
